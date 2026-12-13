@@ -29,20 +29,20 @@ const photo = cva(
   {
     variants: {
       status: {
-        adopted: "ring-4 ring-primary md:ring-8",
-        reserved: "ring-4 ring-purple-700 md:ring-8",
+        adopted: "ring-8 ring-primary",
+        reserved: "ring-8 ring-purple-500",
         default: "",
       },
     },
   },
 );
 const badge = cva(
-  "relative -mt-6 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold uppercase",
+  "relative -mt-6 flex h-9 items-center rounded-full px-2 text-xs font-bold uppercase",
   {
     variants: {
       status: {
         adopted: "bg-primary text-foreground",
-        reserved: "bg-purple-700 text-white",
+        reserved: "bg-purple-500 text-white",
       },
     },
   },
@@ -75,7 +75,7 @@ const status =
     <span class={badge({ status })}>
       <Icon
         name={status === "adopted" ? "tabler:check" : "tabler:bookmark"}
-        class="h-4 w-4"
+        class="h-5 w-5"
         aria-hidden="true"
       />
       {t(status === "adopted" ? petCard.isAdopted : petCard.isReserved)}
