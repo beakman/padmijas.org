@@ -39,6 +39,7 @@ export const SUMMER = { from: "06-15", to: "09-15" };
 
 const getDefaultHours = (afternoon: [string, string]): OpeningHours[] => [
   { from: "Monday", to: "Friday", times: [["09:00", "14:00"], afternoon] },
+  { from: "Saturday", to: "Sunday", times: [["09:00", "14:00"]] },
 ];
 
 /** Used while the field of Directus is missing, empty or wrong */

@@ -81,7 +81,19 @@ const [testimonials, openingHours] = await Promise.all([
     <p class="container-wide flex flex-wrap items-center justify-center gap-x-2 py-4 text-center">
       <Icon name="tabler:clock" class="h-5 w-5" aria-hidden="true" />
       <strong>{t(homeCopy.hoursLabel)}</strong>
-      {formatOpeningHours(locale, "short", openingHours[getSeason()])}
+      {/* Each group of days goes to the next line as a whole on phones */}
+      {openingHours[getSeason()].map((hours, index) => (
+        <>
+          {index > 0 && (
+            <span class="hidden md:inline" aria-hidden="true">
+              ·
+            </span>
+          )}
+          <span class="text-balance">
+            {formatOpeningHours(locale, "short", [hours])}
+          </span>
+        </>
+      ))}
     </p>
   </section>
 

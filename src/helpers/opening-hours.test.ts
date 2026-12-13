@@ -135,6 +135,7 @@ describe("parseOpeningHours", () => {
       { ...row("Monday", "Friday", "15:00", "18:00"), season: "winter" },
       { ...row("Monday", "Friday", "16:00", "19:00"), season: "summer" },
       { ...row("Monday", "Friday", "20:00", "21:00"), season: "verano" },
+      row("Saturday", "Sunday", "09:00", "14:00"),
     ];
     assert.deepEqual(parseOpeningHours(rows), DEFAULT_OPENING_HOURS);
   });
@@ -162,11 +163,11 @@ describe("seasons", () => {
   it("writes both hours in the texts, in both languages", () => {
     assert.equal(
       formatOpeningSchedule("es", DEFAULT_OPENING_HOURS),
-      "Lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00. Horario de verano (15 de junio a 15 de septiembre): lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00",
+      "Lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00. Sábado y domingo de 9:00 a 14:00. Horario de verano (15 de junio a 15 de septiembre): lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00. Sábado y domingo de 9:00 a 14:00",
     );
     assert.equal(
       formatOpeningSchedule("en", DEFAULT_OPENING_HOURS),
-      "Monday to Friday from 9:00 AM to 2:00 PM and from 3:00 PM to 6:00 PM. Summer hours (June 15 to September 15): Monday to Friday from 9:00 AM to 2:00 PM and from 4:00 PM to 7:00 PM",
+      "Monday to Friday from 9:00 AM to 2:00 PM and from 3:00 PM to 6:00 PM. Saturday and Sunday from 9:00 AM to 2:00 PM. Summer hours (June 15 to September 15): Monday to Friday from 9:00 AM to 2:00 PM and from 4:00 PM to 7:00 PM. Saturday and Sunday from 9:00 AM to 2:00 PM",
     );
   });
 
