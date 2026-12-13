@@ -8,7 +8,7 @@ import {
   getShareLinks,
   pickRandom,
 } from "./dog.ts";
-import { formatDogFacts } from "./dog-facts.ts";
+import { formatDogFacts, getDogFacts } from "./dog-facts.ts";
 
 const NOW = new Date("2026-12-13T10:00:00Z");
 
@@ -116,5 +116,42 @@ describe("formatDogFacts", () => {
   it("leaves out what is not known", () => {
     const dog = { birth_date: null, gender: "male", size: "?" };
     assert.equal(formatDogFacts(dog, "es", NOW), "Macho");
+  });
+});
+
+describe("getDogFacts", () => {
+  const dog = { birth_date: "2017-10-01", gender: "female", size: "m" };
+
+  it("gives each fact its label in the language of the page", () => {
+    assert.deepEqual(getDogFacts(dog, "es", NOW), [
+      { label: "Edad", value: "9 años" },
+      { label: "Sexo", value: "Hembra" },
+      { label: "Tamaño", value: "Mediano" },
+    ]);
+    assert.deepEqual(
+      getDogFacts(dog, "en", NOW).map(({ label }) => label),
+      ["Age", "Sex", "Size"],
+    );
+  });
+
+  it("never mentions the breed or the health of the dog", () => {
+    const fullDog = {
+      ...dog,
+      breed: "Podenco",
+      vaccinated: false,
+      microchipped: true,
+      sterilized: false,
+    };
+    assert.deepEqual(
+      getDogFacts(fullDog, "es", NOW),
+      getDogFacts(dog, "es", NOW),
+    );
+  });
+
+  it("leaves out what is not known", () => {
+    assert.deepEqual(
+      getDogFacts({ birth_date: null, gender: "male", size: "?" }, "es", NOW),
+      [{ label: "Sexo", value: "Macho" }],
+    );
   });
 });
