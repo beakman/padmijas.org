@@ -3,7 +3,7 @@
  * */
 import type { Page, Pages } from "@/api/types/pages";
 import { getDirectusClient } from "@/api/client.ts";
-import { readItem, readItems } from "@directus/sdk";
+import { readItems } from "@directus/sdk";
 
 const pageFields = [
   "*",
@@ -26,15 +26,6 @@ export async function getPages(
   lang?: string,
 ): Promise<Pages> {
   try {
-    // let filters = {
-    //   fields: pageFields,
-    //   filter: {
-    //     status: {
-    //       _neq: "draft",
-    //     },
-    //   },
-    // };
-
     return await client.request<Pages>(
       readItems("pages", {
         fields: pageFields,
@@ -65,19 +56,6 @@ export async function getPages(
     console.error("Error fetching Pages", e);
     return [];
   }
-}
-
-export async function getPage(id: string): Promise<Page> {
-  return (await client.request(
-    readItem("pages", id, {
-      fields: pageFieldsDetail,
-      filter: {
-        status: {
-          _neq: "draft",
-        },
-      },
-    }),
-  )) as Page;
 }
 
 export async function getPageBySlug(

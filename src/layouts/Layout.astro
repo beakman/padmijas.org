@@ -5,7 +5,6 @@ import "@fontsource/poppins/300.css";
 import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/700.css";
 import "@fontsource-variable/caveat";
-// import { ViewTransitions } from "astro:transitions";
 import { siteMeta } from "@/config";
 import Footer from "@/components/layout/Footer.astro";
 import { SEO } from "astro-seo";
@@ -22,6 +21,9 @@ interface Props {
 
 const locale = Astro.currentLocale as Lang;
 const { title, description, ogImage, ogType } = Astro.props as Props;
+
+// Social networks need an absolute image URL
+const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
 ---
 
 <!doctype html>
@@ -36,7 +38,7 @@ const { title, description, ogImage, ogType } = Astro.props as Props;
         basic: {
           title: title ?? siteMeta.title,
           type: ogType ?? siteMeta.ogType,
-          image: ogImage ?? siteMeta.ogImage,
+          image: ogImageUrl,
         },
       }}
       twitter={{
@@ -49,7 +51,7 @@ const { title, description, ogImage, ogType } = Astro.props as Props;
         meta: [
           {
             name: "twitter:image",
-            content: ogImage ?? siteMeta.ogImage,
+            content: ogImageUrl,
           },
           { name: "twitter:title", content: title ?? siteMeta.title },
           {
@@ -75,8 +77,6 @@ const { title, description, ogImage, ogType } = Astro.props as Props;
       ))
     }
     <link rel="sitemap" href="/sitemap-index.xml" />
-    <title>{title ?? siteMeta.title}</title>
-    <!-- <ViewTransitions /> -->
   </head>
   <body
     id="body"

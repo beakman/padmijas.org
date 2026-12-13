@@ -1,7 +1,7 @@
 /*
  * Helper functions to fetch data from Directus API
  * */
-import type { Dog, Dogs } from "@/api/types/dog.ts";
+import type { Dog } from "@/api/types/dog.ts";
 import { getDirectusClient, type Schema } from "@/api/client.ts";
 import { readItem, readItems, type QueryFilter } from "@directus/sdk";
 
@@ -83,20 +83,4 @@ export async function getDogBySlug(slug: string, lang: string): Promise<Dog> {
       },
     }),
   )) as Dog;
-}
-
-export async function fetchDogsByBreed(category: string): Promise<Dogs> {
-  return (await client.request(
-    readItems("animals", {
-      fields: dogFields,
-      filter: {
-        status: {
-          _eq: "published",
-        },
-        breeds: {
-          _intersects: [category],
-        },
-      },
-    }),
-  )) as Dogs;
 }

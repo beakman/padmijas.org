@@ -1,16 +1,13 @@
 import type { FooterItemsProps, MenuItemProps } from "./types";
 
 export const siteMeta = {
-  title: "NoiceShelter - Premium Astro template for animal shelters",
+  title: "PAD — Protectora de Animales Domésticos",
   description:
-    "Give your animal shelter a professional and modern website with NoiceShelter. Elevate your web design with our premium templates.",
-  baseUrl: "https://shelter.noicethemes.com",
+    "En PAD, nos dedicamos al rescate y adopción de animales domésticos en Mijas Costa.",
   ogImage: "/og.png",
   ogType: "website",
-  twitterCreator: "@noicethemes",
+  twitterCreator: "@protectora_pad",
 };
-
-export const pageSize = 9;
 
 export const mainMenu: MenuItemProps[] = [
   {
