@@ -1,0 +1,23 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# dependencies and build output
+node_modules
+dist
+.astro
+
+# not needed in the image
+.git
+.github
+.claude
+.vscode
+.idea
+.DS_Store
+*.log
+Dockerfile
+.dockerignore
+README.md
+PORTFOLIO.md
+padmijas-schema-directus.json

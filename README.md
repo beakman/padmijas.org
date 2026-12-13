@@ -11,15 +11,17 @@ Built with [Astro](https://astro.build), [Tailwind CSS](https://tailwindcss.com)
 
 ## Local development
 
+Requires Node 24 (see `.nvmrc`) and [pnpm](https://pnpm.io).
+
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Copy the example env file and fill in the values
 cp .env.example .env
 
 # Start the dev server at http://localhost:4321
-npm run dev
+pnpm dev
 ```
 
 ---
@@ -63,10 +65,10 @@ The site uses Astro's hybrid output: most pages are pre-rendered as static HTML 
 
 ```bash
 # Type-check and build
-npm run build
+pnpm build
 
 # Preview the production build locally
-npm run preview
+pnpm preview
 ```
 
 The build produces a `dist/` directory. The Node.js adapter serves the server-rendered pages. To run in production:
@@ -81,6 +83,26 @@ Set `HOST` and `PORT` to control where the server listens:
 HOST=0.0.0.0
 PORT=3000
 ```
+
+### Docker
+
+Production is deployed with Coolify using this `Dockerfile`. Coolify builds the image on its own server.
+
+The variables above are needed at build time: pages are pre-rendered from Directus, and Astro inlines `import.meta.env.*` into the server bundle. In Coolify, mark all of them as available at build time. Treat the resulting image as private.
+
+To build it locally:
+
+```bash
+set -a; source .env; set +a
+docker build -t padmijas $(sed -nE 's/^ARG ([A-Z_]+)$/--build-arg \1/p' Dockerfile) .
+docker run --env-file .env -p 4321:4321 padmijas
+```
+
+The container listens on port 4321 unless `PORT` is set. Coolify sets `PORT` to the first exposed port.
+
+### Continuous integration
+
+GitHub Actions runs a type-check and a build on every pull request and on pushes to `main`. It only validates the code and does not deploy. The build needs two repository secrets: `DIRECTUS_URL` and `DIRECTUS_TOKEN`.
 
 ---
 
