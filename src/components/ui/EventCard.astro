@@ -2,7 +2,6 @@
 import { type Lang } from "@/i18n";
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import Button from "@/components/forms/Button.astro";
 import { getAssetURL } from "@/api/client";
 import { type Image as ImageType } from "@/api/types/image";
 
@@ -14,13 +13,12 @@ interface Props {
   category?: string;
   price?: number;
   datetime?: Date;
-  slug: string;
   description?: string;
   address?: string;
   location?: string;
 }
 
-const { cover, title, datetime, slug, category, price, address, location } =
+const { cover, title, datetime, category, price, address, location } =
   Astro.props;
 
 const defaultCover =
@@ -67,11 +65,6 @@ const date =
         <Icon name="tabler:tag" class="h-5 w-5" />
         <span>{price} €</span>
       </div>
-    </div>
-    <div class="p-4 pt-0">
-      <Button href={`/${locale}/eventos/${slug}`} class="w-full">
-        Más información
-      </Button>
     </div>
   </div>
 </div>

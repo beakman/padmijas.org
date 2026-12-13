@@ -9,7 +9,12 @@ import { siteMeta } from "@/config";
 import Footer from "@/components/layout/Footer.astro";
 import { SEO } from "astro-seo";
 import Header from "@/components/layout/Header.astro";
-import { LOCALES, getLocalePaths, type Lang } from "@/i18n";
+import { DEFAULT_LOCALE, LOCALES, type Lang } from "@/i18n";
+import {
+  getAlternatePaths,
+  normalizePath,
+  type AlternatePaths,
+} from "@/helpers/routes.ts";
 import WarningBanner from "@/components/layout/WarningBanner.astro";
 import DogPhotoTransition from "@/components/dogs/DogPhotoTransition.astro";
 
@@ -20,11 +25,18 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   ogType?: string;
+  /** Only for pages that routes.ts does not know, like those from Directus */
+  alternates?: AlternatePaths;
 }
 
 const locale = Astro.currentLocale as Lang;
 const { title, description, ogImage, ogImageAlt, ogType } =
   Astro.props as Props;
+
+const path = normalizePath(Astro.url.pathname);
+const canonical = new URL(path, Astro.site).href;
+const alternates = Astro.props.alternates ?? getAlternatePaths(path);
+const translations = Object.entries(alternates);
 
 // Social networks need an absolute image URL
 const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
@@ -49,8 +61,10 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
     <SEO
       title={title ?? siteMeta.title}
       description={description ?? siteMeta.description}
+      canonical={canonical}
       openGraph={{
         basic: {
+          url: canonical,
           title: title ?? siteMeta.title,
           type: ogType ?? siteMeta.ogType,
           image: ogImageUrl,
@@ -92,13 +106,16 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
     />
     <meta charset="UTF-8" />
     <meta name="generator" content={Astro.generator} />
-    {getLocalePaths(Astro.url).map((props) => (
-      <link
-        rel="alternate"
-        hreflang={LOCALES[props.lang].lang || props.lang}
-        href={Astro.site?.origin + props.path}
-      />
-    ))}
+    {translations.length > 1 &&
+      [...translations, ["x-default", alternates[DEFAULT_LOCALE]]].map(
+        ([lang, href]) => (
+          <link
+            rel="alternate"
+            hreflang={lang}
+            href={new URL(href!, Astro.site).href}
+          />
+        ),
+      )}
     <link rel="sitemap" href="/sitemap-index.xml" />
     <DogPhotoTransition />
   </head>
@@ -107,7 +124,7 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
     class="bg-background text-foreground has-[.navbar-expanded]:overflow-y-hidden"
   >
     <WarningBanner />
-    <Header />
+    <Header alternates={alternates} />
     <slot />
     <Footer />
   </body>

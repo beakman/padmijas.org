@@ -18,11 +18,20 @@ export const getStaticPaths = async () => {
         lang: translation.languages_code,
         slug: translation.slug,
       },
+      props: {
+        alternates: Object.fromEntries(
+          page.translations.map(({ languages_code, slug }) => [
+            languages_code,
+            `/${languages_code}/${slug}/`,
+          ]),
+        ),
+      },
     })),
   );
 };
 
 const { lang, slug } = Astro.params;
+const { alternates } = Astro.props;
 
 // Get the page for this slug
 const page = await getPageBySlug(slug, lang as string);
@@ -36,7 +45,11 @@ if (!page || !translation) {
 const t = useTranslations(lang as Lang);
 ---
 
-<Layout title={translation.title} description={translation.description}>
+<Layout
+  title={translation.title}
+  description={translation.description}
+  alternates={alternates}
+>
   <main>
     <!-- Hero. Same column as the text below, so both share the left edge -->
     <section class="relative isolate md:bg-secondary md:text-white">

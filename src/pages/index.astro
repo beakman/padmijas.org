@@ -2,13 +2,7 @@
 // Redirect to Top page for user's system locale
 // Basically, you don't need to edit this file.
 
-import {
-  useTranslations,
-  getLocalePaths,
-  LOCALES,
-  DEFAULT_LOCALE,
-  type Lang,
-} from "@/i18n";
+import { useTranslations, LOCALES, DEFAULT_LOCALE, type Lang } from "@/i18n";
 import { SITE_TITLE, SITE_DESCRIPTION, X_ACCOUNT } from "@/consts";
 
 const t = useTranslations(Astro.currentLocale as Lang);
@@ -23,19 +17,16 @@ const defaultLocale = DEFAULT_LOCALE;
     <title>redirect...</title>
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta name="generator" content={Astro.generator} />
-    {
-      getLocalePaths(Astro.url).map((props) => (
-        <link
-          rel="alternate"
-          hreflang={LOCALES[props.lang].lang || props.lang}
-          href={Astro.site?.origin + props.path}
-        />
-      ))
-    }
+    {langs.map((lang) => (
+      <link
+        rel="alternate"
+        hreflang={lang}
+        href={`${Astro.site?.origin}/${lang}/`}
+      />
+    ))}
 
     <!-- icon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" sizes="192x192" href="/android-chrome.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="color-scheme" content="light dark" />
 

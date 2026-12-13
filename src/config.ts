@@ -113,18 +113,6 @@ export const footerLinks: FooterItemsProps[] = [
         type: "link",
         target: "_self",
       },
-      {
-        text: {
-          en: "Analytics",
-          es: "Analíticas",
-        },
-        href: {
-          en: "https://analytics.psalido.net/padmijas.org",
-          es: "https://analytics.psalido.net/padmijas.org",
-        },
-        type: "link",
-        target: "_blank",
-      },
     ],
   },
   {

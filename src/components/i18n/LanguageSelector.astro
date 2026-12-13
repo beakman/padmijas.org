@@ -1,6 +1,13 @@
 ---
-import { getLocalePaths, LOCALES, useTranslations, type Lang } from "@/i18n";
+import { LOCALES, useTranslations, type Lang } from "@/i18n";
 import { uiStrings } from "@/consts";
+import type { AlternatePaths } from "@/helpers/routes.ts";
+
+interface Props {
+  alternates: AlternatePaths;
+}
+
+const { alternates } = Astro.props;
 
 const t = useTranslations(Astro.currentLocale as Lang);
 ---
@@ -10,10 +17,10 @@ const t = useTranslations(Astro.currentLocale as Lang);
   aria-label={t(uiStrings.language)}
   data-languageSelect
 >
-  {getLocalePaths(Astro.url).map(({ lang }) => (
+  {Object.keys(LOCALES).map((lang) => (
     <option
       label={LOCALES[lang].label}
-      value={`/${lang}/`}
+      value={alternates[lang] ?? `/${lang}/`}
       data-lang={lang}
       selected={lang === Astro.currentLocale}
       dir={LOCALES[lang].dir || null}
