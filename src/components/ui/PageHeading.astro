@@ -1,0 +1,20 @@
+---
+import type { HeadingTag } from "@/helpers/headings.ts";
+
+/** A heading inside the text of a page of Directus */
+interface Props {
+  tag: HeadingTag;
+}
+
+const SIZES: Record<HeadingTag, string> = {
+  h2: "text-xl md:text-2xl",
+  h3: "text-lg md:text-xl",
+  h4: "text-base md:text-lg",
+};
+
+const { tag: Tag } = Astro.props;
+---
+
+<Tag class:list={["font-heading font-bold tracking-tight", SIZES[Tag]]}>
+  <slot />
+</Tag>
