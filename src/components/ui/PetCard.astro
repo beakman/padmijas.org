@@ -1,138 +1,98 @@
 ---
 import { cva } from "class-variance-authority";
-import { formatDistanceToNowStrict } from "date-fns";
-import { es } from "date-fns/locale";
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import type { Dog } from "@/api/types/dog";
-import { getAssetURL } from "../../api/client";
-import { useTranslations } from "@/i18n";
-import type { Lang, Multilingual } from "@/i18n";
+import { getAssetURL } from "@/api/client";
+import { useTranslations, type Lang } from "@/i18n";
 import { petCard } from "@/consts";
+import { formatAge, getDogPath } from "@/helpers/dog.ts";
 import dogPlaceholder from "@/assets/images/dog-placeholder.png";
+
 export interface Props {
   dog: Dog;
-  sizeCard?: "s" | "m" | "l" | "xl" | "default";
+  /** Server islands do not know the language of the page, they have to pass it */
+  locale?: Lang;
+  as?: "h2" | "h3";
 }
-const locale = Astro.currentLocale as Lang;
-const t = useTranslations(Astro.currentLocale as Lang);
 
-const petStatus = cva(
-  [
-    "aspect-square",
-    "group-hover:-translate-y-2",
-    "group-hover:ring-8",
-    "group-hover:shadow-lg",
-    "mb-2",
-    "object-cover",
-    "rounded-full",
-    "transition-all",
-    "shrink-0",
-    "grow-0",
-  ],
+const {
+  dog,
+  locale = Astro.currentLocale as Lang,
+  as: Heading = "h2",
+} = Astro.props;
+const t = useTranslations(locale);
+
+const photo = cva(
+  "aspect-square w-full max-w-52 overflow-hidden rounded-full bg-foreground/5 transition-[transform,box-shadow] duration-200 ease-strong-out group-hover:shadow-lg group-hover:ring-8 motion-safe:group-hover:-translate-y-2",
   {
     variants: {
       status: {
-        adopted: ["ring-8", "ring-primary", "group-hover:ring-primary"],
-        reserved: ["ring-8", "ring-purple-700", "group-hover:ring-purple-500"],
-        default: ["ring-primary"],
-      },
-      size: {
-        default: ["w-full"],
-        s: ["w-32"],
-        m: ["w-48"],
-        l: ["w-52"],
-        xl: ["w-64"],
+        adopted: "ring-8 ring-primary",
+        reserved: "ring-8 ring-purple-500",
+        default: "ring-primary",
       },
     },
-    compoundVariants: [
-      {
-        status: "adopted",
-        class: "ring-8",
+  },
+);
+const badge = cva(
+  "relative -mt-6 flex h-9 items-center rounded-full px-2 text-xs font-bold uppercase transition-transform duration-200 ease-strong-out motion-safe:group-hover:-translate-y-2",
+  {
+    variants: {
+      status: {
+        adopted: "bg-primary text-foreground",
+        reserved: "bg-purple-500 text-white",
       },
-      {
-        status: "reserved",
-        class: "ring-8",
-      },
-    ],
-  }
+    },
+  },
 );
 
-const { dog, sizeCard = "l" } = Astro.props;
-
-const currentUrl: Multilingual = {
-  es: "nuestros-perros",
-  en: "our-dogs",
-};
-
-const baseUrl = `/${locale}/${t(currentUrl)}`;
-
-const ageTimeAgo = formatDistanceToNowStrict(new Date(dog.birth_date), {
-  locale: locale == "es" ? es : undefined,
-});
-const thumbnail =
-  dog.profile_picture && getAssetURL(dog.profile_picture.id, "profile");
-const imageThumbnail = {
-  src: thumbnail || dogPlaceholder.src,
-  alt: "Dog picture",
-};
-
-const statusCard =
-  (dog.status === "adopted" && "adopted") ||
-  (dog.status === "reserved" && "reserved") ||
-  "default";
+const status =
+  dog.status === "adopted" || dog.status === "reserved" ? dog.status : null;
 ---
 
-<div class="not-prose">
-  <a
-    href={`${baseUrl}/${dog.slug}`}
-    class="group flex flex-col items-center px-6 py-5 md:px-2">
+<a
+  href={getDogPath(dog.slug, locale)}
+  class="pressable focus-ring group flex flex-col items-center rounded-xl p-2 md:p-4"
+>
+  <div class={photo({ status: status ?? "default" })} data-dog-photo={dog.slug}>
     <Image
-      class={petStatus({ status: statusCard, size: sizeCard })}
-      src={imageThumbnail.src}
-      alt={imageThumbnail.alt || "Dog picture"}
+      class="h-full w-full object-cover"
+      src={
+        dog.profile_picture
+          ? getAssetURL(dog.profile_picture.id, "profile")
+          : dogPlaceholder.src
+      }
+      alt=""
       loading="lazy"
       decoding="async"
-      quality="mid"
       width="500"
       height="500"
     />
-    {
-      dog.status == "adopted" ? (
-        <span class="md:text-md z-10 -mt-8 flex items-center rounded-full bg-primary p-2 text-xs font-medium uppercase text-black transition-all group-hover:-translate-y-2 group-hover:bg-primary">
-          <Icon name="tabler:check" class="h-5 w-5 fill-white" />
-          <strong>{t(petCard.isAdopted)}</strong>
-        </span>
-      ) : (
-        dog.status == "reserved" && (
-          <span class="md:text-md z-10 -mt-8 flex items-center rounded-full bg-purple-700 p-2 text-xs font-medium uppercase text-white transition-all group-hover:-translate-y-2 group-hover:bg-purple-500">
-            <Icon name="tabler:bookmark" class="h-5 w-5 fill-white" />
-            <strong>{t(petCard.isReserved)}</strong>
-          </span>
-        )
-      )
-    }
-    <h5 class="mb-2 text-4xl font-medium text-gray-900 dark:text-white">
-      {dog.name}
-    </h5>
-    <div class="mx-auto flex items-center justify-center gap-1 text-muted">
-      {
-        dog.birth_date && (
-          <>
-            {ageTimeAgo}{" "}
-            <>
-              <div>•</div>
-              <Icon
-                name={
-                  dog.gender === "male"
-                    ? "tabler:gender-male"
-                    : "tabler:gender-female"
-                }
-              />
-            </>
-          </>
-        )
-      }
-    </div>
-  </a>
-</div>
+  </div>
+  {status && (
+    <span class={badge({ status })}>
+      <Icon
+        name={status === "adopted" ? "tabler:check" : "tabler:bookmark"}
+        class="h-5 w-5"
+        aria-hidden="true"
+      />
+      {t(status === "adopted" ? petCard.isAdopted : petCard.isReserved)}
+    </span>
+  )}
+  <Heading class="mt-2 text-center text-xl font-medium md:text-2xl">
+    {dog.name}
+  </Heading>
+  {dog.birth_date && (
+    <p class="flex items-center gap-1 text-sm text-muted md:text-base">
+      {formatAge(dog.birth_date, locale)}
+      <span aria-hidden="true">•</span>
+      <Icon
+        name={
+          dog.gender === "male" ? "tabler:gender-male" : "tabler:gender-female"
+        }
+        aria-hidden="true"
+      />
+    </p>
+  )}
+</a>

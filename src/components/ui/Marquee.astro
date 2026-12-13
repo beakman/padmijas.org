@@ -1,13 +1,49 @@
 ---
-const { duration = "60s" } = Astro.props;
+interface Props {
+  /** What the region contains, for screen readers */
+  label: string;
+}
+
+const { label } = Astro.props;
+
+// The animation moves half of the track, so each half has to look the same and
+// be wider than the screen
+const COPIES = 4;
+const items = await Astro.slots.render("default");
 ---
 
-<div class="relative flex h-full w-full items-center py-6">
-  <div class="relative flex max-w-[100vw] flex-col overflow-hidden py-5">
-    <div
-      class=`flex gap-4 w-max animate-marquee items-center [--duration:${duration}] hover:[animation-play-state:paused]`
-    >
-      <slot />
-    </div>
+<div
+  role="region"
+  aria-label={label}
+  tabindex="0"
+  class="marquee focus-ring overflow-hidden motion-reduce:overflow-x-auto"
+>
+  <div class="marquee__track flex w-max animate-marquee motion-reduce:animate-none">
+    {Array.from({ length: COPIES }, (_, index) => (
+      <div
+        class:list={[
+          "flex shrink-0 items-stretch gap-4 pr-4",
+          index > 0 && "motion-reduce:hidden",
+        ]}
+        aria-hidden={index > 0 ? "true" : undefined}
+        set:html={items}
+      />
+    ))}
   </div>
 </div>
+
+<style>
+  .marquee {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 10%,
+      black 90%,
+      transparent
+    );
+  }
+  .marquee:hover .marquee__track,
+  .marquee:focus .marquee__track {
+    animation-play-state: paused;
+  }
+</style>

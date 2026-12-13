@@ -4,41 +4,27 @@ import Avatar from "./Avatar.astro";
 
 interface Props {
   avatar?: string;
-  href?: string;
   name: string;
   handler?: string;
   message: string;
-  class?: string;
 }
 
-const { name, handler, message, avatar, class: className = "" } = Astro.props;
-
-const avatarImg = avatar && getAssetURL(avatar, "profile");
+const { name, handler, message, avatar } = Astro.props;
 ---
 
-<div
-  class:list={[
-    "mb-5 whitespace-normal text-wrap rounded-lg border border-foreground/20 p-5 font-light dark:border-foreground/10 dark:bg-foreground/5",
-    className,
-  ]}>
-  <div class="mb-4 flex w-full items-center">
-    {avatarImg && <Avatar class="h-10 w-10" src={avatarImg} alt={name} />}
-    <div class="flex-grow pl-3">
-      <h6 class="text-sm font-bold">{name}</h6>
-      <span class="text-sm text-muted-foreground">
-        {handler && <span class="text-muted-foreground">@{handler}</span>}
-      </span>
+<figure class="flex w-72 flex-col gap-4 rounded-lg border border-border bg-card p-5">
+  <figcaption class="flex items-center gap-3">
+    {avatar && (
+      <Avatar
+        class="h-10 w-10 shrink-0"
+        src={getAssetURL(avatar, "profile")}
+        alt=""
+      />
+    )}
+    <div>
+      <p class="text-sm font-bold">{name}</p>
+      {handler && <p class="text-sm text-muted">@{handler}</p>}
     </div>
-  </div>
-
-  <div class="w-full">
-    <p class="text-sm leading-tight">
-      <span class="mr-1 text-lg font-bold italic leading-none text-gray-400"
-        >"</span
-      >{message}
-      <span class="ml-1 text-lg font-bold italic leading-none text-gray-400"
-        >"</span
-      >
-    </p>
-  </div>
-</div>
+  </figcaption>
+  <blockquote class="text-pretty text-sm">“{message.trim()}”</blockquote>
+</figure>

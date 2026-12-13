@@ -6,6 +6,8 @@ import Button from "@/components/forms/Button.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getAssetURL } from "@/api/client";
 import type { Block } from "@/api/types/block";
+import { uiStrings } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
 
 export const getStaticPaths = async () => {
   const pages = await getPages();
@@ -25,141 +27,99 @@ const { lang, slug } = Astro.params;
 // Get the page for this slug
 const page = await getPageBySlug(slug, lang as string);
 
-if (!page) {
+const translation = page?.translations[0];
+
+if (!page || !translation) {
   return Astro.redirect("/404");
 }
+
+const t = useTranslations(lang as Lang);
 ---
 
-<Layout
-  title={page.translations[0] && page.translations[0].title}
-  description={page.translations[0] && page.translations[0].description}
->
-  <main class="">
-    <!-- Main Hero Section -->
-    <div>
-      <!-- Hero card -->
-      <div class="relative">
-        <div class="w-full">
-          <div class="relative sm:overflow-hidden">
-            <div class="inset-0 md:absolute">
-              {
-                page.cover && (
-                  <Image
-                    src={getAssetURL(page.cover.id, "hero")}
-                    alt="Cover picture background"
-                    width={1188}
-                    height={586}
-                    class="h-full w-full object-cover"
-                  />
-                )
-              }
-              <div class="inset-0 bg-yellow-700 mix-blend-multiply md:absolute">
-              </div>
-            </div>
-            <div
-              class="mx-auto flex max-w-3xl flex-wrap items-center justify-between space-x-4 p-4 sm:px-6 lg:max-w-6xl lg:px-8 xl:max-w-7xl"
-            >
-              <div
-                class="relative max-w-screen-sm p-4 sm:px-6 sm:py-24 lg:px-8 lg:py-32"
-              >
-                <h1
-                  class="text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl"
-                >
-                  <span
-                    class="mb-2 block font-handwrite text-2xl font-light tracking-wide text-secondary md:mb-4 md:text-4xl md:text-white"
-                    >{
-                      page.translations[0] && page.translations[0].subtitle
-                    }</span
-                  >
-                  <span
-                    class="block text-pretty font-heading text-3xl font-extrabold uppercase leading-tight tracking-wide md:text-5xl md:text-white"
-                    >{page.translations[0] && page.translations[0].title}</span
-                  >
-                </h1>
-                <!-- Description -->
-                {
-                  page.translations[0] && page.translations[0].description && (
-                    <p class="mt-4 text-xl text-muted md:text-2xl md:text-white">
-                      {page.translations[0].description}
-                    </p>
-                  )
-                }
-                <!-- CTA -->
-                {
-                  page.translations[0] && page.translations[0].cta && (
-                    <div class="mt-10 flex w-full justify-start sm:max-w-sm">
-                      <div class="flex w-full flex-col items-center justify-start gap-4 md:flex-row">
-                        <Button
-                          class="w-full md:w-auto"
-                          size="lg"
-                          href={page.translations[0].cta_href}
-                          variant="default"
-                        >
-                          {page.translations[0].cta}
-                        </Button>
-                      </div>
-                    </div>
-                  )
-                }
-              </div>
-            </div>
-          </div>
-        </div>
+<Layout title={translation.title} description={translation.description}>
+  <main>
+    <!-- Hero. Same column as the text below, so both share the left edge -->
+    <section class="relative isolate md:bg-secondary md:text-white">
+      {page.cover && (
+        <>
+          <Image
+            src={getAssetURL(page.cover.id, "hero")}
+            alt=""
+            width={1188}
+            height={586}
+            loading="eager"
+            class="aspect-video w-full object-cover md:absolute md:inset-0 md:-z-10 md:h-full md:object-[50%_30%]"
+          />
+          <div class="absolute inset-0 -z-10 hidden bg-gradient-to-t from-black/80 to-black/40 md:block" />
+        </>
+      )}
+      <div class="container-prose pt-8 md:py-32">
+        <h1>
+          <span class="block font-handwrite text-2xl font-semibold tracking-wide text-secondary md:text-4xl md:text-white">
+            {translation.subtitle}
+          </span>
+          <span class="mt-1 block text-balance font-heading text-3xl font-bold leading-tight tracking-tight md:text-5xl md:leading-tight">
+            {translation.title}
+          </span>
+        </h1>
+        {translation.description && (
+          <p class="mt-4 text-pretty text-lg text-muted md:text-xl md:text-white">
+            {translation.description}
+          </p>
+        )}
+        {translation.cta && (
+          <Button
+            class="mt-8 w-full md:w-auto"
+            size="lg"
+            href={translation.cta_href || t(uiStrings.contactHref)}
+          >
+            {translation.cta}
+          </Button>
+        )}
       </div>
-    </div>
+    </section>
 
     <!-- Content -->
-    <section class="w-full">
-      <div
-        class="text-default prose prose-lg relative mx-auto mb-12 max-w-3xl px-8 py-2 text-lg text-muted prose-a:text-muted md:max-w-4xl md:px-10 md:py-14 md:text-xl lg:max-w-6xl lg:px-12 lg:py-16 xl:max-w-7xl"
-      >
-        {
-          page &&
-            page.translations[0] &&
-            page.translations[0].content &&
-            page.translations[0].content.blocks.map((block: Block) => {
+    <section>
+      <div class="container-prose py-10 md:py-16">
+        <div class="prose max-w-none break-words text-base text-muted prose-a:text-secondary prose-strong:text-foreground md:text-lg">
+          {translation.content &&
+            translation.content.blocks.map((block: Block) => {
               return (
                 <>
                   {block.type === "header" &&
                     block.data.text &&
                     block.data.level === 1 && (
-                      <h1 class="mt-2 font-heading text-5xl font-bold tracking-tight text-foreground md:text-4xl">
+                      <h2 class="font-heading text-2xl font-bold tracking-tight md:text-3xl">
                         {block.data.text}
-                      </h1>
+                      </h2>
                     )}
                   {block.type === "header" &&
                     block.data.text &&
                     block.data.level === 2 && (
-                      <h2 class="leading-tighter leading-tighter mb-8 font-heading text-2xl font-bold tracking-wide md:text-3xl">
+                      <h2 class="font-heading text-xl font-bold tracking-tight md:text-2xl">
                         {block.data.text}
                       </h2>
                     )}
-                  {block.type === "paragraph" &&
-                    block.data.text &&
-                    !block.data.text.includes("href=") && (
-                      <p class="mt-2" set:html={block.data.text} />
-                    )}
-                  {block.type === "paragraph" &&
-                    block.data.text &&
-                    block.data.text.includes("href=") && (
-                      <p class="mt-2" set:html={block.data.text} />
-                    )}
+                  {block.type === "paragraph" && block.data.text && (
+                    <p set:html={block.data.text} />
+                  )}
                   {block.type === "nestedlist" &&
                     block.data.style &&
                     block.data.style.includes("unordered") &&
                     block.data.items && (
                       <ul class="list-disc">
                         {block.data.items.map((item: any) => (
-                          <li class="mt-2">
-                            <div class="truncate" set:html={item.content} />
+                          <li>
+                            <span set:html={item.content} />
                           </li>
                         ))}
                       </ul>
                     )}
                 </>
               );
-            })
-        }
+            })}
+        </div>
       </div>
     </section>
   </main>

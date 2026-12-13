@@ -1,0 +1,65 @@
+---
+/**
+ * The photo of a dog travels between its card and its profile. Only that photo
+ * is named, and any other navigation stays instant. It runs inline in the head
+ * because `pagereveal` fires before deferred scripts. Browsers without support
+ * just change the page.
+ */
+---
+
+<script is:inline>
+  (() => {
+    const PROFILE = /^\/(?:es\/nuestros-perros|en\/our-dogs)\/([^/]+)\/?$/;
+    const getSlug = (url) => url && new URL(url).pathname.match(PROFILE)?.[1];
+
+    const isOnScreen = (element) => {
+      const { top, bottom, width } = element.getBoundingClientRect();
+      return width > 0 && bottom > 0 && top < window.innerHeight;
+    };
+
+    const animatePhoto = (transition, fromUrl, toUrl) => {
+      if (!transition) return;
+      // Skipping or aborting it is not an error, the page just changes
+      transition.ready.catch(() => {});
+      transition.finished.catch(() => {});
+
+      const { matches: reduceMotion } = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      );
+      const from = getSlug(fromUrl);
+      const to = getSlug(toUrl);
+      // Only between a profile and a page that is not one
+      const slug = from && to ? undefined : from || to;
+      const photo =
+        slug &&
+        [
+          ...document.querySelectorAll(
+            `[data-dog-photo="${CSS.escape(decodeURIComponent(slug))}"]`,
+          ),
+        ].find(isOnScreen);
+
+      if (reduceMotion || !photo) {
+        transition.skipTransition();
+        return;
+      }
+      const clear = () => (photo.style.viewTransitionName = "");
+      photo.style.viewTransitionName = "dog-photo";
+      transition.finished.then(clear, clear);
+    };
+
+    window.addEventListener("pageswap", (event) => {
+      animatePhoto(
+        event.viewTransition,
+        location.href,
+        event.activation?.entry?.url,
+      );
+    });
+    window.addEventListener("pagereveal", (event) => {
+      animatePhoto(
+        event.viewTransition,
+        window.navigation?.activation?.from?.url,
+        location.href,
+      );
+    });
+  })();
+</script>

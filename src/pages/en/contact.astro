@@ -1,6 +1,7 @@
 ---
 import { CONTACT_STATUS_CODES, handleContactRequest } from "@/api/contact.ts";
 import ContactForm from "@/components/forms/ContactForm.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Layout from "@/layouts/Layout.astro";
 
 export const prerender = false;
@@ -20,33 +21,23 @@ if (result) {
 const sent = !result && Astro.url.searchParams.get("success") === "true";
 ---
 
-<Layout title="Contact"
-  description="Drop us a line and we'll get back to you soon.">
-  <main class="">
+<Layout
+  title="Contact"
+  description="Drop us a line and we'll get back to you soon."
+>
+  <main>
     <!-- Heading -->
-    <div
-      class="text-default relative mx-auto max-w-4xl px-8 py-12 md:px-10 md:py-14 lg:py-16">
-      <div
-        class="mb-8 max-w-2xl text-center md:mx-auto md:mb-12 md:max-w-4xl lg:max-w-5xl">
-        <div>
-          <span
-            class="font-handwrite text-2xl font-semibold tracking-wider text-secondary md:text-3xl">
-            Contact
-          </span>
-          <h2
-            class="mt-2 font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-            Drop us a line and we'll help you find a new companion
-          </h2>
-          <p class="mt-8 text-lg text-muted md:text-xl">
-            We are here to listen and work together in favor of the animals.
-          </p>
-        </div>
-      </div>
-    </div>
+    <SectionHeading
+      as="h1"
+      class="container-content py-12 md:py-16"
+      eyebrow="Contact"
+      title="Drop us a line and we'll help you find a new companion"
+      description="We are here to listen and work together in favor of the animals."
+    />
 
     <!-- Content -->
     <section class="w-full">
-      <div class="relative mx-auto mb-20 max-w-4xl px-8 md:px-10">
+      <div class="container-prose mb-20">
         <ContactForm action={FORM_PATH} result={result} sent={sent} />
       </div>
     </section>

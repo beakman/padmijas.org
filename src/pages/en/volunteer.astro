@@ -2,6 +2,7 @@
 import { getPages } from "@/api/pages";
 import type { Page } from "@/api/types/pages";
 import PageCard from "@/components/ui/PageCard.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Layout from "@/layouts/Layout.astro";
 
 import type { Lang } from "@/i18n";
@@ -13,51 +14,40 @@ const locale = Astro.currentLocale as Lang;
 const pages = await getPages(["volunteer-page"], locale);
 ---
 
-<Layout title="Volunteer" description="Discover how you can volunteer with PAD and help give our animals the care and walks they deserve every day.">
-  <main class="">
+<Layout
+  title="Volunteer"
+  description="Discover how you can volunteer with PAD and help give our animals the care and walks they deserve every day."
+>
+  <main>
     <!-- Heading -->
-    <div
-      class="text-default relative mx-auto max-w-4xl px-8 py-12 md:px-10 md:py-14 lg:py-16">
-      <div class="max-w-2xl text-center md:mx-auto md:max-w-4xl lg:max-w-5xl">
-        <div>
-          <span
-            class="font-handwrite text-2xl font-semibold tracking-wider text-secondary md:text-3xl">
-            Discover how can you help
-          </span>
-          <h2
-            class="mt-2 font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-            Can you help us?
-          </h2>
-        </div>
-      </div><div
-        class="text-md mx-auto grid gap-8 leading-normal sm:grid-cols-2 md:gap-y-12">
-      </div>
-    </div>
+    <SectionHeading
+      as="h1"
+      class="container-content py-12 md:py-16"
+      eyebrow="Discover how can you help"
+      title="Can you help us?"
+    />
 
     <!-- Content -->
     <section class="w-full">
-      <div class="relative mx-auto mb-20 max-w-4xl px-8 md:px-10">
-        <div class="grid gap-8 sm:grid-cols-2 sm:gap-y-8 md:gap-6">
-          {
-            pages ? (
-              pages.map((page: Page) => (
-                <PageCard
-                  title={page.translations[0].link}
-                  description={page.translations[0].description}
-                  icon={
-                    tablerIconMap[page.icon as keyof typeof tablerIconMap] ||
-                    "tabler:info-circle"
-                  }
-                  cta={page.translations[0].cta}
-                  slug={page.translations[0].slug}
-                />
-              ))
-            ) : (
-              <div class="mx-auto text-center sm:col-span-2">
-                Crea una página en la sección de "volunteer-page"
-              </div>
-            )
-          }
+      <div class="container-content mb-20">
+        <div class="grid gap-4 sm:grid-cols-2 md:gap-6 lg:grid-cols-3">
+          {pages ? (
+            pages.map((page: Page) => (
+              <PageCard
+                title={page.translations[0].link}
+                description={page.translations[0].description}
+                icon={
+                  tablerIconMap[page.icon as keyof typeof tablerIconMap] ||
+                  "tabler:info-circle"
+                }
+                slug={page.translations[0].slug}
+              />
+            ))
+          ) : (
+            <div class="mx-auto text-center sm:col-span-2">
+              Crea una página en la sección de "volunteer-page"
+            </div>
+          )}
         </div>
       </div>
     </section>

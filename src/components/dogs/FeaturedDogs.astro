@@ -1,0 +1,28 @@
+---
+/**
+ * Used as a server island: the home page stays pre-rendered, and the dogs are
+ * always the ones that are looking for a home right now.
+ */
+import { getDogs } from "@/api/dogs";
+import PetCard from "@/components/ui/PetCard.astro";
+import { pickRandom } from "@/helpers/dog.ts";
+import type { Lang } from "@/i18n";
+
+interface Props {
+  locale: Lang;
+  count: number;
+}
+
+const { locale, count } = Astro.props;
+const dogs = pickRandom(await getDogs({ status: { _eq: "published" } }), count);
+---
+
+{dogs.length > 0 && (
+  <ul class="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-8">
+    {dogs.map((dog) => (
+      <li>
+        <PetCard dog={dog} locale={locale} as="h3" />
+      </li>
+    ))}
+  </ul>
+)}
