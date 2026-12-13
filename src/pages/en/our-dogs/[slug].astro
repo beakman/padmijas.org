@@ -1,45 +1,36 @@
 ---
 import { getDogBySlug } from "@/api/dogs";
-import type { Dog } from "@/api/types/dog";
 import DogProfile from "@/components/dogs/DogProfile.astro";
 import { formatDogFacts } from "@/helpers/dog-facts.ts";
+import { getDogSeo } from "@/helpers/dog-seo.ts";
 import { getDogShareImagePath } from "@/helpers/dog.ts";
 import Layout from "@/layouts/Layout.astro";
 
 export const prerender = false;
 
-const { slug } = Astro.params;
-if (!slug) return Astro.redirect("/404");
+const dog = await getDogBySlug(Astro.params.slug!, "en");
+// Without a body Astro shows 404.astro
+if (!dog) return new Response(null, { status: 404 });
 
-let dog: Dog | null = null;
-
-try {
-  dog = await getDogBySlug(slug, "en");
-} catch (error) {
-  console.error(`Error fetching dog with slug ${slug}:`, error);
-}
-if (!dog) return Astro.redirect("/404");
-
+const seo = getDogSeo(dog, "en");
 const ogImage = getDogShareImagePath(
   dog.slug,
   "en",
   dog.date_updated ?? dog.date_created,
 );
-const ogImageAlt = `${dog.name}: ${formatDogFacts(dog, "en")}`;
-const title = `${dog.name} is looking for a home full of love — Find your new friend in PAD`;
-const description = `Meet ${dog.name}, a cute dog in adoption looking for a loving home. If you're looking for a loyal and full of courage dog, ${dog.name} is perfect for you. Discover more about how to adopt it today!`;
 ---
 
 <Layout
-  title={title}
-  description={description}
+  {...seo}
+  name={dog.name}
   ogImage={ogImage}
-  ogImageAlt={ogImageAlt}
+  ogImageAlt={`${dog.name}: ${formatDogFacts(dog, "en")}`}
   ogType="article"
+  pageType="ItemPage"
 >
   <DogProfile
     dog={dog}
-    adoptHref="/en/i-want-to-adopt"
+    adoptHref="/en/i-want-to-adopt/"
     shareText={`Meet ${dog.name}, up for adoption at PAD Mijas`}
   />
 </Layout>

@@ -36,8 +36,8 @@ describe("formatBirthMonth", () => {
 
 describe("getDogPath", () => {
   it("builds the path of the profile in each language", () => {
-    assert.equal(getDogPath("chica", "es"), "/es/nuestros-perros/chica");
-    assert.equal(getDogPath("chica", "en"), "/en/our-dogs/chica");
+    assert.equal(getDogPath("chica", "es"), "/es/nuestros-perros/chica/");
+    assert.equal(getDogPath("chica", "en"), "/en/our-dogs/chica/");
   });
 });
 

@@ -2,14 +2,24 @@
 import type { QueryFilter } from "@directus/sdk";
 import { Icon } from "astro-icon/components";
 import type { Schema } from "@/api/client";
-import { getDogs, getDogsCounts } from "@/api/dogs";
+import { getDogs, type DogStatusCount } from "@/api/dogs";
 import type { Dog } from "@/api/types/dog";
+import JsonLd from "@/components/seo/JsonLd.astro";
 import PetCard from "@/components/ui/PetCard.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
 import { dogList } from "@/consts";
+import { getDogPath } from "@/helpers/dog.ts";
+import { getItemList } from "@/helpers/structured-data.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
-const t = useTranslations(Astro.currentLocale as Lang);
+interface Props {
+  /** From the page: if Directus fails there, visitors get the error page */
+  counts: DogStatusCount;
+}
+
+const { counts } = Astro.props;
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
 
 const search = Astro.url.searchParams.get("search") ?? "";
 const status =
@@ -20,7 +30,12 @@ const filter: QueryFilter<Schema, Dog> = {
   status: status === "all" ? { _neq: "draft" } : { _nin: ["draft", "adopted"] },
 };
 
-const [counts, dogs] = await Promise.all([getDogsCounts(), getDogs(filter)]);
+const dogs = await getDogs(filter);
+
+const itemList = getItemList(
+  dogs.map(({ name, slug }) => ({ name, path: getDogPath(slug, locale) })),
+  Astro.site!.href,
+);
 const inAdoption = counts.published + counts.reserved;
 
 const statusOptions = [
@@ -30,6 +45,9 @@ const statusOptions = [
 ---
 
 <main class="container-wide py-12 md:py-16">
+  {dogs.length > 0 && (
+    <JsonLd data={{ "@context": "https://schema.org", ...itemList }} />
+  )}
   <SectionHeading
     as="h1"
     eyebrow={t(dogList.eyebrow)}

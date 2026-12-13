@@ -5,10 +5,13 @@ import { marked } from "marked";
 import type { Dog } from "@/api/types/dog";
 import Button from "@/components/forms/Button.astro";
 import AdoptBar from "@/components/dogs/AdoptBar.astro";
+import Birthday from "@/components/dogs/Birthday.astro";
 import DogGallery from "@/components/dogs/DogGallery.astro";
 import PetMeta from "@/components/ui/PetMeta.astro";
 import SocialShare from "@/components/ui/SocialShare.astro";
 import { petStatus, singleDog } from "@/consts";
+import { getDogPath } from "@/helpers/dog.ts";
+import { getBirthdayAge } from "@/helpers/birthday.ts";
 import { formatDogFacts } from "@/helpers/dog-facts.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
@@ -34,14 +37,21 @@ const badge = cva(
 
 const status =
   dog.status === "adopted" || dog.status === "reserved" ? dog.status : null;
+const birthdayAge = getBirthdayAge(dog.birth_date);
 const canBeAdopted = status !== "adopted";
 const description = dog.translations[0]?.description;
-const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const pageUrl = new URL(getDogPath(dog.slug, locale), Astro.site).href;
 ---
 
 <main class="container-content pt-4 md:py-12">
   <div class="grid gap-4 md:grid-cols-2 md:gap-10">
-    <DogGallery dog={dog} />
+    <div class="relative min-w-0">
+      <DogGallery dog={dog} />
+      {/* Over the photo, so that the adopt button stays on the first screen */}
+      {birthdayAge && (
+        <Birthday age={birthdayAge} class="absolute left-3 top-3" />
+      )}
+    </div>
 
     <div class="flex min-w-0 flex-col gap-6">
       <div class="flex flex-col gap-2">

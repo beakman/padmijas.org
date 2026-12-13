@@ -144,7 +144,6 @@ Directus image transformation presets used by the frontend:
 |---|---|
 | `profile` | Dog profile picture (square thumbnail) |
 | `hero` | Dog cover image (wide banner) |
-| `og-dog` | Open Graph image for dog profile pages |
 
 These presets must be configured in Directus under **Settings → Presets & Defaults → Image transformations**.
 
@@ -158,6 +157,25 @@ The site has two locales. Spanish (`es`) is the default.
 - English URLs: `/en/our-dogs`, `/en/contact`, etc.
 
 Static UI strings are defined in `src/consts.ts` and `src/i18n.ts` as `Multilingual` objects (`{ es: "...", en: "..." }`). Dynamic content (dog descriptions, page content, events) is translated inside Directus using the `translations` relation on each collection.
+
+---
+
+## Search engines and AI assistants
+
+| What | Where |
+|---|---|
+| Titles and descriptions | Each page passes them to `layouts/Layout.astro`. Those of the dogs come from `helpers/dog-seo.ts` |
+| Translations of each page (`hreflang`, language selector, breadcrumbs) | `helpers/routes.ts`. **Add new pages there.** Pages from Directus use the slugs of their translations |
+| Structured data (schema.org): shelter, breadcrumbs, FAQ, dog list | `helpers/structured-data.ts` |
+| `/sitemap.xml` and `/llms.txt` | Made on request, so new dogs are in them without a new release |
+| `/robots.txt` | `public/robots.txt` |
+| Share images | `/og/{lang}/{slug}.jpg` for each dog and `/og.png` for the rest. Both use `helpers/share-card.ts` |
+
+The opening hours are in `components/home/copy.ts` and `helpers/structured-data.ts`, and the "Horarios" page is in Directus. They have to say the same, and so does the Google Business profile.
+
+Breed and health are left out of share images, titles and descriptions on purpose: a dog should not be chosen or ruled out because of them.
+
+Write a description of 70 to 155 characters for each page in Directus. It is the text that search engines show.
 
 ---
 

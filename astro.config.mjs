@@ -2,8 +2,6 @@ import { defineConfig, envField } from "astro/config";
 import icon from "astro-icon";
 import node from "@astrojs/node";
 
-import sitemap from "@astrojs/sitemap";
-
 // Read at runtime from process.env, never inlined in the build
 const secret = (options = {}) =>
   envField.string({ context: "server", access: "secret", ...options });
@@ -29,18 +27,7 @@ export default defineConfig({
       RECAPTCHA_SECRET_KEY: secret({ optional: true }),
     },
   },
-  integrations: [
-    icon(),
-    sitemap({
-      i18n: {
-        defaultLocale: "es",
-        locales: {
-          en: "en-US",
-          es: "es-ES",
-        },
-      },
-    }),
-  ],
+  integrations: [icon()],
   output: "static",
   // Keep the spaces between inline elements, Astro 7 removes them by default
   compressHTML: true,

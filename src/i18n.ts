@@ -24,6 +24,9 @@ export type Lang = keyof typeof LOCALES;
  */
 export const DEFAULT_LOCALE = DEFAULT_LOCALE_SETTING as Lang;
 
+/** Remembers the language that the visitor chose */
+export const LANG_COOKIE = "lang";
+
 /**
  * Type for the multilingual object
  * @example

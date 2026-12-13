@@ -1,13 +1,17 @@
 ---
+import { getDogsCounts } from "@/api/dogs";
 import DogList from "@/components/dogs/DogList.astro";
 import Layout from "@/layouts/Layout.astro";
 
 export const prerender = false;
+
+const counts = await getDogsCounts();
 ---
 
 <Layout
-  title="Dogs for Adoption 🐶 — Find Your Perfect Companion at PAD"
-  description="Discover our dogs available for adoption at PAD Mijas. Adopt your new best friend and give them a loving home."
+  title="Dogs for adoption in Mijas Costa (Málaga), Spain | PAD"
+  description="Meet the dogs for adoption at PAD, the animal shelter in Mijas Costa (Málaga), Spain: photos, age, size and story of each one, and how to adopt them."
+  pageType="CollectionPage"
 >
-  <DogList />
+  <DogList counts={counts} />
 </Layout>

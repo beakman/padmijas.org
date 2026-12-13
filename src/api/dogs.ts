@@ -20,7 +20,7 @@ const dogFieldsDetail = [
 ] as const;
 const client = getDirectusClient();
 
-interface DogStatusCount {
+export interface DogStatusCount {
   published: number;
   adopted: number;
   reserved: number;
@@ -61,26 +61,36 @@ export async function getDogsCounts(): Promise<DogStatusCount> {
   );
 }
 
-export async function getDogBySlug(slug: string, lang: string): Promise<Dog> {
-  return (await client.request(
-    readItem("animals", slug, {
-      fields: dogFieldsDetail,
-      deep: {
-        translations: {
-          _filter: {
-            _and: [
-              {
-                languages_code: { _eq: lang },
-              },
-            ],
-          },
+// Directus answers 403 and not 404 so as not to reveal what exists
+const NOT_FOUND_STATUSES = [403, 404];
+
+const getErrorStatus = (error: unknown) =>
+  error instanceof Object &&
+  "response" in error &&
+  error.response instanceof Response
+    ? error.response.status
+    : 0;
+
+/**
+ * Null when there is no such dog. Throws when Directus fails, which is not the
+ * same: search engines forget the pages that answer 404.
+ * */
+export async function getDogBySlug(
+  slug: string,
+  lang: string,
+): Promise<Dog | null> {
+  try {
+    const dog = (await client.request(
+      readItem("animals", slug, {
+        fields: dogFieldsDetail,
+        deep: {
+          translations: { _filter: { languages_code: { _eq: lang } } },
         },
-      },
-      filter: {
-        status: {
-          _neq: "draft",
-        },
-      },
-    }),
-  )) as Dog;
+      }),
+    )) as Dog;
+    return dog.status === "draft" ? null : dog;
+  } catch (error) {
+    if (NOT_FOUND_STATUSES.includes(getErrorStatus(error))) return null;
+    throw error;
+  }
 }

@@ -6,7 +6,8 @@ import Button from "@/components/forms/Button.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getAssetURL } from "@/api/client";
 import type { Block } from "@/api/types/block";
-import { uiStrings } from "@/consts";
+import { TITLE_SUFFIX, uiStrings } from "@/consts";
+import { getPageAlternates } from "@/helpers/routes.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 export const getStaticPaths = async () => {
@@ -19,12 +20,7 @@ export const getStaticPaths = async () => {
         slug: translation.slug,
       },
       props: {
-        alternates: Object.fromEntries(
-          page.translations.map(({ languages_code, slug }) => [
-            languages_code,
-            `/${languages_code}/${slug}/`,
-          ]),
-        ),
+        alternates: getPageAlternates(page.translations),
       },
     })),
   );
@@ -46,9 +42,10 @@ const t = useTranslations(lang as Lang);
 ---
 
 <Layout
-  title={translation.title}
+  title={`${translation.title}${TITLE_SUFFIX}`}
   description={translation.description}
   alternates={alternates}
+  name={translation.title}
 >
   <main>
     <!-- Hero. Same column as the text below, so both share the left edge -->

@@ -5,13 +5,17 @@ import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/700.css";
 import "@fontsource-variable/caveat";
-import { siteMeta } from "@/config";
+import { siteMeta, socialLinks } from "@/config";
+import { OG_LOCALES, SITE_DESCRIPTION } from "@/consts";
+import JsonLd from "@/components/seo/JsonLd.astro";
+import { getPageGraph } from "@/helpers/structured-data.ts";
 import Footer from "@/components/layout/Footer.astro";
 import { SEO } from "astro-seo";
 import Header from "@/components/layout/Header.astro";
-import { DEFAULT_LOCALE, LOCALES, type Lang } from "@/i18n";
+import { DEFAULT_LOCALE, LOCALES, useTranslations, type Lang } from "@/i18n";
 import {
   getAlternatePaths,
+  getBreadcrumbs,
   normalizePath,
   type AlternatePaths,
 } from "@/helpers/routes.ts";
@@ -19,27 +23,62 @@ import WarningBanner from "@/components/layout/WarningBanner.astro";
 import DogPhotoTransition from "@/components/dogs/DogPhotoTransition.astro";
 
 interface Props {
-  title?: string;
-  description?: string;
+  /** The whole title, with the name of the shelter */
+  title: string;
+  /** For social networks, when it should be different */
+  socialTitle?: string;
+  description?: string | null;
   /** 1200 x 630 */
   ogImage?: string;
   ogImageAlt?: string;
   ogType?: string;
   /** Only for pages that routes.ts does not know, like those from Directus */
   alternates?: AlternatePaths;
+  noindex?: boolean;
+  /** Name of the page in the breadcrumbs, when it is not one of routes.ts */
+  name?: string;
+  /** What the page is for search engines, see https://schema.org/WebPage */
+  pageType?: string;
+  mainEntity?: object;
 }
 
 const locale = Astro.currentLocale as Lang;
-const { title, description, ogImage, ogImageAlt, ogType } =
-  Astro.props as Props;
+const t = useTranslations(locale);
 
 const path = normalizePath(Astro.url.pathname);
-const canonical = new URL(path, Astro.site).href;
-const alternates = Astro.props.alternates ?? getAlternatePaths(path);
-const translations = Object.entries(alternates);
+const {
+  title,
+  socialTitle = title,
+  ogImage = siteMeta.ogImage,
+  ogImageAlt = siteMeta.ogImageAlt,
+  ogType = siteMeta.ogType,
+  alternates = getAlternatePaths(path),
+  noindex = false,
+  name,
+  pageType,
+  mainEntity,
+} = Astro.props;
+const description = Astro.props.description || t(SITE_DESCRIPTION);
 
+const canonical = new URL(path, Astro.site).href;
+const translations = Object.entries(alternates);
 // Social networks need an absolute image URL
-const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
+
+const structuredData = getPageGraph(
+  {
+    siteUrl: Astro.site!.href,
+    path,
+    lang: locale,
+    title,
+    description,
+    image: ogImageUrl,
+    type: pageType,
+    breadcrumbs: getBreadcrumbs(path, locale, name),
+    mainEntity,
+  },
+  socialLinks.map(({ href }) => href),
+);
 ---
 
 <!doctype html>
@@ -59,44 +98,41 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
         };
     </script>
     <SEO
-      title={title ?? siteMeta.title}
-      description={description ?? siteMeta.description}
+      title={title}
+      description={description}
       canonical={canonical}
+      noindex={noindex}
       openGraph={{
         basic: {
           url: canonical,
-          title: title ?? siteMeta.title,
-          type: ogType ?? siteMeta.ogType,
+          title: socialTitle,
+          type: ogType,
           image: ogImageUrl,
         },
         optional: {
-          description: description ?? siteMeta.description,
-          siteName: "PAD",
+          description,
+          siteName: siteMeta.name,
+          locale: OG_LOCALES[locale],
+          localeAlternate: translations
+            .filter(([lang]) => lang !== locale)
+            .map(([lang]) => OG_LOCALES[lang]),
         },
-        image: {
-          width: 1200,
-          height: 630,
-          alt: ogImageAlt ?? siteMeta.title,
-        },
+        image: { width: 1200, height: 630, alt: ogImageAlt },
       }}
       twitter={{
         card: "summary_large_image",
-        creator: siteMeta.twitterCreator,
+        site: siteMeta.twitterAccount,
+        title: socialTitle,
+        description,
+        image: ogImageUrl,
+        imageAlt: ogImageAlt,
       }}
       extend={{
-        // extending the default link tags
-        link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
-        // extending the default meta tags
+        link: [
+          { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+          { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+        ],
         meta: [
-          {
-            name: "twitter:image",
-            content: ogImageUrl,
-          },
-          { name: "twitter:title", content: title ?? siteMeta.title },
-          {
-            name: "twitter:description",
-            content: description ?? siteMeta.description,
-          },
           {
             name: "viewport",
             content: "width=device-width, initial-scale=1.0",
@@ -106,7 +142,8 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
     />
     <meta charset="UTF-8" />
     <meta name="generator" content={Astro.generator} />
-    {translations.length > 1 &&
+    {!noindex &&
+      translations.length > 1 &&
       [...translations, ["x-default", alternates[DEFAULT_LOCALE]]].map(
         ([lang, href]) => (
           <link
@@ -116,7 +153,8 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
           />
         ),
       )}
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    {!noindex && <JsonLd data={structuredData} />}
     <DogPhotoTransition />
   </head>
   <body

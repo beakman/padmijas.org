@@ -1,0 +1,7 @@
+# Search engines and AI assistants are welcome: the more people find these dogs,
+# the sooner they get a home.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes
+Allow: /
+
+Sitemap: https://padmijas.org/sitemap.xml
