@@ -1,5 +1,4 @@
 ---
-import { Image } from "astro:assets";
 import logo from "@/assets/images/logo.svg";
 import logoDark from "@/assets/images/logo-dark.svg";
 
@@ -20,16 +19,16 @@ const {
     className,
   ]}
 >
-  <Image
+  <img
     class="dark:hidden"
-    src={logo}
+    src={logo.src}
     alt={title ?? ""}
     width={width}
     height={height}
   />
-  <Image
+  <img
     class="hidden dark:block"
-    src={logoDark}
+    src={logoDark.src}
     alt={title ?? ""}
     width={width}
     height={height}

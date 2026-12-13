@@ -7,8 +7,9 @@ import { useTranslations, type Lang } from "@/i18n";
 
 /**
  * Keeps the adopt button at hand on phones. It shows up while the button of the
- * page, the one with `data-adopt-button`, is out of the screen. It is sticky
- * and not fixed so that it never covers the footer.
+ * page, the one with `data-adopt-button`, is out of the screen. It stays at the
+ * bottom until the end of the page: the body leaves room for it in Layout.astro,
+ * so that it never covers the footer.
  */
 interface Props {
   dog: Dog;
@@ -20,7 +21,7 @@ const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 ---
 
-<adopt-bar class="invisible sticky bottom-0 z-40 -mx-4 mt-6 flex translate-y-full items-center justify-between gap-4 border-t border-border bg-background px-4 py-3 transition-[transform,visibility] duration-150 ease-strong-out data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:duration-[250ms] motion-reduce:transition-none sm:-mx-6 sm:px-6 md:hidden">
+<adopt-bar class="invisible fixed inset-x-0 bottom-0 z-20 flex translate-y-full items-center justify-between gap-4 border-t border-border bg-background px-4 py-3 transition-[transform,visibility] duration-150 ease-strong-out data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:duration-[250ms] motion-reduce:transition-none sm:px-6 md:hidden">
   <div class="min-w-0">
     <p class="truncate font-medium">{dog.name}</p>
     {dog.birth_date && (

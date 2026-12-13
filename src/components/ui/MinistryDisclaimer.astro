@@ -1,8 +1,7 @@
 ---
 import type { Lang, Multilingual } from "@/i18n";
-import { Image } from "astro:assets";
 
-import logo from "@/assets/images/logo-ministerio.png";
+import logo from "@/assets/images/home/ministry-800.webp";
 
 const disclaimer: Multilingual = {
   es: "Las actividades desarrolladas por esta entidad durante el año 2024 han sido subvencionadas parcialmente por el Ministerio de Derechos Sociales, Consumo y Agenda 2030.",
@@ -14,7 +13,13 @@ const localDisclaimer = disclaimer[Astro.currentLocale as Lang];
 
 <div class="container-wide">
   <div class="flex w-full flex-col justify-between space-y-4 md:flex-row md:space-y-0">
-    <Image src={logo} alt="Ministry logo" width={400} height={83} />
+    <img
+      src={logo.src}
+      alt="Ministry logo"
+      width={400}
+      height={83}
+      loading="lazy"
+    />
     <div class="text-sm italic text-foreground md:max-w-xl md:text-base">
       {localDisclaimer}
     </div>

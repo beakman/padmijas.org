@@ -7,6 +7,7 @@ import "@fontsource/poppins/700.css";
 import "@fontsource-variable/caveat";
 import { siteMeta, socialLinks } from "@/config";
 import { OG_LOCALES, SITE_DESCRIPTION } from "@/consts";
+import { getOpeningHours } from "@/api/globals";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getPageGraph } from "@/helpers/structured-data.ts";
 import Footer from "@/components/layout/Footer.astro";
@@ -77,7 +78,10 @@ const structuredData = getPageGraph(
     breadcrumbs: getBreadcrumbs(path, locale, name),
     mainEntity,
   },
-  socialLinks.map(({ href }) => href),
+  {
+    socialLinks: socialLinks.map(({ href }) => href),
+    openingHours: await getOpeningHours(locale),
+  },
 );
 ---
 
@@ -159,7 +163,7 @@ const structuredData = getPageGraph(
   </head>
   <body
     id="body"
-    class="bg-background text-foreground has-[.navbar-expanded]:overflow-y-hidden"
+    class="bg-background text-foreground has-[.navbar-expanded]:overflow-y-hidden max-md:has-[adopt-bar]:pb-20"
   >
     <WarningBanner />
     <Header alternates={alternates} />

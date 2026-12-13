@@ -4,6 +4,8 @@ import { SITE_DESCRIPTION, SITE_TITLE } from "@/consts";
 import { useTranslations, type Lang } from "@/i18n";
 import Layout from "@/layouts/Layout.astro";
 
+export const prerender = false;
+
 const t = useTranslations(Astro.currentLocale as Lang);
 ---
 

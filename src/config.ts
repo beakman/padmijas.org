@@ -1,3 +1,4 @@
+import { ADDRESS_LINE } from "./helpers/address";
 import type { FooterItemsProps, MenuItemProps } from "./types";
 
 export const siteMeta = {
@@ -200,8 +201,8 @@ export const footerLinks: FooterItemsProps[] = [
       },
       {
         text: {
-          en: "Camino de Acevedo Street, Mijas Costa (Behind the Royal Vet Hospital)",
-          es: "Calle Camino de Acevedo s/n, Mijas Costa (Detrás de Hospital Veterinario RoyalVet)",
+          en: `${ADDRESS_LINE} (Behind the RoyalVet Veterinary Hospital)`,
+          es: `${ADDRESS_LINE} (Detrás del Hospital Veterinario RoyalVet)`,
         },
         type: "text",
       },

@@ -5,12 +5,13 @@
 import type { APIRoute } from "astro";
 import { getDogs } from "@/api/dogs";
 import { getFaqs } from "@/api/faq";
+import { getOpeningHours } from "@/api/globals";
 import { getPages } from "@/api/pages";
 import { homeCopy } from "@/components/home/copy";
 import { SITE_DESCRIPTION } from "@/consts";
 import { formatDogFacts } from "@/helpers/dog-facts.ts";
 import { getDogPath } from "@/helpers/dog.ts";
-import { formatOpeningHours } from "@/helpers/opening-hours.ts";
+import { formatOpeningSchedule } from "@/helpers/opening-hours.ts";
 import { getPageAlternates, PAGE_NAMES, PAGES } from "@/helpers/routes.ts";
 import { useTranslations } from "@/i18n";
 
@@ -20,9 +21,10 @@ const t = useTranslations("es");
 const toLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export const GET: APIRoute = async ({ site }) => {
-  const [pages, faqs, dogs] = await Promise.all([
-    getPages(),
-    getFaqs("es"),
+  const [pages, faqs, openingHours, dogs] = await Promise.all([
+    getPages().catch(() => []),
+    getFaqs("es").catch(() => []),
+    getOpeningHours("es"),
     getDogs({ status: { _in: ["published", "reserved"] } }),
   ]);
   const toLink = (name: string, path: string, text?: string) =>
@@ -52,7 +54,7 @@ export const GET: APIRoute = async ({ site }) => {
       "## Datos de la protectora",
       "",
       `- Dirección: ${t(homeCopy.address)}`,
-      `- Horario: ${formatOpeningHours("es", "long")}`,
+      `- Horario: ${formatOpeningSchedule("es", openingHours)}`,
       `- Contacto: ${new URL("/es/contacto/", site).href}`,
       "- Idiomas de la web: español e inglés",
     ].join("\n"),

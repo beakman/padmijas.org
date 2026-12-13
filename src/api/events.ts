@@ -3,6 +3,7 @@
  * */
 import type { Events } from "@/api/types/events";
 import { getDirectusClient } from "@/api/client.ts";
+import { withCache } from "@/helpers/cache.ts";
 import { readItems } from "@directus/sdk";
 
 const eventFields = [
@@ -14,31 +15,28 @@ const eventFields = [
 ] as const;
 const client = getDirectusClient();
 
-export async function getEvents(lang?: string): Promise<Events> {
-  try {
-    return await client.request<Events>(
-      readItems("events", {
-        fields: eventFields,
-        filter: {
-          status: {
-            _neq: "draft",
+/** Throws when Directus fails and there is no copy */
+export const getEvents = withCache(async (lang: string): Promise<Events> => {
+  const items = await client.request<Events>(
+    readItems("events", {
+      fields: eventFields,
+      filter: {
+        status: {
+          _neq: "draft",
+        },
+      },
+      deep: {
+        translations: {
+          _filter: {
+            _and: [
+              {
+                languages_code: { _eq: lang },
+              },
+            ],
           },
         },
-        deep: {
-          translations: {
-            _filter: {
-              _and: [
-                {
-                  languages_code: { _eq: lang },
-                },
-              ],
-            },
-          },
-        },
-      }),
-    );
-  } catch (e) {
-    console.error("Error fetching Events", e);
-    return [];
-  }
-}
+      },
+    }),
+  );
+  return items.filter(({ translations }) => translations.length > 0);
+});

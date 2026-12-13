@@ -43,9 +43,19 @@ export interface Schema {
   directus_files: Array<Image>;
 }
 
+/** Without it, pages wait for minutes when Directus does not answer */
+const TIMEOUT = 5000;
+
 export function getDirectusClient() {
   return createDirectus<Schema>(DIRECTUS_URL)
-    .with(rest())
+    .with(
+      rest({
+        onRequest: (options) => ({
+          ...options,
+          signal: AbortSignal.timeout(TIMEOUT),
+        }),
+      }),
+    )
     .with(staticToken(DIRECTUS_TOKEN));
 }
 

@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
-import { getPageBySlug, getPages } from "@/api/pages";
-import type { Page, PagesTranslation } from "@/api/types/pages";
+import { getOpeningHours } from "@/api/globals";
+import { getPageBySlug } from "@/api/pages";
 import Button from "@/components/forms/Button.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getAssetURL } from "@/api/client";
@@ -11,34 +11,16 @@ import { fillOpeningHours } from "@/helpers/opening-hours.ts";
 import { getPageAlternates } from "@/helpers/routes.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
-export const getStaticPaths = async () => {
-  const pages = await getPages();
+export const prerender = false;
 
-  return pages.flatMap((page: Page) =>
-    page.translations.map((translation: PagesTranslation) => ({
-      params: {
-        lang: translation.languages_code,
-        slug: translation.slug,
-      },
-      props: {
-        alternates: getPageAlternates(page.translations),
-      },
-    })),
-  );
-};
+const { lang = "", slug = "" } = Astro.params;
+const result = await getPageBySlug(slug, lang);
+// Astro shows 404.astro for an empty response
+if (!result) return new Response(null, { status: 404 });
 
-const { lang, slug } = Astro.params;
-const { alternates } = Astro.props;
-
-// Get the page for this slug
-const page = await getPageBySlug(slug, lang as string);
-
-const translation = page?.translations[0];
-
-if (!page || !translation) {
-  return Astro.redirect("/404");
-}
-
+const { page, translation } = result;
+const alternates = getPageAlternates(page.translations);
+const openingHours = await getOpeningHours(lang);
 const t = useTranslations(lang as Lang);
 ---
 
@@ -113,7 +95,13 @@ const t = useTranslations(lang as Lang);
                       </h2>
                     )}
                   {block.type === "paragraph" && block.data.text && (
-                    <p set:html={fillOpeningHours(block.data.text, lang)} />
+                    <p
+                      set:html={fillOpeningHours(
+                        block.data.text,
+                        lang,
+                        openingHours,
+                      )}
+                    />
                   )}
                   {block.type === "nestedlist" &&
                     block.data.style &&
@@ -123,7 +111,11 @@ const t = useTranslations(lang as Lang);
                         {block.data.items.map((item: any) => (
                           <li>
                             <span
-                              set:html={fillOpeningHours(item.content, lang)}
+                              set:html={fillOpeningHours(
+                                item.content ?? "",
+                                lang,
+                                openingHours,
+                              )}
                             />
                           </li>
                         ))}

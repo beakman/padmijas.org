@@ -1,3 +1,5 @@
+import { ADDRESS, ADDRESS_LINE } from "@/helpers/address.ts";
+
 export const homeCopy = {
   welcome: { es: "Bienvenid@ a la", en: "Welcome to the" },
   name: {
@@ -36,12 +38,12 @@ export const homeCopy = {
   },
   locationTitle: { es: "Dónde encontrarnos", en: "Where to find us" },
   address: {
-    es: "Calle Camino de Acevedo s/n, Mijas Costa (Málaga), detrás del Hospital Veterinario RoyalVet",
-    en: "Calle Camino de Acevedo s/n, Mijas Costa (Málaga), Spain, behind the RoyalVet Veterinary Hospital",
+    es: `${ADDRESS_LINE} (${ADDRESS.region}), detrás del Hospital Veterinario RoyalVet`,
+    en: `${ADDRESS_LINE} (${ADDRESS.region}), Spain, behind the RoyalVet Veterinary Hospital`,
   },
   locationDescription: {
-    es: "Nos encontramos en Calle Camino de Acevedo s/n, Mijas Costa, justo detrás del Hospital Veterinario RoyalVet. ¡Visítanos para cualquier consulta o servicio que necesites!",
-    en: "We are located at Calle Camino de Acevedo s/n, Mijas Costa, just behind the RoyalVet Veterinary Hospital. Visit us for any inquiries or services you need!",
+    es: `Nos encontramos en ${ADDRESS_LINE}, justo detrás del Hospital Veterinario RoyalVet. ¡Visítanos para cualquier consulta o servicio que necesites!`,
+    en: `We are located at ${ADDRESS_LINE}, just behind the RoyalVet Veterinary Hospital. Visit us for any inquiries or services you need!`,
   },
   mapTitle: { es: "Mapa de la protectora", en: "Map of the shelter" },
 };
