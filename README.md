@@ -171,7 +171,7 @@ Static UI strings are defined in `src/consts.ts` and `src/i18n.ts` as `Multiling
 | `/robots.txt` | `public/robots.txt` |
 | Share images | `/og/{lang}/{slug}.jpg` for each dog and `/og.png` for the rest. Both use `helpers/share-card.ts` |
 
-The opening hours are in `components/home/copy.ts` and `helpers/structured-data.ts`, and the "Horarios" page is in Directus. They have to say the same, and so does the Google Business profile.
+The opening hours are only in `helpers/opening-hours.ts`. To show them in a page of Directus, write `{{horario}}` in the text, in any language. Update the Google Business profile when they change.
 
 Breed and health are left out of share images, titles and descriptions on purpose: a dog should not be chosen or ruled out because of them.
 

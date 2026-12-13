@@ -7,6 +7,7 @@ import Layout from "@/layouts/Layout.astro";
 import { getAssetURL } from "@/api/client";
 import type { Block } from "@/api/types/block";
 import { TITLE_SUFFIX, uiStrings } from "@/consts";
+import { fillOpeningHours } from "@/helpers/opening-hours.ts";
 import { getPageAlternates } from "@/helpers/routes.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
@@ -112,7 +113,7 @@ const t = useTranslations(lang as Lang);
                       </h2>
                     )}
                   {block.type === "paragraph" && block.data.text && (
-                    <p set:html={block.data.text} />
+                    <p set:html={fillOpeningHours(block.data.text, lang)} />
                   )}
                   {block.type === "nestedlist" &&
                     block.data.style &&
@@ -121,7 +122,9 @@ const t = useTranslations(lang as Lang);
                       <ul class="list-disc">
                         {block.data.items.map((item: any) => (
                           <li>
-                            <span set:html={item.content} />
+                            <span
+                              set:html={fillOpeningHours(item.content, lang)}
+                            />
                           </li>
                         ))}
                       </ul>

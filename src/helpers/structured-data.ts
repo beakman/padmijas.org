@@ -2,6 +2,8 @@
  * What the pages say to search engines and AI assistants, in the vocabulary of
  * schema.org. Only facts that visitors can also read on the site.
  * */
+import { getOpeningHoursData } from "./opening-hours.ts";
+
 export interface Breadcrumb {
   name: string;
   path: string;
@@ -22,12 +24,6 @@ export interface PageData {
 }
 
 const NAME = "Protectora de Animales Domésticos (PAD)";
-const WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
-// Keep it equal to `hours` in components/home/copy.ts
-const OPENING_HOURS = [
-  ["09:00", "14:00"],
-  ["15:00", "18:00"],
-];
 
 const getOrganizationId = (siteUrl: string) =>
   new URL("/#organization", siteUrl).href;
@@ -54,12 +50,7 @@ export const getOrganization = (siteUrl: string, socialLinks: string[]) => ({
     addressRegion: "Málaga",
     addressCountry: "ES",
   },
-  openingHoursSpecification: OPENING_HOURS.map(([opens, closes]) => ({
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: WEEKDAYS,
-    opens,
-    closes,
-  })),
+  openingHoursSpecification: getOpeningHoursData(),
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",

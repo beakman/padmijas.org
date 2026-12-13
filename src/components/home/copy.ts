@@ -8,11 +8,6 @@ export const homeCopy = {
   gallery: { es: "Nuestros perros", en: "Our dogs" },
   adoptHref: { es: "/es/quiero-adoptar/", en: "/en/i-want-to-adopt/" },
   hoursLabel: { es: "Horarios:", en: "Hours:" },
-  // Keep it equal to OPENING_HOURS in helpers/structured-data.ts
-  hours: {
-    es: "L-V 9:00 a 14:00 y 15:00 a 18:00",
-    en: "Mon-Fri 9:00 AM to 2:00 PM and 3:00 PM to 6:00 PM",
-  },
   dogsEyebrow: {
     es: "Uniendo patas y corazones",
     en: "Bringing Paws and Hearts Together",
