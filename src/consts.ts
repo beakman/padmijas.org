@@ -4,8 +4,8 @@
 import { type Multilingual } from "@/i18n";
 
 export const SITE_TITLE: string | Multilingual = {
-  en: "🐾 PAD &mdash; Domestic Animal Shelter",
-  es: "🐾 PAD &mdash; Protectora de Animales Domésticos",
+  en: "🐾 PAD — Domestic Animal Shelter",
+  es: "🐾 PAD — Protectora de Animales Domésticos",
 };
 
 export const SITE_DESCRIPTION: string | Multilingual = {
@@ -13,7 +13,7 @@ export const SITE_DESCRIPTION: string | Multilingual = {
   en: "PAD is dedicated to rescuing and adopting domestic animals. Help change the life of dogs and cats who are searching for a loving home.",
 };
 
-export const X_ACCOUNT: string | Multilingual = "@padmijas";
+export const X_ACCOUNT: string | Multilingual = "@protectora_pad";
 
 export const routes = {
   en: {
@@ -164,10 +164,6 @@ export const singleDog = {
     en: "Sterilized",
     es: "Esterilizado",
   },
-};
-
-export const NOT_TRANSLATED_CAUTION: string | Multilingual = {
-  en: "This page is not available in your language.",
 };
 
 export const tablerIconMap = {

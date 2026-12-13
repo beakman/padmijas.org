@@ -1,18 +1,11 @@
 /*
  * Helper functions to fetch data from Directus API
  * */
-import type { Event, Events } from "@/api/types/events";
+import type { Events } from "@/api/types/events";
 import { getDirectusClient } from "@/api/client.ts";
-import { readItem, readItems } from "@directus/sdk";
+import { readItems } from "@directus/sdk";
 
 const eventFields = [
-  "*",
-  { cover: ["id", "width", "height"] },
-  {
-    translations: ["*"],
-  },
-] as const;
-const eventFieldsDetail = [
   "*",
   { cover: ["id", "width", "height"] },
   {
@@ -48,17 +41,4 @@ export async function getEvents(lang?: string): Promise<Events> {
     console.error("Error fetching Events", e);
     return [];
   }
-}
-
-export async function getEvent(id: string): Promise<Event> {
-  return (await client.request(
-    readItem("events", id, {
-      fields: eventFieldsDetail,
-      filter: {
-        status: {
-          _neq: "draft",
-        },
-      },
-    }),
-  )) as Event;
 }

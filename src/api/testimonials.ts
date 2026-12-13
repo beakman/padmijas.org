@@ -1,9 +1,9 @@
 /*
  * Helper functions to fetch data from Directus API
  * */
-import type { Testimonial, Testimonials } from "@/api/types/testimonials.ts";
+import type { Testimonials } from "@/api/types/testimonials.ts";
 import { getDirectusClient } from "@/api/client.ts";
-import { readItem, readItems } from "@directus/sdk";
+import { readItems } from "@directus/sdk";
 
 const testimonialFields = [
   "*",
@@ -30,12 +30,4 @@ export async function getTestimonials(lang?: string): Promise<Testimonials> {
     console.error("Error fetching testimonials", e);
     return [];
   }
-}
-
-export async function getTestimonial(id: string): Promise<Testimonial> {
-  return (await client.request(
-    readItem("testimonials", id, {
-      fields: testimonialFields,
-    }),
-  )) as Testimonial;
 }

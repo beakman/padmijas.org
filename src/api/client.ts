@@ -1,7 +1,6 @@
 import { DIRECTUS_TOKEN, DIRECTUS_URL } from "astro:env/server";
 import { createDirectus, rest, staticToken } from "@directus/sdk";
 import type { Image } from "@/api/types/image.ts";
-import { getImage } from "astro:assets";
 import type { DogTranslation, DogsFile, Dogs } from "@/api/types/dog.ts";
 import type {
   Pages,
@@ -52,9 +51,4 @@ export function getDirectusClient() {
 
 export function getAssetURL(assetId: string, format?: string) {
   return `${DIRECTUS_URL}/assets/${assetId}${format ? `?key=${format}` : ""}`;
-}
-
-export async function getImageFromId(url: string, imageOptions: any) {
-  const imgUrl = `${DIRECTUS_URL}/assets/${url}`;
-  return await getImage({ src: imgUrl, ...imageOptions });
 }

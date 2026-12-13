@@ -9,6 +9,7 @@ import { getAssetURL } from "../../api/client";
 import { useTranslations } from "@/i18n";
 import type { Lang, Multilingual } from "@/i18n";
 import { petCard } from "@/consts";
+import dogPlaceholder from "@/assets/images/dog-placeholder.png";
 export interface Props {
   dog: Dog;
   sizeCard?: "s" | "m" | "l" | "xl" | "default";
@@ -72,7 +73,7 @@ const ageTimeAgo = formatDistanceToNowStrict(new Date(dog.birth_date), {
 const thumbnail =
   dog.profile_picture && getAssetURL(dog.profile_picture.id, "profile");
 const imageThumbnail = {
-  src: thumbnail ? thumbnail : "/dog-placeholder.png",
+  src: thumbnail || dogPlaceholder.src,
   alt: "Dog picture",
 };
 

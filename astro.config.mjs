@@ -1,8 +1,6 @@
 import { defineConfig, envField } from "astro/config";
-import tailwind from "@astrojs/tailwind";
 import icon from "astro-icon";
 import node from "@astrojs/node";
-import mdx from "@astrojs/mdx";
 
 import sitemap from "@astrojs/sitemap";
 
@@ -32,9 +30,7 @@ export default defineConfig({
     },
   },
   integrations: [
-    tailwind(),
     icon(),
-    mdx(),
     sitemap({
       i18n: {
         defaultLocale: "es",
@@ -46,6 +42,11 @@ export default defineConfig({
     }),
   ],
   output: "static",
+  // Keep the spaces between inline elements, Astro 7 removes them by default
+  compressHTML: true,
+  redirects: {
+    "/en/dogs": "/en/our-dogs/",
+  },
   i18n: {
     defaultLocale: "es",
     locales: ["es", "en"],
