@@ -2,9 +2,11 @@
   "name": "padmijas.org",
   "type": "module",
   "version": "0.0.1",
+  "packageManager": "pnpm@11.8.0",
   "scripts": {
     "dev": "astro dev",
     "start": "serve dist/",
+    "check": "astro check",
     "build": "astro check && astro build",
     "preview": "astro preview",
     "astro": "astro"
