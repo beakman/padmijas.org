@@ -23,21 +23,20 @@ const {
 } = Astro.props;
 const t = useTranslations(locale);
 
-// The ring and the zoom live in different elements so that the ring stays still
 const photo = cva(
-  "aspect-square w-full max-w-52 overflow-hidden rounded-full bg-foreground/5",
+  "aspect-square w-full max-w-52 overflow-hidden rounded-full bg-foreground/5 transition-[transform,box-shadow] duration-200 ease-strong-out group-hover:shadow-lg group-hover:ring-8 motion-safe:group-hover:-translate-y-2",
   {
     variants: {
       status: {
         adopted: "ring-8 ring-primary",
         reserved: "ring-8 ring-purple-500",
-        default: "",
+        default: "ring-primary",
       },
     },
   },
 );
 const badge = cva(
-  "relative -mt-6 flex h-9 items-center rounded-full px-2 text-xs font-bold uppercase",
+  "relative -mt-6 flex h-9 items-center rounded-full px-2 text-xs font-bold uppercase transition-transform duration-200 ease-strong-out motion-safe:group-hover:-translate-y-2",
   {
     variants: {
       status: {
@@ -58,7 +57,7 @@ const status =
 >
   <div class={photo({ status: status ?? "default" })} data-dog-photo={dog.slug}>
     <Image
-      class="h-full w-full object-cover transition-transform duration-200 ease-strong-out motion-safe:group-hover:scale-105"
+      class="h-full w-full object-cover"
       src={
         dog.profile_picture
           ? getAssetURL(dog.profile_picture.id, "profile")
