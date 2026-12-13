@@ -1,8 +1,8 @@
 ---
 import "@/assets/styles/globals.css";
-import "@fontsource/poppins/200.css";
 import "@fontsource/poppins/300.css";
 import "@fontsource/poppins/400.css";
+import "@fontsource/poppins/500.css";
 import "@fontsource/poppins/700.css";
 import "@fontsource-variable/caveat";
 import { siteMeta } from "@/config";
@@ -11,6 +11,7 @@ import { SEO } from "astro-seo";
 import Header from "@/components/layout/Header.astro";
 import { LOCALES, getLocalePaths, type Lang } from "@/i18n";
 import WarningBanner from "@/components/layout/WarningBanner.astro";
+import DogPhotoTransition from "@/components/dogs/DogPhotoTransition.astro";
 
 interface Props {
   title?: string;
@@ -29,8 +30,19 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
 <!doctype html>
 <html lang={LOCALES[locale].lang || locale} dir={LOCALES[locale].dir || null}>
   <head>
-    <script is:inline defer data-domain="padmijas.org" src="https://analytics.noicelab.de/js/script.hash.outbound-links.js"></script>
-    <script is:inline>window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) }</script>
+    <script
+      is:inline
+      defer
+      data-domain="padmijas.org"
+      src="https://analytics.noicelab.de/js/script.hash.outbound-links.js"
+    ></script>
+    <script is:inline>
+      window.plausible =
+        window.plausible ||
+        function () {
+          (window.plausible.q = window.plausible.q || []).push(arguments);
+        };
+    </script>
     <SEO
       title={title ?? siteMeta.title}
       description={description ?? siteMeta.description}
@@ -67,20 +79,20 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
     />
     <meta charset="UTF-8" />
     <meta name="generator" content={Astro.generator} />
-    {
-      getLocalePaths(Astro.url).map((props) => (
-        <link
-          rel="alternate"
-          hreflang={LOCALES[props.lang].lang || props.lang}
-          href={Astro.site?.origin + props.path}
-        />
-      ))
-    }
+    {getLocalePaths(Astro.url).map((props) => (
+      <link
+        rel="alternate"
+        hreflang={LOCALES[props.lang].lang || props.lang}
+        href={Astro.site?.origin + props.path}
+      />
+    ))}
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <DogPhotoTransition />
   </head>
   <body
     id="body"
-    class="bg-background text-foreground transition-colors duration-200 ease-in-out has-[.navbar-expanded]:overflow-y-hidden">
+    class="bg-background text-foreground has-[.navbar-expanded]:overflow-y-hidden"
+  >
     <WarningBanner />
     <Header />
     <slot />

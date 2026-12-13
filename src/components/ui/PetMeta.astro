@@ -1,72 +1,57 @@
 ---
 import { Icon } from "astro-icon/components";
+import type { Dog } from "@/api/types/dog";
 import { useTranslations, type Lang } from "@/i18n";
 import { singleDog } from "@/consts";
+import { formatAge, formatBirthMonth } from "@/helpers/dog.ts";
 
-const t = useTranslations(Astro.currentLocale as Lang);
+interface Props {
+  dog: Dog;
+}
 
 const { dog } = Astro.props;
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+
+const isMale = dog.gender === "male";
+const size = singleDog.sizes[dog.size as keyof typeof singleDog.sizes];
+
+const rows = [
+  {
+    icon: "tabler:cake",
+    label: t(singleDog.ageLabel),
+    value:
+      dog.birth_date &&
+      `${formatAge(dog.birth_date, locale)} (${t(singleDog.born)} ${formatBirthMonth(dog.birth_date, locale)})`,
+  },
+  {
+    icon: isMale ? "tabler:gender-male" : "tabler:gender-female",
+    label: t(singleDog.genderLabel),
+    value: t(isMale ? singleDog.male : singleDog.female),
+  },
+  {
+    icon: "tabler:ruler-measure",
+    label: t(singleDog.sizeLabel),
+    value: size ? t(size) : dog.size,
+  },
+  {
+    icon: "tabler:dog",
+    label: t(singleDog.breedLabel),
+    value: dog.breeds?.join(", "),
+  },
+].filter(({ value }) => value);
 ---
 
-<div
-  class="flex flex-col justify-center divide-y divide-gray-200 dark:divide-gray-800"
->
-  <span class="flex w-full items-center gap-4 py-4">
-    <Icon class="h-5 w-5 text-muted" name="tabler:ruler-measure">
-      <strong>{t(singleDog.sizeLabel)}</strong>
-    </Icon>
-    <span class="uppercase">{dog.size}</span>
-  </span>
-  <span class="flex w-full items-center gap-4 py-4">
-    <Icon class="h-5 w-5 text-muted" name="tabler:dog">
-      <strong>{t(singleDog.breedLabel)}</strong>
-    </Icon>
-    <span class="flex flex-wrap gap-2">
-      {
-        dog.breeds &&
-          dog.breeds.map((breed: string) => (
-            <span class="rounded bg-blue-100 px-2.5 py-0.5 text-sm font-medium text-blue-800 dark:bg-blue-900 dark:text-blue-300">
-              {breed}
-            </span>
-          ))
-      }</span
-    >
-  </span>
-  <span class="flex w-full items-center gap-4 py-4">
-    <Icon
-      class="h-5 w-5 text-muted"
-      name={dog.gender === "male"
-        ? "tabler:gender-male"
-        : "tabler:gender-female"}
-    >
-      <strong>{t(singleDog.genderLabel)}</strong>
-    </Icon>
-    <span class="capitalize"
-      >{dog.gender === "male" ? t(singleDog.male) : t(singleDog.female)}</span
-    >
-  </span>
-  <span class="flex w-full items-center gap-4 py-4">
-    <Icon class="h-5 w-5 text-muted" name="tabler:cake">
-      <strong>{t(singleDog.birthDateLabel)}</strong>
-    </Icon>
-    <span class="capitalize">{dog.birth_date}</span>
-  </span>
-  <!-- <span class="flex items-center justify-between w-full py-4">
-    <Icon class="w-5 h-5 text-muted" name="tabler:clipboard-heart">
-      <strong>{t('singleDog.vaccinatedLabel')}</strong>
-    </Icon>
-    <span>{dog.attributes.isVaccinated ? t('No') : t('Yes')}</span>
-  </span> -->
-  <!-- <span class="flex items-center justify-between w-full py-4">
-    <Icon class="w-5 h-5 text-muted" name="tabler:cpu">
-      <strong>{t('singleDog.microchippedLabel')}</strong>
-    </Icon>
-    <span>{dog.attributes.isMicrochipped ? t('No') : t('Yes')}</span>
-  </span> -->
-  <!-- <span class="flex items-center justify-between w-full py-4">
-    <Icon class="w-5 h-5 text-muted" name="tabler:baby-carriage">
-      <strong>{t('singleDog.sterilizedLabel')}</strong>
-    </Icon>
-    <span>{dog.attributes.isSterilized ? t('No') : t('Yes')}</span>
-  </span> -->
-</div>
+<dl class="divide-y divide-border border-y border-border">
+  {rows.map(({ icon, label, value }) => (
+    <div class="flex items-center gap-3 py-3">
+      <Icon
+        class="h-5 w-5 shrink-0 text-muted"
+        name={icon}
+        aria-hidden="true"
+      />
+      <dt class="w-20 shrink-0 text-muted">{label}</dt>
+      <dd class="first-letter:uppercase">{value}</dd>
+    </div>
+  ))}
+</dl>

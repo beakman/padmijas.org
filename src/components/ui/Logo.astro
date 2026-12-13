@@ -15,7 +15,11 @@ const {
 <a
   aria-label={title}
   href={href}
-  class:list={["flex items-center gap-2 text-3xl font-bold", className]}>
+  class:list={[
+    "focus-ring flex items-center gap-2 rounded-md text-3xl font-bold",
+    className,
+  ]}
+>
   <Image
     class="dark:hidden"
     src={logo}

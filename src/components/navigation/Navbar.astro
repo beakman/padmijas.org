@@ -58,117 +58,128 @@ const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
 
 <style>
   #mobile-menu {
-    height: calc(100dvh - 10rem); /* Subtract the height of the footer */
+    height: calc(100dvh - 5rem); /* Subtract the height of the header */
+  }
+  /* Comes down from the header and leaves the same way, a bit faster */
+  #mobile-menu {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-0.5rem);
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out),
+      visibility 150ms;
   }
   #hamburger-checkbox:checked ~ #mobile-menu {
-    @apply visible translate-y-0 opacity-100;
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition-duration: 200ms;
   }
-  #mobile-menu {
-    @apply invisible translate-y-4 opacity-0 transition-all duration-200 ease-in-out;
-  }
-  .mobile-menu-content {
-    height: calc(100dvh - 10rem); /* Subtract the height of the footer */
-    overflow-y: auto;
-  }
-  /* New overlay style */
   .mobile-menu-overlay {
-    @apply invisible fixed inset-0 opacity-0 transition-opacity duration-200 ease-in-out;
+    @apply invisible fixed inset-0 opacity-0;
   }
   #hamburger-checkbox:checked ~ .mobile-menu-overlay {
     @apply visible opacity-100;
   }
+  /* The two lines become a cross */
+  .hamburger-line {
+    transition: transform 200ms var(--ease-out);
+  }
+  #hamburger-checkbox:checked + label .hamburger-line:first-child {
+    transform: translateY(0.25rem) rotate(45deg);
+  }
+  #hamburger-checkbox:checked + label .hamburger-line:last-child {
+    transform: translateY(-0.25rem) rotate(-45deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #mobile-menu {
+      transform: none;
+    }
+    .hamburger-line {
+      transition: none;
+    }
+  }
 </style>
 
-<nav
-  class="mx-auto flex h-16 max-w-3xl items-center justify-between sm:flex lg:max-w-6xl xl:max-w-7xl"
->
+<nav class="container-wide flex h-16 items-center justify-between">
   <Logo title="PAD" class="items-start py-4" href="/" />
 
   <!-- Main menu (desktop) -->
-  <div class="hidden items-center justify-between p-4 sm:flex sm:gap-6">
-    <ul class="mt-0 flex h-14 items-center space-x-8 font-medium">
-      {
-        mainMenuItems &&
-          mainMenuItems.map((item: MenuItemProps) => (
-            <li class="flex h-full items-center">
-              {item.children ? (
-                <div class="group flex h-full items-center">
-                  <span class="flex cursor-pointer items-end gap-1">
-                    {item.name}
-                    <svg
-                      class="pt-1"
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="24"
-                      height="24"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                        stroke-width="2"
-                        d="m6 9l6 6l6-6"
-                      />
-                    </svg>
-                  </span>
-                  <ul class="dropdown-menu animate-fade-up animate-duration-200 shadow-flat invisible absolute top-[65px] z-50 translate-y-2 flex-col space-y-4 rounded-lg border-2 bg-primary py-4 font-medium opacity-0 transition group-hover:visible group-hover:flex group-hover:translate-y-0 group-hover:opacity-100">
-                    {item.children.map((child) => (
-                      <li class="flex">
-                        <Link
-                          aria-label={t(child.name)}
-                          class="block px-8 py-0.5"
-                          href={getRelativeLocaleUrl(lang, t(child.href))}
-                        >
-                          {t(child.name)}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ) : (
-                <Link
-                  aria-label={t(item.name)}
-                  class="block w-full p-0 hover:underline hover:underline-offset-2"
-                  href={getRelativeLocaleUrl(lang, t(item.href))}
-                >
-                  {t(item.name)}
-                </Link>
-              )}
-            </li>
-          ))
-      }
-      <!-- Dynamic pages -->
-      {
-        localizedPages &&
-          localizedPages.map((item: LocalizedPage) => (
-            <li class="flex h-full items-center">
+  <div class="hidden items-center justify-between px-4 sm:flex">
+    <ul class="flex items-center font-medium lg:gap-2">
+      {mainMenuItems &&
+        mainMenuItems.map((item: MenuItemProps) => (
+          <li class="flex h-full items-center">
+            {item.children ? (
+              <div class="group flex h-full items-center">
+                <span class="flex cursor-pointer items-end gap-1">
+                  {item.name}
+                  <svg
+                    class="pt-1"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="m6 9l6 6l6-6"
+                    />
+                  </svg>
+                </span>
+                <ul class="dropdown-menu animate-fade-up animate-duration-200 shadow-flat invisible absolute top-[65px] z-50 translate-y-2 flex-col space-y-4 rounded-lg border-2 bg-primary py-4 font-medium opacity-0 transition group-hover:visible group-hover:flex group-hover:translate-y-0 group-hover:opacity-100">
+                  {item.children.map((child) => (
+                    <li class="flex">
+                      <Link
+                        aria-label={t(child.name)}
+                        class="block px-8 py-0.5"
+                        href={getRelativeLocaleUrl(lang, t(child.href))}
+                      >
+                        {t(child.name)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
               <Link
                 aria-label={t(item.name)}
-                href={`${t(item.href)}`}
-                class="block w-full p-0 hover:underline hover:underline-offset-2"
+                class="focus-ring block rounded-md px-3 py-2.5 hover:underline hover:underline-offset-4"
+                href={getRelativeLocaleUrl(lang, t(item.href))}
               >
                 {t(item.name)}
               </Link>
-            </li>
-          ))
-      }
+            )}
+          </li>
+        ))}
+      <!-- Dynamic pages -->
+      {localizedPages &&
+        localizedPages.map((item: LocalizedPage) => (
+          <li class="flex h-full items-center">
+            <Link
+              aria-label={t(item.name)}
+              href={`${t(item.href)}`}
+              class="focus-ring block rounded-md px-3 py-2.5 hover:underline hover:underline-offset-4"
+            >
+              {t(item.name)}
+            </Link>
+          </li>
+        ))}
     </ul>
   </div>
   <!-- / Main menu (desktop) -->
 
   <!-- Right side (desktop) -->
-  <div class="hidden items-center justify-end p-4 sm:flex sm:gap-6">
-    <Button
-      variant="outline"
-      size="lg"
-      target="_self"
-      href={t(uiStrings.donateHref)}
-      class="flex items-center justify-center gap-2"
-    >
+  <div class="hidden items-center justify-end gap-2 sm:flex lg:gap-4">
+    <Button variant="outline" href={t(uiStrings.donateHref)} class="group">
       <Icon
         name="tabler:heart-filled"
-        class="h-5 w-5 text-foreground group-hover:text-red-500"
+        class="h-5 w-5 transition-colors duration-150 group-hover:text-red-500"
       />
       {t(uiStrings.donate)}
     </Button>
@@ -178,17 +189,18 @@ const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
 
   <!-- Hamburger button -->
   <div class="items-center justify-center self-center sm:hidden">
-    <input type="checkbox" class="peer sr-only z-40" id="hamburger-checkbox" />
+    <input
+      type="checkbox"
+      class="peer sr-only"
+      id="hamburger-checkbox"
+      aria-label={t(uiStrings.menu)}
+    />
     <label
       for="hamburger-checkbox"
-      class="relative inset-0 z-50 flex h-10 w-10 cursor-pointer flex-col items-center justify-center space-y-1.5 px-4 transition-all duration-200 peer-checked:space-y-0"
+      class="relative z-50 -mr-3 flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-secondary"
     >
-      <span
-        class="block h-0.5 w-5 bg-muted-foreground transition-all duration-200 peer-checked:translate-y-1.5 peer-checked:rotate-45 peer-checked:bg-foreground"
-      ></span>
-      <span
-        class="block h-0.5 w-5 bg-muted-foreground transition-all duration-200 peer-checked:-translate-y-1.5 peer-checked:-rotate-45 peer-checked:bg-foreground"
-      ></span>
+      <span class="hamburger-line block h-0.5 w-5 bg-foreground"></span>
+      <span class="hamburger-line block h-0.5 w-5 bg-foreground"></span>
     </label>
 
     <!-- Mobile menu overlay -->
@@ -197,99 +209,92 @@ const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
     <!-- Mobile menu -->
     <div
       aria-label="Main Menu"
-      class="absolute inset-0 top-20 z-50 col-span-2 w-full bg-primary"
+      class="absolute inset-x-0 top-20 z-50 overflow-y-auto overscroll-contain bg-primary pb-10"
       id="mobile-menu"
     >
-      <div class="mobile-menu-content overflow-y-auto">
-        <ul
-          class="relative flex w-full flex-col divide-y divide-black/10 text-2xl font-medium"
-        >
-          {
-            mainMenuItems &&
-              mainMenuItems.map((item: MenuItemProps) => (
+      <ul class="relative flex w-full flex-col divide-y divide-black/10 text-2xl font-medium">
+        {mainMenuItems &&
+          mainMenuItems.map((item: MenuItemProps) => (
+            <>
+              {item.children ? (
                 <>
-                  {item.children ? (
-                    <>
-                      <li class="dropdown-item group peer p-0">
-                        <span class="flex w-full items-center justify-between p-6">
-                          {item.name}
-                          <svg
-                            class="rotate-0 pt-1 transition-transform group-[.is-open]:rotate-180"
-                            xmlns="http://www.w3.org/2000/svg"
-                            width="24"
-                            height="24"
-                            viewBox="0 0 24 24"
-                          >
-                            <path
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="m6 9l6 6l6-6"
-                            />
-                          </svg>
-                        </span>
-                      </li>
-                      {item.children.map((child: MenuItemProps) => (
-                        <li class="hidden -translate-y-4 p-6 pl-14 opacity-0 transition-all peer-[.is-open]:block peer-[.is-open]:translate-y-0 peer-[.is-open]:opacity-100">
-                          <Link
-                            aria-label={t(child.name)}
-                            class="block w-full p-0 text-base font-normal transition-all"
-                            href={getRelativeLocaleUrl(lang, t(child.href))}
-                          >
-                            {child.name}
-                          </Link>
-                        </li>
-                      ))}
-                    </>
-                  ) : (
-                    <li class="p-6">
-                      <Link
-                        aria-label={t(item.name)}
-                        class="block w-full p-0"
-                        href={getRelativeLocaleUrl(lang, t(item.href))}
+                  <li class="dropdown-item group peer p-0">
+                    <span class="flex w-full items-center justify-between p-6">
+                      {item.name}
+                      <svg
+                        class="rotate-0 pt-1 transition-transform group-[.is-open]:rotate-180"
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="24"
+                        height="24"
+                        viewBox="0 0 24 24"
                       >
-                        {t(item.name)}
+                        <path
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="m6 9l6 6l6-6"
+                        />
+                      </svg>
+                    </span>
+                  </li>
+                  {item.children.map((child: MenuItemProps) => (
+                    <li class="hidden p-6 pl-14 peer-[.is-open]:block">
+                      <Link
+                        aria-label={t(child.name)}
+                        class="block w-full p-0 text-base font-normal"
+                        href={getRelativeLocaleUrl(lang, t(child.href))}
+                      >
+                        {child.name}
                       </Link>
                     </li>
-                  )}
+                  ))}
                 </>
-              ))
-          }
-          <!-- Dynamic pages -->
-          {
-            localizedPages &&
-              localizedPages.map((item: LocalizedPage) => (
-                <li class="p-6">
+              ) : (
+                <li>
                   <Link
                     aria-label={t(item.name)}
-                    href={`${t(item.href)}`}
-                    class="block w-full p-0 hover:underline hover:underline-offset-2"
+                    class="block w-full p-6"
+                    href={getRelativeLocaleUrl(lang, t(item.href))}
                   >
                     {t(item.name)}
                   </Link>
                 </li>
-              ))
-          }
-        </ul>
-      </div>
-      <div
-        id="mobile-menu-gradient"
-        class="mobile-menu-gradient absolute -bottom-4 z-10 h-10 w-full bg-gradient-to-t from-primary from-60% to-transparent"
-      >
-      </div>
-      <div
-        id="mobile-menu-footer"
-        class="mobile-menu-footer bottom-0 left-0 m-auto flex h-20 items-center bg-primary p-4"
-      >
-        <div
-          class="navbar-footer flex w-full items-center justify-between gap-4"
-        >
-          {showThemeSwitcher && <ThemeSwitcher />}
-          {showLanguageSelector && <LanguageSelector />}
-          <Social socialLinks={socialLinks} />
-        </div>
+              )}
+            </>
+          ))}
+        <!-- Dynamic pages -->
+        {localizedPages &&
+          localizedPages.map((item: LocalizedPage) => (
+            <li>
+              <Link
+                aria-label={t(item.name)}
+                href={`${t(item.href)}`}
+                class="block w-full p-6"
+              >
+                {t(item.name)}
+              </Link>
+            </li>
+          ))}
+        <li>
+          <Link
+            href={t(uiStrings.donateHref)}
+            class="flex w-full items-center gap-2 p-6"
+          >
+            <Icon
+              name="tabler:heart-filled"
+              class="h-6 w-6"
+              aria-hidden="true"
+            />
+            {t(uiStrings.donate)}
+          </Link>
+        </li>
+      </ul>
+      <div class="flex items-center justify-between gap-4 border-t border-black/10 px-4 py-4">
+        {showThemeSwitcher && <ThemeSwitcher />}
+        {showLanguageSelector && <LanguageSelector />}
+        <Social socialLinks={socialLinks} />
       </div>
     </div>
     <!-- / Mobile menu -->

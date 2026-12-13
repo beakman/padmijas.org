@@ -1,4 +1,5 @@
 ---
+import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Layout from "@/layouts/Layout.astro";
 
 import type { Lang } from "@/i18n";
@@ -15,47 +16,29 @@ const faqs = await getFaqs(locale);
 
 <Layout
   title="Preguntas frecuentes"
-  description="Resuelve tus dudas sobre adopción, voluntariado y cómo apoyar a la Protectora de Animales Domésticos (PAD) de Mijas Costa.">
-  <main class="">
+  description="Resuelve tus dudas sobre adopción, voluntariado y cómo apoyar a la Protectora de Animales Domésticos (PAD) de Mijas Costa."
+>
+  <main>
     <!-- Heading -->
-    <div
-      class="text-default relative mx-auto max-w-4xl px-8 py-12 md:px-10 md:py-14 lg:py-16">
-      <div
-        class="max-w-2xl text-center md:mx-auto md:max-w-4xl lg:max-w-5xl">
-        <div>
-          <span
-            class="font-handwrite text-2xl font-semibold tracking-wider text-secondary md:text-3xl">
-            Preguntas frecuentes
-          </span>
-          <h2
-            class="mt-2 font-display text-4xl font-bold tracking-tight text-foreground md:text-5xl">
-            Despeja tus dudas
-          </h2>
-          <p class="mt-8 text-lg text-muted md:text-xl">
-            Si tienes alguna pregunta que no esté respondida aquí, no dudes en
-            ponerte en contacto con nosotros.
-          </p>
-        </div>
-      </div>
-    </div>
+    <SectionHeading
+      as="h1"
+      class="container-content py-12 md:py-16"
+      eyebrow="Preguntas frecuentes"
+      title="Despeja tus dudas"
+      description="Si tienes alguna pregunta que no esté respondida aquí, no dudes en ponerte en contacto con nosotros."
+    />
 
     <!-- Content -->
     <section class="w-full">
-      <div class="relative mx-auto mb-20 max-w-4xl px-8 md:px-10">
-        <div
-          class="rounded-lg border border-[#ffffff29] bg-white px-4 shadow-[0_4px_30px_rgba(0,0,0,0.1)] backdrop-blur">
-          <Accordion>
-            {
-              faqs &&
-                faqs.map((faq: Faq) => (
-                  <AccordionSection>
-                    <h4 slot="question">{faq.translations[0].question}</h4>
-                    <p slot="answer">{faq.translations[0].answer}</p>
-                  </AccordionSection>
-                ))
-            }
-          </Accordion>
-        </div>
+      <div class="container-prose mb-20">
+        <Accordion>
+          {faqs &&
+            faqs.map((faq: Faq) => (
+              <AccordionSection question={faq.translations[0].question}>
+                {faq.translations[0].answer}
+              </AccordionSection>
+            ))}
+        </Accordion>
       </div>
     </section>
   </main>

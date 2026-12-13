@@ -1,0 +1,116 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { cva } from "class-variance-authority";
+import { marked } from "marked";
+import type { Dog } from "@/api/types/dog";
+import { getAssetURL } from "@/api/client";
+import Button from "@/components/forms/Button.astro";
+import DogGallery from "@/components/dogs/DogGallery.astro";
+import PetMeta from "@/components/ui/PetMeta.astro";
+import SocialShare from "@/components/ui/SocialShare.astro";
+import dogPlaceholder from "@/assets/images/dog-placeholder.png";
+import { petStatus, singleDog } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
+
+interface Props {
+  dog: Dog;
+  adoptHref: string;
+  /** Message that goes with the link when somebody shares the dog */
+  shareText: string;
+}
+
+const { dog, adoptHref, shareText } = Astro.props;
+const t = useTranslations(Astro.currentLocale as Lang);
+
+const DEFAULT_COVER =
+  "https://utfs.io/f/yWKelNW56BapM3EghtsXdsCk2SihlDQqrBTpyIJxmY3OHKw4";
+
+const badge = cva(
+  "flex w-fit items-center gap-1 rounded-full px-3 py-1 text-sm font-bold uppercase text-white",
+  {
+    variants: {
+      status: { reserved: "bg-purple-700", adopted: "bg-green-700" },
+    },
+  },
+);
+
+const status =
+  dog.status === "adopted" || dog.status === "reserved" ? dog.status : null;
+const description = dog.translations[0]?.description;
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+---
+
+<main class="container-content py-4 md:py-12">
+  <div class="grid gap-8 md:grid-cols-2 md:gap-10">
+    <div class="md:sticky md:top-28 md:order-2 md:self-start">
+      <!-- Cover and photo (mobile) -->
+      <div class="relative mb-16 md:hidden">
+        <Image
+          class="h-48 w-full rounded-lg object-cover"
+          src={dog.cover ? getAssetURL(dog.cover.id, "hero") : DEFAULT_COVER}
+          alt=""
+          loading="eager"
+          width="764"
+          height="192"
+        />
+        <div
+          class="absolute -bottom-12 right-2 h-32 w-32 overflow-hidden rounded-full border-4 border-background bg-background"
+          data-dog-photo={dog.slug}
+        >
+          <Image
+            class="h-full w-full object-cover"
+            src={
+              dog.profile_picture
+                ? getAssetURL(dog.profile_picture.id, "profile")
+                : dogPlaceholder.src
+            }
+            alt={dog.name}
+            loading="eager"
+            width="256"
+            height="256"
+          />
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-6">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 class="font-heading text-4xl font-bold tracking-tight md:text-5xl">
+            {dog.name}
+          </h1>
+          {status && (
+            <span class={badge({ status })}>
+              <Icon
+                name={status === "adopted" ? "tabler:heart" : "tabler:bookmark"}
+                class="h-4 w-4"
+                aria-hidden="true"
+              />
+              {t(petStatus[status])}
+            </span>
+          )}
+        </div>
+        {description && (
+          <div
+            class="prose text-pretty text-foreground"
+            set:html={marked.parse(description)}
+          />
+        )}
+        <PetMeta dog={dog} />
+        {status !== "adopted" && (
+          <Button href={adoptHref} size="lg" class="w-full">
+            {t(singleDog.adoptmeButton)}
+          </Button>
+        )}
+        <SocialShare
+          label={t(singleDog.shareLabel)}
+          text={shareText}
+          url={pageUrl}
+        />
+      </div>
+    </div>
+
+    <div class="md:order-1">
+      <DogGallery dog={dog} />
+    </div>
+  </div>
+</main>

@@ -1,8 +1,3 @@
----
-const { class: className = "" } = Astro.props;
----
-
-<div
-  class:list={["divide-stroke flex flex-col divide-y rounded-lg", className]}>
+<div class="divide-y divide-border rounded-lg border border-border bg-card px-4 shadow-sm md:px-6">
   <slot />
 </div>

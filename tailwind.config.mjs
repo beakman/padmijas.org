@@ -1,30 +1,29 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   darkMode: ["class"],
+  // Touch screens fire false hovers on tap
+  future: { hoverOnlyWhenSupported: true },
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     fontFamily: {
       'sans': ['Poppins', 'sans-serif'],
       'serif': ['serif'],
       'mono': ['ui-monospace'],
-      'display': ['Caveat', 'sans-serif'],
       'handwrite': ['Caveat Variable', 'sans-serif'],
-      'heading': ['Caveat', 'sans-serif'],
+      'heading': ['Poppins', 'sans-serif'],
       'body': ['Poppins', 'sans-serif'],
     },
     extend: {
       animation: {
-        marquee: "marquee 80s linear infinite",
-        "fade-in": "fade-in .5s linear forwards",
+        marquee: "marquee 120s linear infinite",
       },
       keyframes: {
         marquee: {
           "100%": { transform: "translateX(-50%)" },
         },
-        "fade-in": {
-          "0%": { opacity: 0 },
-          "100%": { opacity: 1 },
-        },
+      },
+      transitionTimingFunction: {
+        "strong-out": "var(--ease-out)",
       },
       colors: {
         border: "hsl(var(--border))",

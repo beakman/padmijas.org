@@ -1,0 +1,116 @@
+---
+import type { QueryFilter } from "@directus/sdk";
+import { Icon } from "astro-icon/components";
+import type { Schema } from "@/api/client";
+import { getDogs, getDogsCounts } from "@/api/dogs";
+import type { Dog } from "@/api/types/dog";
+import PetCard from "@/components/ui/PetCard.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import { dogList } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
+
+const t = useTranslations(Astro.currentLocale as Lang);
+
+const search = Astro.url.searchParams.get("search") ?? "";
+const status =
+  Astro.url.searchParams.get("status") === "all" ? "all" : "published";
+
+const filter: QueryFilter<Schema, Dog> = {
+  ...(search && { name: { _icontains: search } }),
+  status: status === "all" ? { _neq: "draft" } : { _nin: ["draft", "adopted"] },
+};
+
+const [counts, dogs] = await Promise.all([getDogsCounts(), getDogs(filter)]);
+const inAdoption = counts.published + counts.reserved;
+
+const statusOptions = [
+  { value: "published", label: t(dogList.inAdoption), count: inAdoption },
+  { value: "all", label: t(dogList.all), count: inAdoption + counts.adopted },
+];
+---
+
+<main class="container-wide py-12 md:py-16">
+  <SectionHeading
+    as="h1"
+    eyebrow={t(dogList.eyebrow)}
+    title={t(dogList.title)}
+    description={t(dogList.description)}
+  />
+
+  <form
+    id="dogForm"
+    class="mx-auto mt-8 flex max-w-xl flex-col gap-4"
+    method="GET"
+    role="search"
+  >
+    <div class="relative">
+      <label for="Search" class="sr-only">
+        {t(dogList.searchLabel)}
+      </label>
+      <input
+        type="search"
+        id="Search"
+        name="search"
+        value={search}
+        autocomplete="off"
+        placeholder={t(dogList.searchPlaceholder)}
+        class="focus-ring h-12 w-full rounded-md border-2 border-input bg-background pl-4 pr-12 text-base"
+      />
+      <button
+        type="submit"
+        class="pressable focus-ring absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-md text-muted hover:text-foreground"
+      >
+        <span class="sr-only">{t(dogList.searchButton)}</span>
+        <Icon name="tabler:search" class="h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
+    <fieldset class="flex flex-wrap items-center justify-center gap-2">
+      <legend class="sr-only">{t(dogList.statusLabel)}</legend>
+      {statusOptions.map(({ value, label, count }) => (
+        <label class="pressable flex h-11 cursor-pointer items-center rounded-full border border-input px-4 text-sm font-medium hover:border-secondary has-[:checked]:border-secondary has-[:checked]:bg-secondary has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-secondary">
+          <input
+            type="radio"
+            name="status"
+            value={value}
+            class="sr-only"
+            checked={status === value}
+          />
+          {label} ({count})
+        </label>
+      ))}
+    </fieldset>
+  </form>
+
+  {dogs.length > 0 ? (
+    <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 md:mt-12 md:grid-cols-3 md:gap-8 lg:grid-cols-4">
+      {dogs.map((dog) => (
+        <li>
+          <PetCard dog={dog} />
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <div class="mx-auto mt-12 max-w-xl rounded-lg bg-foreground/5 p-8 text-center">
+      <p class="text-lg font-bold">{t(dogList.emptyTitle)}</p>
+      <p class="mt-2 text-muted">{t(dogList.emptyDescription)}</p>
+    </div>
+  )}
+</main>
+
+<script>
+  const SEARCH_DELAY = 800;
+
+  const form = document.querySelector<HTMLFormElement>("#dogForm");
+  const searchInput = form?.querySelector<HTMLInputElement>("#Search");
+  let timeout: number | undefined;
+
+  searchInput?.addEventListener("input", () => {
+    window.clearTimeout(timeout);
+    timeout = window.setTimeout(() => form?.requestSubmit(), SEARCH_DELAY);
+  });
+  form
+    ?.querySelectorAll('input[name="status"]')
+    .forEach((input) =>
+      input.addEventListener("change", () => form.requestSubmit()),
+    );
+</script>

@@ -1,0 +1,41 @@
+---
+import type { Dog } from "@/api/types/dog";
+import { getAssetURL } from "@/api/client";
+
+interface Props {
+  dog: Dog;
+}
+
+const { dog } = Astro.props;
+
+const WIDTHS = [480, 768, 1080];
+const getPhotoURL = (id: string, width: number) =>
+  `${getAssetURL(id)}?width=${width}&quality=75&format=webp&withoutEnlargement=true`;
+
+const gallery = (dog.gallery ?? [])
+  .map(({ directus_files_id }) => directus_files_id)
+  .filter(Boolean);
+const photos =
+  gallery.length > 0 || !dog.profile_picture ? gallery : [dog.profile_picture];
+---
+
+<ul class="flex flex-col gap-4">
+  {photos.map(({ id, width, height }, index) => (
+    <li
+      class="overflow-hidden rounded-lg bg-foreground/5"
+      data-dog-photo={index === 0 ? dog.slug : undefined}
+    >
+      <img
+        class="h-auto w-full"
+        src={getPhotoURL(id, 768)}
+        srcset={WIDTHS.map((w) => `${getPhotoURL(id, w)} ${w}w`).join(", ")}
+        sizes="(min-width: 1024px) 490px, (min-width: 768px) 50vw, 100vw"
+        alt={dog.name}
+        width={width}
+        height={height}
+        loading={index === 0 ? "eager" : "lazy"}
+        decoding="async"
+      />
+    </li>
+  ))}
+</ul>

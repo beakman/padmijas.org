@@ -1,0 +1,163 @@
+---
+import { getImage, Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { getTestimonials } from "@/api/testimonials";
+import FeaturedDogs from "@/components/dogs/FeaturedDogs.astro";
+import FeaturedDogsSkeleton from "@/components/dogs/FeaturedDogsSkeleton.astro";
+import Button from "@/components/forms/Button.astro";
+import { homeCopy } from "@/components/home/copy";
+import Marquee from "@/components/ui/Marquee.astro";
+import SectionHeading from "@/components/ui/SectionHeading.astro";
+import Testimonial from "@/components/ui/Testimonial.astro";
+import { getDogsPath } from "@/helpers/dog.ts";
+import { useTranslations, type Lang } from "@/i18n";
+import heroImage from "@/assets/images/hero-bg.jpg";
+import volunteersImage from "@/assets/images/hero-bg-2.jpg";
+
+const FEATURED_DOGS = 4;
+const MAP_URL =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3205.9646757118107!2d-4.644343826634623!3d36.53084658284082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd72e21cc7b12561%3A0x1b6458cf08dfe4b!2sP.A.D%20-%20Proteccion%20de%20Animales%20Domesticos!5e0!3m2!1ses!2ses!4v1694367259717!5m2!1ses!2ses";
+
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+
+const testimonials = await getTestimonials(locale);
+const volunteersBackground = await getImage({
+  src: volunteersImage,
+  format: "webp",
+  width: 1920,
+});
+---
+
+<main>
+  <!-- Hero -->
+  <section class="relative isolate text-white">
+    <Image
+      src={heroImage}
+      alt=""
+      widths={[640, 1024, 1600, 2560]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="absolute inset-0 -z-10 h-full w-full object-cover object-[84%_30%]"
+    />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-t from-black/80 via-black/40 to-transparent md:bg-gradient-to-r md:from-black/70 md:via-black/30"></div>
+    <div class="container-wide pb-10 pt-72 md:py-32">
+      <h1 class="max-w-xl">
+        <span class="block font-handwrite text-3xl font-semibold tracking-wide md:text-5xl">
+          {t(homeCopy.welcome)}
+        </span>
+        <span class="mt-2 block text-balance font-heading text-4xl font-bold leading-tight tracking-tight md:text-6xl md:leading-tight">
+          {t(homeCopy.name)}
+        </span>
+      </h1>
+      <div class="mt-8 flex flex-col gap-4 sm:flex-row">
+        <Button href={t(homeCopy.adoptHref)} size="lg">
+          {t(homeCopy.adopt)}
+        </Button>
+        <Button
+          href={getDogsPath(locale)}
+          variant="outline"
+          size="lg"
+          class="border-white hover:bg-white hover:text-foreground"
+        >
+          {t(homeCopy.gallery)}
+        </Button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Hours -->
+  <section class="bg-secondary/5">
+    <p class="container-wide flex flex-wrap items-center justify-center gap-x-2 py-4 text-center">
+      <Icon name="tabler:clock" class="h-5 w-5" aria-hidden="true" />
+      <strong>{t(homeCopy.hoursLabel)}</strong>
+      {t(homeCopy.hours)}
+    </p>
+  </section>
+
+  <!-- Dogs -->
+  <section class="container-wide py-16 md:py-20">
+    <SectionHeading
+      eyebrow={t(homeCopy.dogsEyebrow)}
+      title={t(homeCopy.dogsTitle)}
+      description={t(homeCopy.dogsDescription)}
+    />
+    <div class="mx-auto mt-10 max-w-5xl">
+      <FeaturedDogs server:defer locale={locale} count={FEATURED_DOGS}>
+        <FeaturedDogsSkeleton slot="fallback" count={FEATURED_DOGS} />
+      </FeaturedDogs>
+    </div>
+    <div class="mt-10 flex justify-center">
+      <Button href={getDogsPath(locale)} size="lg">
+        {t(homeCopy.allDogs)}
+      </Button>
+    </div>
+  </section>
+
+  <!-- Volunteers. iOS does not support fixed backgrounds -->
+  <section
+    class="bg-cover bg-center text-white md:bg-fixed"
+    style={`background-image: url(${volunteersBackground.src});`}
+  >
+    <div class="bg-gradient-to-r from-black/80 via-black/50 to-transparent">
+      <div class="container-wide py-24 md:py-40">
+        <div class="max-w-lg">
+          <h2 class="text-balance font-heading text-3xl font-bold tracking-tight md:text-4xl">
+            {t(homeCopy.thanksTitle)}
+          </h2>
+          <p class="mb-8 mt-4 text-pretty text-base md:text-lg">
+            {t(homeCopy.thanksDescription)}
+          </p>
+          <Button
+            href={t(homeCopy.adoptHref)}
+            variant="outline"
+            size="lg"
+            class="w-full border-white hover:bg-white hover:text-foreground sm:w-auto"
+          >
+            {t(homeCopy.wantToAdopt)}
+          </Button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  {testimonials.length > 0 && (
+    <section class="py-16 md:py-20">
+      <SectionHeading
+        class="container-wide mb-10"
+        title={t(homeCopy.testimonialsTitle)}
+      />
+      <Marquee label={t(homeCopy.testimonialsTitle)}>
+        {testimonials.map(
+          ({ name, handler, profile_picture, translations }) =>
+            translations[0] && (
+              <Testimonial
+                name={name}
+                handler={handler}
+                avatar={profile_picture?.id}
+                message={translations[0].message}
+              />
+            ),
+        )}
+      </Marquee>
+    </section>
+  )}
+
+  <!-- Location -->
+  <section class="container-wide pb-16 md:pb-20">
+    <SectionHeading
+      title={t(homeCopy.locationTitle)}
+      description={t(homeCopy.locationDescription)}
+    />
+    <iframe
+      class="mt-10 h-96 w-full rounded-xl border-0 bg-foreground/5"
+      title={t(homeCopy.mapTitle)}
+      src={MAP_URL}
+      allowfullscreen
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </section>
+</main>

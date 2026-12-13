@@ -28,6 +28,18 @@ export const uiStrings = {
     en: "Back",
     es: "Volver",
   },
+  menu: {
+    en: "Menu",
+    es: "Menú",
+  },
+  language: {
+    en: "Language",
+    es: "Idioma",
+  },
+  contactHref: {
+    en: "/en/contact",
+    es: "/es/contacto",
+  },
   warning: {
     en: "Hey!",
     es: "Aviso",
@@ -137,20 +149,34 @@ export const singleDog = {
     es: "Raza",
   },
   genderLabel: {
-    en: "Gender",
-    es: "Género",
+    en: "Sex",
+    es: "Sexo",
   },
   male: {
     en: "Male",
-    es: "Masculino",
+    es: "Macho",
   },
   female: {
     en: "Female",
-    es: "Femenino",
+    es: "Hembra",
   },
-  birthDateLabel: {
-    en: "Birth Date",
-    es: "Fecha de nacimiento",
+  ageLabel: {
+    en: "Age",
+    es: "Edad",
+  },
+  born: {
+    en: "born in",
+    es: "nació en",
+  },
+  shareLabel: {
+    en: "Share",
+    es: "Compartir",
+  },
+  sizes: {
+    s: { en: "Small", es: "Pequeño" },
+    m: { en: "Medium", es: "Mediano" },
+    l: { en: "Large", es: "Grande" },
+    xl: { en: "Extra large", es: "Muy grande" },
   },
   vaccinatedLabel: {
     en: "Vaccinated",
@@ -166,8 +192,59 @@ export const singleDog = {
   },
 };
 
+export const dogList = {
+  eyebrow: {
+    en: "Looking for a home",
+    es: "En busca de un hogar",
+  },
+  title: {
+    en: "Our dogs",
+    es: "Nuestros perros",
+  },
+  description: {
+    en: "Visit us regularly and meet our new arrivals",
+    es: "Visítanos regularmente y conoce a nuestros recién llegados peludos",
+  },
+  searchLabel: {
+    en: "Search by name",
+    es: "Buscar por nombre",
+  },
+  searchPlaceholder: {
+    en: "Search by name…",
+    es: "Buscar por nombre…",
+  },
+  searchButton: {
+    en: "Search",
+    es: "Buscar",
+  },
+  statusLabel: {
+    en: "Status",
+    es: "Estado",
+  },
+  inAdoption: {
+    en: "In adoption",
+    es: "En adopción",
+  },
+  all: {
+    en: "All",
+    es: "Todos",
+  },
+  emptyTitle: {
+    en: "We're sorry!",
+    es: "¡Lo sentimos!",
+  },
+  emptyDescription: {
+    en: "Your search did not return any results.",
+    es: "Tu búsqueda no ha devuelto resultados.",
+  },
+};
+
 export const tablerIconMap = {
   supervised_user_circle: "tabler:user-circle",
   fire_truck: "tabler:truck",
   home: "tabler:home-heart",
+  groups: "tabler:users-group",
+  av_timer: "tabler:clock",
+  fastfood: "tabler:bowl",
+  sound_detection_dog_barking: "tabler:dog",
 };

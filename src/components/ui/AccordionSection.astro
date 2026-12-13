@@ -1,22 +1,52 @@
 ---
 import { Icon } from "astro-icon/components";
 
-const { icon = "tabler:chevron-left" } = Astro.props;
+interface Props {
+  question: string;
+}
+
+const { question } = Astro.props;
 ---
 
-<label
-  class="grid cursor-pointer grid-cols-12 items-center overflow-hidden px-4 py-8">
-  <input type="checkbox" value="" class="peer sr-only col-span-12" />
-  <div
-    class="col-span-11 text-lg font-medium peer-checked:font-bold md:text-xl">
-    <slot name="question" />
+<details class="accordion group">
+  <summary class="focus-ring flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-6 text-lg font-medium [&::-webkit-details-marker]:hidden">
+    {question}
+    <Icon
+      name="tabler:chevron-down"
+      class="h-6 w-6 shrink-0 transition-transform duration-200 ease-strong-out group-open:-rotate-180 motion-reduce:transition-none"
+      aria-hidden="true"
+    />
+  </summary>
+  <div class="accordion__content">
+    <p class="max-w-prose text-pretty pb-6 text-muted">
+      <slot />
+    </p>
   </div>
-  <Icon
-    class="col-span-1 ml-auto text-2xl transition peer-checked:-rotate-90"
-    name={icon}
-  />
-  <span
-    class="col-span-12 h-0 -translate-y-2 pt-0 text-base opacity-0 transition delay-0 duration-300 peer-checked:h-auto peer-checked:translate-y-0 peer-checked:pt-3 peer-checked:opacity-100">
-    <slot name="answer" />
-  </span>
-</label>
+</details>
+
+<style>
+  /* Grid rows can animate to the height of the content, `height: auto` cannot.
+     Browsers without ::details-content open it without animation. */
+  .accordion::details-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition:
+      grid-template-rows 200ms var(--ease-out),
+      opacity 200ms var(--ease-out),
+      content-visibility 200ms allow-discrete;
+  }
+  .accordion[open]::details-content {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .accordion__content {
+    min-height: 0;
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .accordion::details-content {
+      transition: opacity 200ms ease;
+    }
+  }
+</style>
