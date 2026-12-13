@@ -10,16 +10,10 @@ RUN pnpm install --prod --frozen-lockfile
 
 COPY . .
 
-# Astro pre-renders pages from Directus and inlines import.meta.env.* at build
-# time, so these are needed here and not only at runtime.
+# Pages are pre-rendered from Directus. The other variables in .env.example are
+# only read at runtime and are not stored in the image.
 ARG DIRECTUS_URL
 ARG DIRECTUS_TOKEN
-ARG BREVO_API_URL
-ARG BREVO_API_KEY
-ARG RECIPIENT_EMAIL
-ARG BCC_EMAIL
-ARG RECAPTCHA_SITE_KEY
-ARG RECAPTCHA_SECRET_KEY
 
 # Keep this RUN free of --mount=type=secret: Coolify adds its own build secrets
 # only to RUN lines that do not have one.
@@ -38,4 +32,9 @@ COPY --from=build --chown=node:node /app/dist ./dist
 
 USER node
 EXPOSE 4321
+
+# Coolify keeps the previous release running if this does not pass
+HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=5 \
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT}/health`).then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+
 CMD ["node", "./dist/server/entry.mjs"]

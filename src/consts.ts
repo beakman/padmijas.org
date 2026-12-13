@@ -52,8 +52,8 @@ export const contactForm = {
     es: "Gracias por tu mensaje. Te contactaremos pronto.",
   },
   errorMessage: {
-    en: "Something went wrong. Please try again later.",
-    es: "Algo salió mal. Por favor, inténtalo de nuevo o contáctanos por correo electrónico.",
+    en: "Something went wrong. Please try again or write to us at padmijas@gmail.com.",
+    es: "Algo salió mal. Por favor, inténtalo de nuevo o escríbenos a padmijas@gmail.com.",
   },
   nameLabel: {
     en: "Name",
@@ -76,7 +76,7 @@ export const contactForm = {
     es: "Enviar",
   },
   errorInvalidName: {
-    en: "Please enter a username.",
+    en: "Please enter your name.",
     es: "Por favor, introduce tu nombre.",
   },
   errorInvalidEmail: {
@@ -84,12 +84,16 @@ export const contactForm = {
     es: "El correo electrónico no es válido.",
   },
   errorInvalidMessage: {
-    en: "Your message is too short.",
-    es: "Tu mensaje es demasiado corto.",
+    en: "Your message is too short or too long.",
+    es: "Tu mensaje es demasiado corto o demasiado largo.",
   },
   errorInvalidCaptcha: {
-    en: "Invalid captcha.",
-    es: "Captcha inválido.",
+    en: "We could not verify that you are not a robot. Please try again or write to us at padmijas@gmail.com.",
+    es: "No hemos podido verificar que no eres un robot. Inténtalo de nuevo o escríbenos a padmijas@gmail.com.",
+  },
+  errorInvalidDisclaimer: {
+    en: "Please accept to continue.",
+    es: "Debes aceptarlo para continuar.",
   },
   disclaimer: {
     en: "By submitting this form, you acknowledge and agree to the collection of your personal information.",

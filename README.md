@@ -67,6 +67,9 @@ The site uses Astro's hybrid output: most pages are pre-rendered as static HTML 
 # Type-check and build
 pnpm build
 
+# Run the unit tests
+pnpm test
+
 # Preview the production build locally
 pnpm preview
 ```
@@ -74,7 +77,7 @@ pnpm preview
 The build produces a `dist/` directory. The Node.js adapter serves the server-rendered pages. To run in production:
 
 ```bash
-node ./dist/server/entry.mjs
+node --env-file=.env ./dist/server/entry.mjs
 ```
 
 Set `HOST` and `PORT` to control where the server listens:
@@ -88,7 +91,9 @@ PORT=3000
 
 Production is deployed with Coolify using this `Dockerfile`. Coolify builds the image on its own server.
 
-The variables above are needed at build time: pages are pre-rendered from Directus, and Astro inlines `import.meta.env.*` into the server bundle. In Coolify, mark all of them as available at build time. Treat the resulting image as private.
+`DIRECTUS_URL` and `DIRECTUS_TOKEN` are needed at build time, because pages are pre-rendered from Directus. All the variables are read at runtime through `astro:env/server`, so none of the secrets are stored in the image.
+
+The image has a health check on `/health`, which fails if a required variable is missing. Coolify keeps the previous release running when a new one does not become healthy.
 
 To build it locally:
 
@@ -102,7 +107,7 @@ The container listens on port 4321 unless `PORT` is set. Coolify sets `PORT` to 
 
 ### Continuous integration
 
-GitHub Actions runs a type-check and a build on every pull request and on pushes to `main`. It only validates the code and does not deploy. The build needs two repository secrets: `DIRECTUS_URL` and `DIRECTUS_TOKEN`.
+GitHub Actions runs a type-check, the unit tests and a build on every pull request and on pushes to `main`. It only validates the code and does not deploy. The build needs two repository secrets: `DIRECTUS_URL` and `DIRECTUS_TOKEN`.
 
 ---
 
@@ -158,7 +163,9 @@ Static UI strings are defined in `src/consts.ts` and `src/i18n.ts` as `Multiling
 
 ## Contact form
 
-The contact form uses [Brevo](https://brevo.com) to send emails and [Google reCAPTCHA v3](https://www.google.com/recaptcha) to filter spam.
+The contact form uses [Brevo](https://brevo.com) to send emails and [Google reCAPTCHA v3](https://www.google.com/recaptcha) to filter spam. Messages with a reCAPTCHA score below 0.5 are rejected. The logic is in `src/helpers/contact.ts`, and failures are written to the server log with the prefix `Contact form:`.
+
+Form submissions are only accepted from the domains in `security.allowedDomains` (`astro.config.mjs`). Update that list if the domain changes, or every submission will return a 403.
 
 **Troubleshooting: emails not being sent**
 
