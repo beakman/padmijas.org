@@ -3,10 +3,12 @@ import { Image } from "astro:assets";
 import { getOpeningHours } from "@/api/globals";
 import { getPageBySlug } from "@/api/pages";
 import Button from "@/components/forms/Button.astro";
+import PageHeading from "@/components/ui/PageHeading.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getAssetURL } from "@/api/client";
 import type { Block } from "@/api/types/block";
 import { TITLE_SUFFIX, uiStrings } from "@/consts";
+import { getHeadingTag } from "@/helpers/headings.ts";
 import { fillOpeningHours } from "@/helpers/opening-hours.ts";
 import { getPageAlternates } from "@/helpers/routes.ts";
 import { useTranslations, type Lang } from "@/i18n";
@@ -22,6 +24,12 @@ const { page, translation } = result;
 const alternates = getPageAlternates(page.translations);
 const openingHours = await getOpeningHours(lang);
 const t = useTranslations(lang as Lang);
+
+// The one that the editor of Directus gives to a new heading
+const DEFAULT_LEVEL = 2;
+const headingLevels = (translation.content?.blocks ?? [])
+  .filter((block: Block) => block.type === "header" && block.data.text)
+  .map((block: Block) => block.data.level ?? DEFAULT_LEVEL);
 ---
 
 <Layout
@@ -80,20 +88,16 @@ const t = useTranslations(lang as Lang);
             translation.content.blocks.map((block: Block) => {
               return (
                 <>
-                  {block.type === "header" &&
-                    block.data.text &&
-                    block.data.level === 1 && (
-                      <h2 class="font-heading text-2xl font-bold tracking-tight md:text-3xl">
-                        {block.data.text}
-                      </h2>
-                    )}
-                  {block.type === "header" &&
-                    block.data.text &&
-                    block.data.level === 2 && (
-                      <h2 class="font-heading text-xl font-bold tracking-tight md:text-2xl">
-                        {block.data.text}
-                      </h2>
-                    )}
+                  {block.type === "header" && block.data.text && (
+                    <PageHeading
+                      tag={getHeadingTag(
+                        block.data.level ?? DEFAULT_LEVEL,
+                        headingLevels,
+                      )}
+                    >
+                      {block.data.text}
+                    </PageHeading>
+                  )}
                   {block.type === "paragraph" && block.data.text && (
                     <p
                       set:html={fillOpeningHours(
