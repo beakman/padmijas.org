@@ -1,3 +1,4 @@
+import { DIRECTUS_TOKEN, DIRECTUS_URL } from "astro:env/server";
 import { createDirectus, rest, staticToken } from "@directus/sdk";
 import type { Image } from "@/api/types/image.ts";
 import { getImage } from "astro:assets";
@@ -44,22 +45,16 @@ export interface Schema {
 }
 
 export function getDirectusClient() {
-  const URL = import.meta.env.DIRECTUS_URL || process.env.DIRECTUS_URL;
-  const TOKEN = import.meta.env.DIRECTUS_TOKEN || process.env.DIRECTUS_TOKEN;
-
-  if (!URL || !TOKEN) {
-    throw new Error("Missing backend URL and/or TOKEN.");
-  }
-  return createDirectus<Schema>(URL).with(rest()).with(staticToken(TOKEN));
+  return createDirectus<Schema>(DIRECTUS_URL)
+    .with(rest())
+    .with(staticToken(DIRECTUS_TOKEN));
 }
 
 export function getAssetURL(assetId: string, format?: string) {
-  const URL = import.meta.env.DIRECTUS_URL || process.env.DIRECTUS_URL;
-  return `${URL}/assets/${assetId}${format ? `?key=${format}` : ""}`;
+  return `${DIRECTUS_URL}/assets/${assetId}${format ? `?key=${format}` : ""}`;
 }
 
 export async function getImageFromId(url: string, imageOptions: any) {
-  const URL = import.meta.env.DIRECTUS_URL || process.env.DIRECTUS_URL;
-  const imgUrl = `${URL}/assets/${url}`;
+  const imgUrl = `${DIRECTUS_URL}/assets/${url}`;
   return await getImage({ src: imgUrl, ...imageOptions });
 }
