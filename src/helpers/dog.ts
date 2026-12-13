@@ -11,6 +11,19 @@ export const getDogsPath = (lang: string) => DOGS_PATHS[lang] ?? DOGS_PATHS.es;
 export const getDogPath = (slug: string, lang: string) =>
   `${getDogsPath(lang)}/${slug}`;
 
+/**
+ * Image for social networks. They keep a copy for each address, so the version
+ * changes when the dog does (a new photo, reserved, adopted...).
+ */
+export function getDogShareImagePath(
+  slug: string,
+  lang: string,
+  updatedAt?: string | Date | null,
+) {
+  const version = updatedAt ? new Date(updatedAt).getTime() : 0;
+  return `/og/${lang}/${encodeURIComponent(slug)}.jpg?v=${version}`;
+}
+
 /** "9 años". Rounds down, like people do with ages. */
 export function formatAge(
   birthDate: string | Date,

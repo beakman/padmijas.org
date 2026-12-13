@@ -16,12 +16,15 @@ import DogPhotoTransition from "@/components/dogs/DogPhotoTransition.astro";
 interface Props {
   title?: string;
   description?: string;
+  /** 1200 x 630 */
   ogImage?: string;
+  ogImageAlt?: string;
   ogType?: string;
 }
 
 const locale = Astro.currentLocale as Lang;
-const { title, description, ogImage, ogType } = Astro.props as Props;
+const { title, description, ogImage, ogImageAlt, ogType } =
+  Astro.props as Props;
 
 // Social networks need an absolute image URL
 const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
@@ -52,8 +55,18 @@ const ogImageUrl = new URL(ogImage ?? siteMeta.ogImage, Astro.site).href;
           type: ogType ?? siteMeta.ogType,
           image: ogImageUrl,
         },
+        optional: {
+          description: description ?? siteMeta.description,
+          siteName: "PAD",
+        },
+        image: {
+          width: 1200,
+          height: 630,
+          alt: ogImageAlt ?? siteMeta.title,
+        },
       }}
       twitter={{
+        card: "summary_large_image",
         creator: siteMeta.twitterCreator,
       }}
       extend={{

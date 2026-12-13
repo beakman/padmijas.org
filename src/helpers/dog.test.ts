@@ -4,9 +4,11 @@ import {
   formatAge,
   formatBirthMonth,
   getDogPath,
+  getDogShareImagePath,
   getShareLinks,
   pickRandom,
 } from "./dog.ts";
+import { formatDogFacts } from "./dog-facts.ts";
 
 const NOW = new Date("2026-12-13T10:00:00Z");
 
@@ -85,5 +87,34 @@ describe("pickRandom", () => {
   it("can return any item first", () => {
     assert.equal(pickRandom(["a", "b", "c"], 1, () => 0)[0], "a");
     assert.equal(pickRandom(["a", "b", "c"], 1, () => 0.99)[0], "c");
+  });
+});
+
+describe("getDogShareImagePath", () => {
+  it("changes when the dog is updated", () => {
+    const before = getDogShareImagePath("amanda", "es", "2026-01-01T00:00:00Z");
+    const after = getDogShareImagePath("amanda", "es", "2026-01-02T00:00:00Z");
+    assert.equal(before, "/og/es/amanda.jpg?v=1767225600000");
+    assert.notEqual(before, after);
+  });
+
+  it("works for a dog that was never updated", () => {
+    assert.equal(
+      getDogShareImagePath("caña", "en", null),
+      "/og/en/ca%C3%B1a.jpg?v=0",
+    );
+  });
+});
+
+describe("formatDogFacts", () => {
+  it("sums up the dog in the language of the page", () => {
+    const dog = { birth_date: "2017-10-01", gender: "female", size: "m" };
+    assert.equal(formatDogFacts(dog, "es", NOW), "9 años · Hembra · Mediano");
+    assert.equal(formatDogFacts(dog, "en", NOW), "9 years · Female · Medium");
+  });
+
+  it("leaves out what is not known", () => {
+    const dog = { birth_date: null, gender: "male", size: "?" };
+    assert.equal(formatDogFacts(dog, "es", NOW), "Macho");
   });
 });

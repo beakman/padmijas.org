@@ -1,7 +1,7 @@
 // Place any global data in this file.
 // You can import this data from anywhere in your site by using the `import` keyword.
 
-import { type Multilingual } from "@/i18n";
+import type { Multilingual } from "@/i18n";
 
 export const SITE_TITLE: string | Multilingual = {
   en: "🐾 PAD — Domestic Animal Shelter",
@@ -167,6 +167,14 @@ export const singleDog = {
   born: {
     en: "born in",
     es: "nació en",
+  },
+  photosLabel: {
+    en: "Photos of",
+    es: "Fotos de",
+  },
+  photoLabel: {
+    en: "See photo",
+    es: "Ver foto",
   },
   shareLabel: {
     en: "Share",

@@ -1,16 +1,15 @@
 ---
-import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import { cva } from "class-variance-authority";
 import { marked } from "marked";
 import type { Dog } from "@/api/types/dog";
-import { getAssetURL } from "@/api/client";
 import Button from "@/components/forms/Button.astro";
+import AdoptBar from "@/components/dogs/AdoptBar.astro";
 import DogGallery from "@/components/dogs/DogGallery.astro";
 import PetMeta from "@/components/ui/PetMeta.astro";
 import SocialShare from "@/components/ui/SocialShare.astro";
-import dogPlaceholder from "@/assets/images/dog-placeholder.png";
 import { petStatus, singleDog } from "@/consts";
+import { formatDogFacts } from "@/helpers/dog-facts.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
@@ -21,10 +20,8 @@ interface Props {
 }
 
 const { dog, adoptHref, shareText } = Astro.props;
-const t = useTranslations(Astro.currentLocale as Lang);
-
-const DEFAULT_COVER =
-  "https://utfs.io/f/yWKelNW56BapM3EghtsXdsCk2SihlDQqrBTpyIJxmY3OHKw4";
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
 
 const badge = cva(
   "flex w-fit items-center gap-1 rounded-full px-3 py-1 text-sm font-bold uppercase text-white",
@@ -37,43 +34,17 @@ const badge = cva(
 
 const status =
   dog.status === "adopted" || dog.status === "reserved" ? dog.status : null;
+const canBeAdopted = status !== "adopted";
 const description = dog.translations[0]?.description;
 const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<main class="container-content py-4 md:py-12">
-  <div class="grid gap-8 md:grid-cols-2 md:gap-10">
-    <div class="md:sticky md:top-28 md:order-2 md:self-start">
-      <!-- Cover and photo (mobile) -->
-      <div class="relative mb-16 md:hidden">
-        <Image
-          class="h-48 w-full rounded-lg object-cover"
-          src={dog.cover ? getAssetURL(dog.cover.id, "hero") : DEFAULT_COVER}
-          alt=""
-          loading="eager"
-          width="764"
-          height="192"
-        />
-        <div
-          class="absolute -bottom-12 right-2 h-32 w-32 overflow-hidden rounded-full border-4 border-background bg-background"
-          data-dog-photo={dog.slug}
-        >
-          <Image
-            class="h-full w-full object-cover"
-            src={
-              dog.profile_picture
-                ? getAssetURL(dog.profile_picture.id, "profile")
-                : dogPlaceholder.src
-            }
-            alt={dog.name}
-            loading="eager"
-            width="256"
-            height="256"
-          />
-        </div>
-      </div>
+<main class="container-content pt-4 md:py-12">
+  <div class="grid gap-4 md:grid-cols-2 md:gap-10">
+    <DogGallery dog={dog} />
 
-      <div class="flex flex-col gap-6">
+    <div class="flex min-w-0 flex-col gap-6">
+      <div class="flex flex-col gap-2">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <h1 class="font-heading text-4xl font-bold tracking-tight md:text-5xl">
             {dog.name}
@@ -89,28 +60,26 @@ const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
             </span>
           )}
         </div>
-        {description && (
-          <div
-            class="prose text-pretty text-foreground"
-            set:html={marked.parse(description)}
-          />
-        )}
-        <PetMeta dog={dog} />
-        {status !== "adopted" && (
-          <Button href={adoptHref} size="lg" class="w-full">
-            {t(singleDog.adoptmeButton)}
-          </Button>
-        )}
-        <SocialShare
-          label={t(singleDog.shareLabel)}
-          text={shareText}
-          url={pageUrl}
-        />
+        <p class="text-muted">{formatDogFacts(dog, locale)}</p>
       </div>
-    </div>
-
-    <div class="md:order-1">
-      <DogGallery dog={dog} />
+      {canBeAdopted && (
+        <Button href={adoptHref} size="lg" class="w-full" data-adopt-button>
+          {t(singleDog.adoptmeButton)}
+        </Button>
+      )}
+      {description && (
+        <div
+          class="prose max-w-none text-pretty text-foreground"
+          set:html={marked.parse(description)}
+        />
+      )}
+      <PetMeta dog={dog} />
+      <SocialShare
+        label={t(singleDog.shareLabel)}
+        text={shareText}
+        url={pageUrl}
+      />
     </div>
   </div>
+  {canBeAdopted && <AdoptBar dog={dog} href={adoptHref} />}
 </main>

@@ -1,41 +1,155 @@
 ---
 import type { Dog } from "@/api/types/dog";
 import { getAssetURL } from "@/api/client";
+import dogPlaceholder from "@/assets/images/dog-placeholder.png";
+import { singleDog } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
   dog: Dog;
 }
 
 const { dog } = Astro.props;
+const t = useTranslations(Astro.currentLocale as Lang);
 
 const WIDTHS = [480, 768, 1080];
 const getPhotoURL = (id: string, width: number) =>
   `${getAssetURL(id)}?width=${width}&quality=75&format=webp&withoutEnlargement=true`;
+const getThumbnailURL = (id: string) =>
+  `${getAssetURL(id)}?width=160&height=160&fit=cover&quality=75&format=webp`;
 
 const gallery = (dog.gallery ?? [])
   .map(({ directus_files_id }) => directus_files_id)
   .filter(Boolean);
 const photos =
   gallery.length > 0 || !dog.profile_picture ? gallery : [dog.profile_picture];
+const hasSeveral = photos.length > 1;
+const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
 ---
 
-<ul class="flex flex-col gap-4">
-  {photos.map(({ id, width, height }, index) => (
-    <li
-      class="overflow-hidden rounded-lg bg-foreground/5"
-      data-dog-photo={index === 0 ? dog.slug : undefined}
+<dog-gallery class="flex flex-col gap-3">
+  {photos.length === 0 && (
+    <img
+      class={`${FRAME} rounded-lg bg-foreground/5`}
+      src={dogPlaceholder.src}
+      alt={dog.name}
+      data-dog-photo={dog.slug}
+    />
+  )}
+  {photos.length > 0 && (
+    <ul
+      class="focus-ring flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg bg-foreground/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      tabindex={hasSeveral ? 0 : undefined}
+      aria-label={`${t(singleDog.photosLabel)} ${dog.name}`}
+      data-photos
+      data-dog-photo={dog.slug}
     >
-      <img
-        class="h-auto w-full"
-        src={getPhotoURL(id, 768)}
-        srcset={WIDTHS.map((w) => `${getPhotoURL(id, w)} ${w}w`).join(", ")}
-        sizes="(min-width: 1024px) 490px, (min-width: 768px) 50vw, 100vw"
-        alt={dog.name}
-        width={width}
-        height={height}
-        loading={index === 0 ? "eager" : "lazy"}
-        decoding="async"
-      />
-    </li>
-  ))}
-</ul>
+      {photos.map(({ id }, index) => (
+        <li class="w-full shrink-0 snap-center snap-always">
+          <img
+            class={FRAME}
+            src={getPhotoURL(id, 768)}
+            srcset={WIDTHS.map((w) => `${getPhotoURL(id, w)} ${w}w`).join(", ")}
+            sizes="(min-width: 1024px) 460px, (min-width: 768px) 50vw, 100vw"
+            alt={
+              hasSeveral
+                ? `${dog.name}, ${index + 1} / ${photos.length}`
+                : dog.name
+            }
+            width="768"
+            height="768"
+            loading={index === 0 ? "eager" : "lazy"}
+            fetchpriority={index === 0 ? "high" : undefined}
+            decoding="async"
+          />
+        </li>
+      ))}
+    </ul>
+  )}
+  {hasSeveral && (
+    <>
+      <div class="flex justify-center gap-2 md:hidden" aria-hidden="true">
+        {photos.map((_, index) => (
+          <span
+            class="h-2 w-2 rounded-full bg-foreground/20 transition-colors duration-150 aria-[current=true]:bg-foreground"
+            aria-current={index === 0 ? "true" : undefined}
+            data-marker
+          />
+        ))}
+      </div>
+      <ul class="hidden grid-cols-7 gap-2 md:grid">
+        {photos.map(({ id }, index) => (
+          <li>
+            <button
+              type="button"
+              class="pressable focus-ring block w-full overflow-hidden rounded-md opacity-60 ring-foreground ring-offset-2 ring-offset-background hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2"
+              aria-label={`${t(singleDog.photoLabel)} ${index + 1}`}
+              aria-current={index === 0 ? "true" : undefined}
+              data-marker
+              data-thumbnail
+            >
+              <img
+                class="aspect-square w-full object-cover"
+                src={getThumbnailURL(id)}
+                alt=""
+                width="160"
+                height="160"
+                loading="lazy"
+                decoding="async"
+              />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
+  )}
+</dog-gallery>
+
+<script>
+  // The photos scroll on their own. This keeps the dots and the thumbnails in
+  // step, and takes the visitor to the photo of a thumbnail.
+  class DogGallery extends HTMLElement {
+    private observer?: IntersectionObserver;
+
+    connectedCallback() {
+      const photos = this.querySelector<HTMLElement>("[data-photos]");
+      if (!photos) return;
+      const slides = [...photos.children];
+      // One set of dots (phone) and another of thumbnails (desktop)
+      const markers = [...this.querySelectorAll<HTMLElement>("[data-marker]")];
+
+      const select = (current: number) =>
+        markers.forEach((marker, index) => {
+          if (index % slides.length === current) {
+            marker.setAttribute("aria-current", "true");
+          } else {
+            marker.removeAttribute("aria-current");
+          }
+        });
+
+      this.observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.find(({ isIntersecting }) => isIntersecting);
+          if (visible) select(slides.indexOf(visible.target));
+        },
+        { root: photos, threshold: 0.6 },
+      );
+      slides.forEach((slide) => this.observer?.observe(slide));
+
+      this.querySelectorAll("[data-thumbnail]").forEach((thumbnail, index) =>
+        thumbnail.addEventListener("click", () =>
+          // Instant: going through the photos in between would only delay it
+          photos.scrollTo({
+            left: index * photos.clientWidth,
+            behavior: "instant",
+          }),
+        ),
+      );
+    }
+
+    disconnectedCallback() {
+      this.observer?.disconnect();
+    }
+  }
+  customElements.define("dog-gallery", DogGallery);
+</script>
