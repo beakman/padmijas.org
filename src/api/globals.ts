@@ -3,28 +3,41 @@
  * */
 import type { Global } from "@/api/types/global.ts";
 import { getDirectusClient } from "@/api/client.ts";
+import { withCache } from "@/helpers/cache.ts";
+import {
+  DEFAULT_OPENING_HOURS,
+  parseOpeningHours,
+} from "@/helpers/opening-hours.ts";
 import { readSingleton } from "@directus/sdk";
 
 const globalFields = ["*", { translations: ["global_message"] }] as const;
 const client = getDirectusClient();
 
-/** Null when Directus fails: pages work without the announcement */
-export async function getGlobal(lang?: string): Promise<Global | null> {
-  try {
-    return (await client.request<Global>(
-      readSingleton("global", {
-        fields: globalFields,
-        deep: {
-          translations: {
-            _filter: {
-              languages_code: { _eq: lang },
-            },
+const loadGlobal = withCache(async (lang: string) => {
+  const { opening_hours, ...global } = (await client.request<Global>(
+    readSingleton("global", {
+      fields: globalFields,
+      deep: {
+        translations: {
+          _filter: {
+            languages_code: { _eq: lang },
           },
         },
-      }),
-    )) as Global;
+      },
+    }),
+  )) as Global;
+  return { ...global, openingHours: parseOpeningHours(opening_hours) };
+});
+
+/** Null when Directus fails: pages work without the announcement */
+export async function getGlobal(lang: string) {
+  try {
+    return await loadGlobal(lang);
   } catch (error) {
-    console.error("Error fetching the announcement", error);
+    console.error("Error fetching the global settings", error);
     return null;
   }
 }
+
+export const getOpeningHours = async (lang: string) =>
+  (await getGlobal(lang))?.openingHours ?? DEFAULT_OPENING_HOURS;

@@ -61,7 +61,7 @@ RECAPTCHA_SECRET_KEY=your-secret-key
 
 ## Build and deployment
 
-The site uses Astro's hybrid output: most pages are pre-rendered as static HTML at build time, while the contact form and dog listing pages are server-rendered (they handle POST requests and search filters).
+Pages are rendered on request, so changes in Directus appear without a new release. Dogs are always up to date. The rest of the content is kept in memory for one minute (`helpers/cache.ts`), and the last good copy is used if Directus fails. Only the 500 page and `/og.png` are made at build time.
 
 ```bash
 # Type-check and build
@@ -91,7 +91,7 @@ PORT=3000
 
 Production is deployed with Coolify using this `Dockerfile`. Coolify builds the image on its own server.
 
-`DIRECTUS_URL` and `DIRECTUS_TOKEN` are needed at build time, because pages are pre-rendered from Directus. All the variables are read at runtime through `astro:env/server`, so none of the secrets are stored in the image.
+`DIRECTUS_URL` and `DIRECTUS_TOKEN` are needed at build time for the menu of the 500 page. All the variables are read at runtime through `astro:env/server`, so none of the secrets are stored in the image.
 
 The image has a health check on `/health`, which fails if a required variable is missing. Coolify keeps the previous release running when a new one does not become healthy.
 
@@ -171,11 +171,30 @@ Static UI strings are defined in `src/consts.ts` and `src/i18n.ts` as `Multiling
 | `/robots.txt` | `public/robots.txt` |
 | Share images | `/og/{lang}/{slug}.jpg` for each dog and `/og.png` for the rest. Both use `helpers/share-card.ts` |
 
-The opening hours are only in `helpers/opening-hours.ts`. To show them in a page of Directus, write `{{horario}}` in the text, in any language. Update the Google Business profile when they change.
-
 Breed and health are left out of share images, titles and descriptions on purpose: a dog should not be chosen or ruled out because of them.
 
 Write a description of 70 to 155 characters for each page in Directus. It is the text that search engines show.
+
+---
+
+## Opening hours
+
+They are in the `opening_hours` field of the `global` collection of Directus. It is a JSON field with the **Repeater** interface and one row for each period:
+
+| Field | Interface | Values |
+|---|---|---|
+| `from`, `to` | Dropdown | `Monday` to `Sunday`, in English |
+| `opens`, `closes` | Datetime, type `time` | 24-hour format |
+
+While the field is missing, empty or wrong, the site uses `DEFAULT_OPENING_HOURS` from `helpers/opening-hours.ts`.
+
+To show the hours in a page of Directus, write `{{horario}}` in a paragraph or a list, in any language. Update the Google Business profile when they change.
+
+---
+
+## Photos of the home page
+
+The originals are in `assets/images`. Run `pnpm images` after changing one to make its light versions, which are the ones that the site uses.
 
 ---
 

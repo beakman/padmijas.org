@@ -2,7 +2,7 @@
  * What the pages say to search engines and AI assistants, in the vocabulary of
  * schema.org. Only facts that visitors can also read on the site.
  * */
-import { getOpeningHoursData } from "./opening-hours.ts";
+import { getOpeningHoursData, type OpeningHours } from "./opening-hours.ts";
 
 export interface Breadcrumb {
   name: string;
@@ -23,13 +23,21 @@ export interface PageData {
   mainEntity?: object;
 }
 
+export interface OrganizationData {
+  socialLinks: string[];
+  openingHours: OpeningHours[];
+}
+
 const NAME = "Protectora de Animales Domésticos (PAD)";
 
 const getOrganizationId = (siteUrl: string) =>
   new URL("/#organization", siteUrl).href;
 const getWebsiteId = (siteUrl: string) => new URL("/#website", siteUrl).href;
 
-export const getOrganization = (siteUrl: string, socialLinks: string[]) => ({
+export const getOrganization = (
+  siteUrl: string,
+  { socialLinks, openingHours }: OrganizationData,
+) => ({
   "@type": ["AnimalShelter", "NGO"],
   "@id": getOrganizationId(siteUrl),
   name: NAME,
@@ -50,7 +58,7 @@ export const getOrganization = (siteUrl: string, socialLinks: string[]) => ({
     addressRegion: "Málaga",
     addressCountry: "ES",
   },
-  openingHoursSpecification: getOpeningHoursData(),
+  openingHoursSpecification: getOpeningHoursData(openingHours),
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer service",
@@ -60,7 +68,7 @@ export const getOrganization = (siteUrl: string, socialLinks: string[]) => ({
   sameAs: socialLinks,
 });
 
-export function getPageGraph(page: PageData, socialLinks: string[]) {
+export function getPageGraph(page: PageData, shelter: OrganizationData) {
   const { siteUrl, breadcrumbs = [] } = page;
   const url = new URL(page.path, siteUrl).href;
   const organization = { "@id": getOrganizationId(siteUrl) };
@@ -69,7 +77,7 @@ export function getPageGraph(page: PageData, socialLinks: string[]) {
   return {
     "@context": "https://schema.org",
     "@graph": [
-      getOrganization(siteUrl, socialLinks),
+      getOrganization(siteUrl, shelter),
       {
         "@type": "WebSite",
         "@id": getWebsiteId(siteUrl),

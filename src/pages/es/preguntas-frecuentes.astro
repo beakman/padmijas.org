@@ -9,6 +9,8 @@ import { getFaqs } from "@/api/faq";
 import { getQuestions } from "@/helpers/structured-data.ts";
 import type { Faq } from "@/api/types/faq";
 
+export const prerender = false;
+
 const locale = Astro.currentLocale as Lang;
 
 // Get the page for this slug

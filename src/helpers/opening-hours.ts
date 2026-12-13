@@ -1,7 +1,7 @@
 /*
- * The only place with the opening hours. The home page, the structured data and
- * /llms.txt read them from here, and so do the pages of Directus that have the
- * marker {{horario}}.
+ * The opening hours come from the field "opening_hours" of the global settings
+ * of Directus, see getOpeningHours in api/globals.ts. The home page, the
+ * structured data, /llms.txt and the marker {{horario}} use them.
  * */
 const DAYS = [
   "Monday",
@@ -21,7 +21,16 @@ export interface OpeningHours {
   times: Array<[string, string]>;
 }
 
-const OPENING_HOURS: OpeningHours[] = [
+/** A row of the field of Directus: one period of a group of days */
+export interface OpeningHoursRow {
+  from: string;
+  to: string;
+  opens: string;
+  closes: string;
+}
+
+/** Used while the field of Directus is missing, empty or wrong */
+export const DEFAULT_OPENING_HOURS: OpeningHours[] = [
   {
     from: "Monday",
     to: "Friday",
@@ -32,6 +41,8 @@ const OPENING_HOURS: OpeningHours[] = [
   },
 ];
 
+// Directus adds the seconds
+const TIME = /^([01]\d|2[0-3]):[0-5]\d(:\d\d)?$/;
 const MARKER = /\{\{\s*horario\s*\}\}/g;
 
 const WORDS: Record<string, Record<"from" | "to" | "and", string>> = {
@@ -67,6 +78,47 @@ function formatTime(time: string, lang: string) {
   );
 }
 
+const isDay = (day: unknown): day is Day => DAYS.includes(day as Day);
+const isTime = (time: unknown) => typeof time === "string" && TIME.test(time);
+
+function isValidRow(row: OpeningHoursRow) {
+  return (
+    isDay(row?.from) &&
+    isDay(row.to) &&
+    DAYS.indexOf(row.from) <= DAYS.indexOf(row.to) &&
+    isTime(row.opens) &&
+    isTime(row.closes) &&
+    row.opens < row.closes
+  );
+}
+
+/**
+ * Joins the rows of the same days, in the order of the week. Wrong rows are
+ * left out, and without any good row the default hours are used.
+ * */
+export function parseOpeningHours(rows: unknown): OpeningHours[] {
+  const all: OpeningHoursRow[] = Array.isArray(rows) ? rows : [];
+  const valid = all.filter(isValidRow);
+  if (valid.length < all.length) {
+    console.warn("Wrong rows in the opening hours of Directus", all);
+  }
+  if (valid.length === 0) return DEFAULT_OPENING_HOURS;
+
+  const groups = Map.groupBy(valid, ({ from, to }) => `${from} ${to}`);
+  return [...groups.values()]
+    .map((group) => ({
+      from: group[0].from as Day,
+      to: group[0].to as Day,
+      times: group
+        .map(({ opens, closes }): [string, string] => [
+          opens.slice(0, 5),
+          closes.slice(0, 5),
+        ])
+        .sort(([a], [b]) => a.localeCompare(b)),
+    }))
+    .sort((a, b) => DAYS.indexOf(a.from) - DAYS.indexOf(b.from));
+}
+
 /**
  * - short: "L-V 9:00 a 14:00 y 15:00 a 18:00"
  * - long: "Lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00"
@@ -74,16 +126,17 @@ function formatTime(time: string, lang: string) {
 export function formatOpeningHours(
   lang: string,
   style: "short" | "long",
-  openingHours = OPENING_HOURS,
+  openingHours: OpeningHours[],
 ) {
   const isShort = style === "short";
   const words = WORDS[lang] ?? WORDS.es;
 
   return openingHours
     .map(({ from, to, times }) => {
+      const areTogether = DAYS.indexOf(to) - DAYS.indexOf(from) === 1;
       const days = [...new Set([from, to])]
         .map((day) => formatDay(day, lang, isShort))
-        .join(isShort ? "-" : ` ${words.to} `);
+        .join(isShort ? "-" : ` ${areTogether ? words.and : words.to} `);
       const periods = times
         .map(([opens, closes]) =>
           [
@@ -100,7 +153,7 @@ export function formatOpeningHours(
 }
 
 /** For search engines, see https://schema.org/OpeningHoursSpecification */
-export const getOpeningHoursData = (openingHours = OPENING_HOURS) =>
+export const getOpeningHoursData = (openingHours: OpeningHours[]) =>
   openingHours.flatMap(({ from, to, times }) =>
     times.map(([opens, closes]) => ({
       "@type": "OpeningHoursSpecification",
@@ -111,5 +164,8 @@ export const getOpeningHoursData = (openingHours = OPENING_HOURS) =>
   );
 
 /** Writes the opening hours where a text from Directus says {{horario}} */
-export const fillOpeningHours = (text: string, lang: string) =>
-  text.replace(MARKER, formatOpeningHours(lang, "long"));
+export const fillOpeningHours = (
+  text: string,
+  lang: string,
+  openingHours: OpeningHours[],
+) => text.replace(MARKER, formatOpeningHours(lang, "long", openingHours));

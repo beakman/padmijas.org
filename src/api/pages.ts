@@ -1,101 +1,63 @@
 /*
  * Helper functions to fetch data from Directus API
  * */
-import type { Page, Pages } from "@/api/types/pages";
+import type { Pages } from "@/api/types/pages";
 import { getDirectusClient } from "@/api/client.ts";
+import { withCache } from "@/helpers/cache.ts";
 import { readItems } from "@directus/sdk";
 
 const pageFields = [
   "*",
   { cover: ["id", "width", "height"] },
-  {
-    translations: ["*"],
-  },
-] as const;
-const pageFieldsDetail = [
-  "*",
-  { cover: ["id", "width", "height"] },
-  {
-    translations: ["*"],
-  },
+  { positions: ["positions_slug"] },
+  { translations: ["*"] },
 ] as const;
 const client = getDirectusClient();
 
+const loadPages = withCache(() =>
+  client.request<Pages>(
+    readItems("pages", {
+      fields: pageFields,
+      filter: { status: { _neq: "draft" } },
+    }),
+  ),
+);
+
+/**
+ * All the pages, or only those of some positions, with all their translations
+ * or only those of a language. Pages without any translation are left out.
+ * Throws when Directus fails and there is no copy.
+ * */
 export async function getPages(
-  positions?: Array<string>,
+  positions?: string[],
   lang?: string,
 ): Promise<Pages> {
-  try {
-    return await client.request<Pages>(
-      readItems("pages", {
-        fields: pageFields,
-        filter: {
-          status: {
-            _neq: "draft",
-          },
-          positions: {
-            positions_slug: {
-              _in: positions,
-            },
-          },
-        },
-        deep: {
-          translations: {
-            _filter: {
-              _and: [
-                {
-                  languages_code: { _eq: lang },
-                },
-              ],
-            },
-          },
-        },
-      }),
-    );
-  } catch (e) {
-    console.error("Error fetching Pages", e);
-    return [];
-  }
+  const pages = await loadPages();
+  return pages
+    .filter(
+      (page) =>
+        !positions ||
+        page.positions.some(({ positions_slug }) =>
+          positions.includes(positions_slug),
+        ),
+    )
+    .map((page) => ({
+      ...page,
+      translations: page.translations.filter(
+        ({ languages_code }) => !lang || languages_code === lang,
+      ),
+    }))
+    .filter(({ translations }) => translations.length > 0);
 }
 
-export async function getPageBySlug(
-  slug: string,
-  lang: string,
-): Promise<Page | null> {
-  const pages = await client.request<Pages>(
-    readItems("pages", {
-      fields: pageFieldsDetail,
-      filter: {
-        status: {
-          _neq: "draft",
-        },
-      },
-      deep: {
-        translations: {
-          _filter: {
-            _and: [
-              {
-                languages_code: { _eq: lang },
-              },
-              {
-                slug: { _eq: slug },
-              },
-            ],
-          },
-        },
-      },
-    }),
-  );
-  // filter out the pages that don't have a translation for the current locale
-  const filteredPages = pages.filter((page) => {
-    return page.translations.some((translation) => {
-      return translation.languages_code === lang;
-    });
-  });
-
-  if (filteredPages.length > 0) {
-    return filteredPages[0];
-  } else {
-    return null;
+/** The page with that address in that language, or null */
+export async function getPageBySlug(slug: string, lang: string) {
+  const pages = await getPages();
+  for (const page of pages) {
+    const translation = page.translations.find(
+      (item) => item.languages_code === lang && item.slug === slug,
+    );
+    if (translation) return { page, translation };
   }
+  return null;
 }

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { DEFAULT_OPENING_HOURS } from "./opening-hours.ts";
 import {
   getItemList,
   getPageGraph,
@@ -15,14 +16,18 @@ const PAGE = {
   description: "Escríbenos",
   image: "https://padmijas.org/og.png",
 };
+const SHELTER = {
+  socialLinks: ["https://x.com/a"],
+  openingHours: DEFAULT_OPENING_HOURS,
+};
 const getNode = (page: object, type: string) =>
-  getPageGraph({ ...PAGE, ...page }, [])["@graph"].find(
+  getPageGraph({ ...PAGE, ...page }, SHELTER)["@graph"].find(
     (node) => node["@type"] === type,
   ) as Record<string, unknown> | undefined;
 
 describe("getPageGraph", () => {
   it("links the page with the shelter", () => {
-    const [organization] = getPageGraph(PAGE, ["https://x.com/a"])["@graph"];
+    const [organization] = getPageGraph(PAGE, SHELTER)["@graph"];
     assert.deepEqual(getNode({}, "WebPage")?.about, {
       "@id": organization["@id"],
     });

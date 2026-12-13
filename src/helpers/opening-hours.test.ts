@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
+  DEFAULT_OPENING_HOURS,
   fillOpeningHours,
   formatOpeningHours,
   getOpeningHoursData,
+  parseOpeningHours,
   type OpeningHours,
 } from "./opening-hours.ts";
 
@@ -35,7 +37,7 @@ describe("formatOpeningHours", () => {
   it("has a long version for the texts, with every group of days", () => {
     assert.equal(
       formatOpeningHours("es", "long", HOURS),
-      "Lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00. Sábado a domingo de 9:00 a 13:30",
+      "Lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00. Sábado y domingo de 9:00 a 13:30",
     );
     assert.equal(
       formatOpeningHours("en", "long", WEEKDAYS),
@@ -70,15 +72,57 @@ describe("getOpeningHoursData", () => {
 
 describe("fillOpeningHours", () => {
   it("replaces the marker of the pages of Directus", () => {
-    const hours = formatOpeningHours("es", "long");
+    const hours = formatOpeningHours("es", "long", HOURS);
     assert.equal(
-      fillOpeningHours("<b>{{horario}}</b>.", "es"),
+      fillOpeningHours("<b>{{horario}}</b>.", "es", HOURS),
       `<b>${hours}</b>.`,
     );
-    assert.equal(fillOpeningHours("{{ horario }}", "es"), hours);
+    assert.equal(fillOpeningHours("{{ horario }}", "es", HOURS), hours);
   });
 
   it("leaves the rest of the texts alone", () => {
-    assert.equal(fillOpeningHours("De 9:00 a 12:00", "es"), "De 9:00 a 12:00");
+    assert.equal(
+      fillOpeningHours("De 9:00 a 12:00", "es", HOURS),
+      "De 9:00 a 12:00",
+    );
+  });
+});
+
+describe("parseOpeningHours", () => {
+  const row = (from: string, to: string, opens: string, closes: string) => ({
+    from,
+    to,
+    opens,
+    closes,
+  });
+
+  it("joins the periods of the same days and puts them in order", () => {
+    const rows = [
+      row("Saturday", "Sunday", "09:00:00", "13:30:00"),
+      row("Monday", "Friday", "15:00:00", "18:00:00"),
+      row("Monday", "Friday", "09:00", "14:00"),
+    ];
+    assert.deepEqual(parseOpeningHours(rows), HOURS);
+  });
+
+  it("uses the default hours without a good row", () => {
+    for (const rows of [undefined, null, [], "Monday", [null], [{}]]) {
+      assert.deepEqual(parseOpeningHours(rows), DEFAULT_OPENING_HOURS);
+    }
+  });
+
+  it("leaves out the wrong rows", () => {
+    const good = row("Monday", "Monday", "09:00", "14:00");
+    const rows = [
+      good,
+      row("Lunes", "Friday", "09:00", "14:00"),
+      row("Friday", "Monday", "09:00", "14:00"),
+      row("Monday", "Friday", "14:00", "09:00"),
+      row("Monday", "Friday", "9", "14:00"),
+      row("Monday", "Friday", "25:00", "26:00"),
+    ];
+    assert.deepEqual(parseOpeningHours(rows), [
+      { from: "Monday", to: "Monday", times: [["09:00", "14:00"]] },
+    ]);
   });
 });

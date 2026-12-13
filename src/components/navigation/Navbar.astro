@@ -20,7 +20,8 @@ const t = useTranslations(Astro.currentLocale as Lang);
 
 const lang = LOCALES[locale].lang || locale;
 
-const pages = await getPages([SECTION_ID]);
+// The menu works without the pages of Directus
+const pages = await getPages([SECTION_ID]).catch(() => []);
 
 interface LocalizedPage {
   href: Multilingual;

@@ -16,7 +16,7 @@ export const prerender = false;
 
 export const GET: APIRoute = async ({ site }) => {
   const [pages, dogs] = await Promise.all([
-    getPages(),
+    getPages().catch(() => []),
     getDogs({ status: { _in: ["published", "reserved"] } }),
   ]);
   // Both come back empty when Directus fails. An incomplete sitemap would tell

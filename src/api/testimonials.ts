@@ -3,6 +3,7 @@
  * */
 import type { Testimonials } from "@/api/types/testimonials.ts";
 import { getDirectusClient } from "@/api/client.ts";
+import { withCache } from "@/helpers/cache.ts";
 import { readItems } from "@directus/sdk";
 
 const testimonialFields = [
@@ -12,9 +13,9 @@ const testimonialFields = [
 ] as const;
 const client = getDirectusClient();
 
-export async function getTestimonials(lang?: string): Promise<Testimonials> {
-  try {
-    return (await client.request<Testimonials>(
+const loadTestimonials = withCache(
+  async (lang: string): Promise<Testimonials> => {
+    const items = await client.request<Testimonials>(
       readItems("testimonials", {
         fields: testimonialFields,
         deep: {
@@ -25,9 +26,17 @@ export async function getTestimonials(lang?: string): Promise<Testimonials> {
           },
         },
       }),
-    )) as Testimonials;
-  } catch (e) {
-    console.error("Error fetching testimonials", e);
+    );
+    return items.filter(({ translations }) => translations.length > 0);
+  },
+);
+
+/** Empty when Directus fails: the home page works without them */
+export async function getTestimonials(lang: string): Promise<Testimonials> {
+  try {
+    return await loadTestimonials(lang);
+  } catch (error) {
+    console.error("Error fetching testimonials", error);
     return [];
   }
 }

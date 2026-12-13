@@ -8,6 +8,8 @@ import Layout from "@/layouts/Layout.astro";
 import type { Lang } from "@/i18n";
 import { tablerIconMap } from "@/consts";
 
+export const prerender = false;
+
 const locale = Astro.currentLocale as Lang;
 
 // Get the page for this slug

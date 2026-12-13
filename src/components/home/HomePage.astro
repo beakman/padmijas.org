@@ -1,6 +1,6 @@
 ---
-import { getImage, Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import { getOpeningHours } from "@/api/globals";
 import { getTestimonials } from "@/api/testimonials";
 import FeaturedDogs from "@/components/dogs/FeaturedDogs.astro";
 import FeaturedDogsSkeleton from "@/components/dogs/FeaturedDogsSkeleton.astro";
@@ -12,8 +12,12 @@ import Testimonial from "@/components/ui/Testimonial.astro";
 import { getDogsPath } from "@/helpers/dog.ts";
 import { formatOpeningHours } from "@/helpers/opening-hours.ts";
 import { useTranslations, type Lang } from "@/i18n";
-import heroImage from "@/assets/images/hero-bg.jpg";
-import volunteersImage from "@/assets/images/hero-bg-2.jpg";
+// Made by scripts/optimize-images.mjs
+import hero640 from "@/assets/images/home/hero-640.webp";
+import hero1024 from "@/assets/images/home/hero-1024.webp";
+import hero1600 from "@/assets/images/home/hero-1600.webp";
+import hero2560 from "@/assets/images/home/hero-2560.webp";
+import volunteersImage from "@/assets/images/home/volunteers-1920.webp";
 
 const FEATURED_DOGS = 4;
 const MAP_URL =
@@ -22,22 +26,26 @@ const MAP_URL =
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 
-const testimonials = await getTestimonials(locale);
-const volunteersBackground = await getImage({
-  src: volunteersImage,
-  format: "webp",
-  width: 1920,
-});
+const heroSrcset = [hero640, hero1024, hero1600, hero2560]
+  .map(({ src, width }) => `${src} ${width}w`)
+  .join(", ");
+
+const [testimonials, openingHours] = await Promise.all([
+  getTestimonials(locale),
+  getOpeningHours(locale),
+]);
 ---
 
 <main>
   <!-- Hero -->
   <section class="relative isolate text-white">
-    <Image
-      src={heroImage}
-      alt=""
-      widths={[640, 1024, 1600, 2560]}
+    <img
+      src={hero1600.src}
+      srcset={heroSrcset}
       sizes="100vw"
+      width={hero1600.width}
+      height={hero1600.height}
+      alt=""
       loading="eager"
       fetchpriority="high"
       class="absolute inset-0 -z-10 h-full w-full object-cover object-[84%_30%]"
@@ -73,7 +81,7 @@ const volunteersBackground = await getImage({
     <p class="container-wide flex flex-wrap items-center justify-center gap-x-2 py-4 text-center">
       <Icon name="tabler:clock" class="h-5 w-5" aria-hidden="true" />
       <strong>{t(homeCopy.hoursLabel)}</strong>
-      {formatOpeningHours(locale, "short")}
+      {formatOpeningHours(locale, "short", openingHours)}
     </p>
   </section>
 
@@ -99,7 +107,7 @@ const volunteersBackground = await getImage({
   <!-- Volunteers. iOS does not support fixed backgrounds -->
   <section
     class="bg-cover bg-center text-white md:bg-fixed"
-    style={`background-image: url(${volunteersBackground.src});`}
+    style={`background-image: url(${volunteersImage.src});`}
   >
     <div class="bg-gradient-to-r from-black/80 via-black/50 to-transparent">
       <div class="container-wide py-24 md:py-40">

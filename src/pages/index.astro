@@ -1,6 +1,7 @@
 ---
 // Sends visitors to their language: the one they chose or the one they speak
-import { DEFAULT_LOCALE, LANG_COOKIE, LOCALES } from "@/i18n";
+import { getPreferredLang } from "@/helpers/preferred-lang.ts";
+import { LANG_COOKIE, LOCALES } from "@/i18n";
 
 export const prerender = false;
 
@@ -8,7 +9,7 @@ const chosen = Astro.cookies.get(LANG_COOKIE)?.value;
 const lang =
   chosen && Object.hasOwn(LOCALES, chosen)
     ? chosen
-    : (Astro.preferredLocale ?? DEFAULT_LOCALE);
+    : getPreferredLang(Astro.request.headers.get("accept-language"));
 
 return new Response(null, {
   status: 302,
