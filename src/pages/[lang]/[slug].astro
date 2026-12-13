@@ -6,7 +6,9 @@ import Button from "@/components/forms/Button.astro";
 import Layout from "@/layouts/Layout.astro";
 import { getAssetURL } from "@/api/client";
 import type { Block } from "@/api/types/block";
-import { uiStrings } from "@/consts";
+import { TITLE_SUFFIX, uiStrings } from "@/consts";
+import { fillOpeningHours } from "@/helpers/opening-hours.ts";
+import { getPageAlternates } from "@/helpers/routes.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 export const getStaticPaths = async () => {
@@ -18,11 +20,15 @@ export const getStaticPaths = async () => {
         lang: translation.languages_code,
         slug: translation.slug,
       },
+      props: {
+        alternates: getPageAlternates(page.translations),
+      },
     })),
   );
 };
 
 const { lang, slug } = Astro.params;
+const { alternates } = Astro.props;
 
 // Get the page for this slug
 const page = await getPageBySlug(slug, lang as string);
@@ -36,7 +42,12 @@ if (!page || !translation) {
 const t = useTranslations(lang as Lang);
 ---
 
-<Layout title={translation.title} description={translation.description}>
+<Layout
+  title={`${translation.title}${TITLE_SUFFIX}`}
+  description={translation.description}
+  alternates={alternates}
+  name={translation.title}
+>
   <main>
     <!-- Hero. Same column as the text below, so both share the left edge -->
     <section class="relative isolate md:bg-secondary md:text-white">
@@ -102,7 +113,7 @@ const t = useTranslations(lang as Lang);
                       </h2>
                     )}
                   {block.type === "paragraph" && block.data.text && (
-                    <p set:html={block.data.text} />
+                    <p set:html={fillOpeningHours(block.data.text, lang)} />
                   )}
                   {block.type === "nestedlist" &&
                     block.data.style &&
@@ -111,7 +122,9 @@ const t = useTranslations(lang as Lang);
                       <ul class="list-disc">
                         {block.data.items.map((item: any) => (
                           <li>
-                            <span set:html={item.content} />
+                            <span
+                              set:html={fillOpeningHours(item.content, lang)}
+                            />
                           </li>
                         ))}
                       </ul>

@@ -1,6 +1,13 @@
 ---
-import { getLocalePaths, LOCALES, useTranslations, type Lang } from "@/i18n";
+import { LANG_COOKIE, LOCALES, useTranslations, type Lang } from "@/i18n";
 import { uiStrings } from "@/consts";
+import type { AlternatePaths } from "@/helpers/routes.ts";
+
+interface Props {
+  alternates: AlternatePaths;
+}
+
+const { alternates } = Astro.props;
 
 const t = useTranslations(Astro.currentLocale as Lang);
 ---
@@ -10,10 +17,10 @@ const t = useTranslations(Astro.currentLocale as Lang);
   aria-label={t(uiStrings.language)}
   data-languageSelect
 >
-  {getLocalePaths(Astro.url).map(({ lang }) => (
+  {Object.keys(LOCALES).map((lang) => (
     <option
       label={LOCALES[lang].label}
-      value={`/${lang}/`}
+      value={alternates[lang] ?? `/${lang}/`}
       data-lang={lang}
       selected={lang === Astro.currentLocale}
       dir={LOCALES[lang].dir || null}
@@ -23,12 +30,13 @@ const t = useTranslations(Astro.currentLocale as Lang);
   ))}
 </select>
 
-<script is:inline>
+<script is:inline define:vars={{ LANG_COOKIE }}>
   document.querySelectorAll("[data-languageSelect]").forEach((select) => {
     select.addEventListener("change", (event) => {
-      // used for 404 page
-      localStorage.selectedLang = event.target?.selectedOptions[0].dataset.lang;
-      location.href = event.target?.value;
+      const { lang } = event.target.selectedOptions[0].dataset;
+      // The server reads it when somebody opens padmijas.org/
+      document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+      location.href = event.target.value;
     });
   });
 </script>

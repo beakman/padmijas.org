@@ -1,5 +1,4 @@
 import { DEFAULT_LOCALE_SETTING, LOCALES_SETTING } from "./locales";
-import { getRelativeLocaleUrl } from "astro:i18n";
 
 /**
  * User-defined locales list
@@ -25,6 +24,9 @@ export type Lang = keyof typeof LOCALES;
  */
 export const DEFAULT_LOCALE = DEFAULT_LOCALE_SETTING as Lang;
 
+/** Remembers the language that the visitor chose */
+export const LANG_COOKIE = "lang";
+
 /**
  * Type for the multilingual object
  * @example
@@ -46,27 +48,6 @@ export function useTranslations(lang: Lang) {
     }
   };
 }
-
-/**
- * Helper to get corresponding path list for all locales
- * @param url - The current URL object
- * @returns - The list of locale paths
- */
-export function getLocalePaths(url: URL): LocalePath[] {
-  return Object.keys(LOCALES).map((lang) => {
-    return {
-      lang: lang as Lang,
-      path: getRelativeLocaleUrl(
-        lang,
-        url.pathname.replace(/^\/[a-zA-Z-]+/, ""),
-      ),
-    };
-  });
-}
-type LocalePath = {
-  lang: Lang;
-  path: string;
-};
 
 /**
  * Helper to get locale parms for Astro's `getStaticPaths` function

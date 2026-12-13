@@ -2,14 +2,14 @@ import { formatDistanceStrict } from "date-fns";
 import { es } from "date-fns/locale";
 
 const DOGS_PATHS: Record<string, string> = {
-  es: "/es/nuestros-perros",
-  en: "/en/our-dogs",
+  es: "/es/nuestros-perros/",
+  en: "/en/our-dogs/",
 };
 
 export const getDogsPath = (lang: string) => DOGS_PATHS[lang] ?? DOGS_PATHS.es;
 
 export const getDogPath = (slug: string, lang: string) =>
-  `${getDogsPath(lang)}/${slug}`;
+  `${getDogsPath(lang)}${slug}/`;
 
 /**
  * Image for social networks. They keep a copy for each address, so the version

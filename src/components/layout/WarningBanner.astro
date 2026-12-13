@@ -17,11 +17,8 @@ const globalInfo = await getGlobal(locale); // Added 'await' to resolve the Prom
       <span class="dark:bg-page mr-2 inline-block bg-white/20 px-1 py-0.5 text-xs font-semibold uppercase dark:text-white rtl:ml-0.5 rtl:mr-0">
         {t(uiStrings.warning)}
       </span>
-      <a
-        class="font-medium text-white hover:underline dark:text-gray-900"
-        href={globalInfo.translations[0].global_message_href}
-      >
+      <span class="font-medium">
         {globalInfo.translations[0].global_message}
-      </a>
+      </span>
     </div>
   )}

@@ -3,53 +3,28 @@
  * needs travels in the bundle except the photo, which comes from Directus.
  * */
 import sharp from "sharp";
-import { satoriAstroOG } from "satori-astro";
-import poppinsMedium from "@fontsource/poppins/files/poppins-latin-500-normal.woff?inline";
-import poppinsBold from "@fontsource/poppins/files/poppins-latin-700-normal.woff?inline";
 import type { Dog } from "@/api/types/dog";
 import { getAssetURL } from "@/api/client";
-import background from "@/assets/images/og-background.png?inline";
 import dogPlaceholder from "@/assets/images/dog-placeholder.png?inline";
-import logo from "@/assets/images/logo.svg?raw";
 import { petStatus } from "@/consts";
 import { getDogFacts } from "@/helpers/dog-facts.ts";
+import {
+  box,
+  drawCard,
+  image,
+  INK,
+  LOGO,
+  MUTED,
+  PAPER,
+  PURPLE,
+  toDataUri,
+  YELLOW,
+} from "@/helpers/share-card.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
-const WIDTH = 1200;
-const HEIGHT = 630;
 const PHOTO_SIZE = 400;
 const PHOTO_TIMEOUT_MS = 8000;
 const JPEG_QUALITY = 85;
-
-// Same colors as the site: foreground, muted, card, primary and purple-500
-const INK = "#09090b";
-const MUTED = "#526884";
-const PAPER = "#ffffff";
-const YELLOW = "#fbeb21";
-const PURPLE = "#a855f7";
-
-interface Element {
-  type: string;
-  props: Record<string, unknown>;
-}
-type Style = Record<string, string | number>;
-
-const box = (style: Style, ...children: Array<Element | string | null>) => ({
-  type: "div",
-  props: {
-    style: { display: "flex", ...style },
-    children: children.filter((child) => child !== null),
-  },
-});
-const image = (src: string, width: number, height: number, style?: Style) => ({
-  type: "img",
-  props: { src, width, height, style },
-});
-
-const toDataUri = (type: string, data: Buffer) =>
-  `data:${type};base64,${data.toString("base64")}`;
-const fromDataUri = (uri: string) =>
-  Buffer.from(uri.slice(uri.indexOf(",") + 1), "base64");
 
 // Tabler icons, the same ones that the dog list uses
 const toIcon = (color: string, path: string) =>
@@ -72,12 +47,6 @@ const STATUS_STYLES = {
     icon: toIcon(INK, "m5 12l5 5L20 7"),
   },
 };
-
-const LOGO = toDataUri("image/svg+xml", Buffer.from(logo));
-const FONTS = [
-  { name: "Poppins", weight: 500 as const, data: fromDataUri(poppinsMedium) },
-  { name: "Poppins", weight: 700 as const, data: fromDataUri(poppinsBold) },
-];
 
 async function getPhoto(dog: Dog) {
   if (!dog.profile_picture) return dogPlaceholder;
@@ -157,63 +126,34 @@ const getNameAndFacts = (dog: Dog, lang: Lang) =>
     ),
   );
 
-const getTemplate = (dog: Dog, lang: Lang, photo: string) =>
-  box(
-    {
-      width: WIDTH,
-      height: HEIGHT,
-      padding: 48,
-      backgroundImage: `url(${background})`,
-      backgroundSize: `${WIDTH}px ${HEIGHT}px`,
-      color: INK,
-      fontFamily: "Poppins",
-      fontWeight: 500,
-    },
-    box(
-      {
-        position: "relative",
-        alignItems: "center",
-        gap: 56,
-        width: "100%",
-        height: "100%",
-        padding: "0 56px",
-        borderRadius: 20,
-        border: `3px solid ${INK}`,
-        backgroundColor: PAPER,
-      },
-      getPhotoWithStatus(dog, lang, photo),
-      getNameAndFacts(dog, lang),
-      box(
-        {
-          position: "absolute",
-          right: 28,
-          bottom: 24,
-          alignItems: "center",
-          gap: 16,
-          fontSize: 34,
-          fontWeight: 700,
-        },
-        image(LOGO, 60, 60),
-        "PAD",
-      ),
-    ),
-  );
+const BRAND = box(
+  {
+    position: "absolute",
+    right: 28,
+    bottom: 24,
+    alignItems: "center",
+    gap: 16,
+    fontSize: 34,
+    fontWeight: 700,
+  },
+  image(LOGO, 60, 60),
+  "PAD",
+);
 
 export async function renderDogShareImage(dog: Dog, lang: Lang) {
   const photo = await getPhoto(dog).catch((error) => {
     console.error(`Share image: no photo for ${dog.slug}:`, error);
     return null;
   });
-  const svg = await satoriAstroOG({
-    width: WIDTH,
-    height: HEIGHT,
-    template: getTemplate(dog, lang, photo ?? dogPlaceholder),
-  }).toSvg({ fonts: FONTS });
+  const card = await drawCard(
+    { gap: 56, padding: "0 56px" },
+    getPhotoWithStatus(dog, lang, photo ?? dogPlaceholder),
+    getNameAndFacts(dog, lang),
+    BRAND,
+  );
 
   return {
-    image: await sharp(Buffer.from(svg))
-      .jpeg({ quality: JPEG_QUALITY, mozjpeg: true })
-      .toBuffer(),
+    image: await card.jpeg({ quality: JPEG_QUALITY, mozjpeg: true }).toBuffer(),
     // False when the photo exists but could not be loaded this time
     isComplete: photo !== null,
   };

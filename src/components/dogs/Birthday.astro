@@ -1,0 +1,65 @@
+---
+import { Icon } from "astro-icon/components";
+import { singleDog } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
+
+/** Only on the birthday of the dog. Other days its script is not even sent. */
+interface Props {
+  age: number;
+  class?: string;
+}
+
+const { age, class: className } = Astro.props;
+const t = useTranslations(Astro.currentLocale as Lang);
+---
+
+<birthday-confetti
+  class:list={[
+    "flex w-fit items-center gap-2 rounded-full bg-primary px-3 py-1 text-sm font-bold shadow-md",
+    className,
+  ]}
+>
+  <Icon name="tabler:cake" class="h-5 w-5 shrink-0" aria-hidden="true" />
+  {t(age === 1 ? singleDog.firstBirthday : singleDog.birthday).replace(
+    "{age}",
+    String(age),
+  )}
+</birthday-confetti>
+
+<script>
+  import confetti from "canvas-confetti";
+
+  // The colors of the site: yellow, purple, blue and ink
+  const COLORS = ["#fbeb21", "#a855f7", "#1e3a8a", "#09090b"];
+  // After the photo has travelled from the dog list to its place
+  const DELAY = 500;
+
+  class BirthdayConfetti extends HTMLElement {
+    private timeout?: number;
+
+    connectedCallback() {
+      this.timeout = window.setTimeout(() => {
+        // One cannon from each side, towards the middle
+        [
+          { angle: 60, x: 0 },
+          { angle: 120, x: 1 },
+        ].forEach(({ angle, x }) =>
+          confetti({
+            angle,
+            origin: { x, y: 0.7 },
+            particleCount: 80,
+            spread: 60,
+            startVelocity: 50,
+            colors: COLORS,
+            disableForReducedMotion: true,
+          }),
+        );
+      }, DELAY);
+    }
+
+    disconnectedCallback() {
+      window.clearTimeout(this.timeout);
+    }
+  }
+  customElements.define("birthday-confetti", BirthdayConfetti);
+</script>

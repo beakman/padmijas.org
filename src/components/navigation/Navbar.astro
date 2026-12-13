@@ -12,6 +12,7 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 import { getPages } from "@/api/pages";
 import type { Page, PagesTranslation } from "@/api/types/pages";
 import { uiStrings } from "@/consts";
+import type { AlternatePaths } from "@/helpers/routes.ts";
 
 const SECTION_ID = "main-menu";
 const locale = Astro.currentLocale as Lang;
@@ -50,10 +51,16 @@ interface Props {
   socialLinks: SocialItemProps[];
   showThemeSwitcher?: boolean;
   showLanguageSelector?: boolean;
+  alternates: AlternatePaths;
 }
 
-const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
-  Astro.props as Props;
+const {
+  mainMenuItems,
+  socialLinks,
+  showThemeSwitcher,
+  showLanguageSelector,
+  alternates,
+} = Astro.props as Props;
 ---
 
 <style>
@@ -103,7 +110,7 @@ const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
 </style>
 
 <nav class="container-wide flex h-16 items-center justify-between">
-  <Logo title="PAD" class="items-start py-4" href="/" />
+  <Logo title="PAD" class="items-start py-4" href={`/${locale}/`} />
 
   <!-- Main menu (desktop) -->
   <div class="hidden items-center justify-between px-4 sm:flex">
@@ -183,7 +190,7 @@ const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
       />
       {t(uiStrings.donate)}
     </Button>
-    <LanguageSelector />
+    <LanguageSelector alternates={alternates} />
   </div>
   <!-- / Right side (desktop) -->
 
@@ -293,7 +300,7 @@ const { mainMenuItems, socialLinks, showThemeSwitcher, showLanguageSelector } =
       </ul>
       <div class="flex items-center justify-between gap-4 border-t border-black/10 px-4 py-4">
         {showThemeSwitcher && <ThemeSwitcher />}
-        {showLanguageSelector && <LanguageSelector />}
+        {showLanguageSelector && <LanguageSelector alternates={alternates} />}
         <Social socialLinks={socialLinks} />
       </div>
     </div>

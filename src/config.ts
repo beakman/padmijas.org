@@ -1,12 +1,11 @@
 import type { FooterItemsProps, MenuItemProps } from "./types";
 
 export const siteMeta = {
-  title: "PAD — Protectora de Animales Domésticos",
-  description:
-    "En PAD, nos dedicamos al rescate y adopción de animales domésticos en Mijas Costa.",
+  name: "PAD Mijas",
   ogImage: "/og.png",
+  ogImageAlt: "PAD, Protectora de Animales Domésticos de Mijas Costa",
   ogType: "website",
-  twitterCreator: "@protectora_pad",
+  twitterAccount: "@protectora_pad",
 };
 
 export const mainMenu: MenuItemProps[] = [
@@ -26,8 +25,8 @@ export const mainMenu: MenuItemProps[] = [
       es: "Nuestros perros",
     },
     href: {
-      en: "/our-dogs",
-      es: "/nuestros-perros",
+      en: "/our-dogs/",
+      es: "/nuestros-perros/",
     },
   },
   {
@@ -36,8 +35,8 @@ export const mainMenu: MenuItemProps[] = [
       en: "Volunteer",
     },
     href: {
-      es: "/voluntariado",
-      en: "/volunteer",
+      es: "/voluntariado/",
+      en: "/volunteer/",
     },
   },
   {
@@ -46,8 +45,8 @@ export const mainMenu: MenuItemProps[] = [
       en: "Contact",
     },
     href: {
-      es: "/contacto",
-      en: "/contact",
+      es: "/contacto/",
+      en: "/contact/",
     },
   },
 ];
@@ -83,8 +82,8 @@ export const footerLinks: FooterItemsProps[] = [
           es: "Mapa del sitio",
         },
         href: {
-          en: "https://padmijas.org/sitemap-index.xml",
-          es: "https://padmijas.org/sitemap-index.xml",
+          en: "https://padmijas.org/sitemap.xml",
+          es: "https://padmijas.org/sitemap.xml",
         },
         type: "link",
         target: "_self",
@@ -95,8 +94,8 @@ export const footerLinks: FooterItemsProps[] = [
           es: "Preguntas frecuentes",
         },
         href: {
-          en: "/faq",
-          es: "/preguntas-frecuentes",
+          en: "/faq/",
+          es: "/preguntas-frecuentes/",
         },
         type: "link",
         target: "_self",
@@ -107,23 +106,11 @@ export const footerLinks: FooterItemsProps[] = [
           es: "Donaciones",
         },
         href: {
-          en: "/donations",
-          es: "/donaciones",
+          en: "/donations/",
+          es: "/donaciones/",
         },
         type: "link",
         target: "_self",
-      },
-      {
-        text: {
-          en: "Analytics",
-          es: "Analíticas",
-        },
-        href: {
-          en: "https://analytics.psalido.net/padmijas.org",
-          es: "https://analytics.psalido.net/padmijas.org",
-        },
-        type: "link",
-        target: "_blank",
       },
     ],
   },
@@ -139,8 +126,8 @@ export const footerLinks: FooterItemsProps[] = [
           es: "Política de privacidad",
         },
         href: {
-          en: "/privacy-policy",
-          es: "/politica-de-privacidad",
+          en: "/privacy-policy/",
+          es: "/politica-de-privacidad/",
         },
         type: "link",
         target: "_self",
@@ -151,8 +138,8 @@ export const footerLinks: FooterItemsProps[] = [
           es: "Accesibilidad",
         },
         href: {
-          en: "/accesibility",
-          es: "/accesibilidad",
+          en: "/accesibility/",
+          es: "/accesibilidad/",
         },
         type: "link",
         target: "_self",

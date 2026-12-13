@@ -1,13 +1,17 @@
 ---
+import { getDogsCounts } from "@/api/dogs";
 import DogList from "@/components/dogs/DogList.astro";
 import Layout from "@/layouts/Layout.astro";
 
 export const prerender = false;
+
+const counts = await getDogsCounts();
 ---
 
 <Layout
-  title="Perros en Adopción 🐶 — Encuentra tu Compañero Ideal en PAD"
-  description="Descubre nuestros perros en adopción en PAD Mijas. Adopta a tu nuevo mejor amigo y dale un hogar lleno de amor."
+  title="Perros en adopción en Mijas Costa (Málaga) | PAD"
+  description="Conoce a los perros en adopción de PAD, la protectora de Mijas Costa (Málaga): fotos, edad, tamaño e historia de cada uno, y cómo adoptarlos."
+  pageType="CollectionPage"
 >
-  <DogList />
+  <DogList counts={counts} />
 </Layout>

@@ -3,25 +3,20 @@
 
 import type { Multilingual } from "@/i18n";
 
-export const SITE_TITLE: string | Multilingual = {
-  en: "🐾 PAD — Domestic Animal Shelter",
-  es: "🐾 PAD — Protectora de Animales Domésticos",
+export const SITE_TITLE: Multilingual = {
+  en: "Animal shelter in Mijas Costa (Málaga), Spain | PAD",
+  es: "Protectora de animales en Mijas Costa (Málaga) | PAD",
 };
 
-export const SITE_DESCRIPTION: string | Multilingual = {
-  es: "En PAD, nos dedicamos al rescate y adopción de animales domésticos. Ayuda a cambiar la vida de perros y gatos que buscan un hogar amoroso.",
-  en: "PAD is dedicated to rescuing and adopting domestic animals. Help change the life of dogs and cats who are searching for a loving home.",
+export const SITE_DESCRIPTION: Multilingual = {
+  es: "PAD es la Protectora de Animales Domésticos de Mijas Costa (Málaga). Adopta un perro, hazte voluntario, socio o casa de acogida y ayúdanos a darles un hogar.",
+  en: "PAD is a non-profit animal shelter in Mijas Costa (Málaga), Spain. Adopt a dog, volunteer, foster or become a member and help us find them a home.",
 };
 
-export const X_ACCOUNT: string | Multilingual = "@protectora_pad";
+export const OG_LOCALES: Record<string, string> = { es: "es_ES", en: "en_GB" };
 
-export const routes = {
-  en: {
-    "nuestros-perros": "our-dogs",
-    voluntariado: "volunteer",
-    contacto: "contact",
-  },
-};
+/** For the titles of the pages from Directus: "Hazte socio | PAD Mijas Costa" */
+export const TITLE_SUFFIX = " | PAD Mijas Costa";
 
 export const uiStrings = {
   back: {
@@ -37,8 +32,8 @@ export const uiStrings = {
     es: "Idioma",
   },
   contactHref: {
-    en: "/en/contact",
-    es: "/es/contacto",
+    en: "/en/contact/",
+    es: "/es/contacto/",
   },
   warning: {
     en: "Hey!",
@@ -53,8 +48,8 @@ export const uiStrings = {
     es: "Donar",
   },
   donateHref: {
-    en: "/en/donations",
-    es: "/es/donaciones",
+    en: "/en/donations/",
+    es: "/es/donaciones/",
   },
 };
 
@@ -168,6 +163,14 @@ export const singleDog = {
     en: "born in",
     es: "nació en",
   },
+  birthday: {
+    en: "It's my birthday! I'm {age} years old today",
+    es: "¡Hoy es mi cumpleaños! Cumplo {age} años",
+  },
+  firstBirthday: {
+    en: "It's my birthday! I'm 1 year old today",
+    es: "¡Hoy es mi cumpleaños! Cumplo 1 año",
+  },
   photosLabel: {
     en: "Photos of",
     es: "Fotos de",
@@ -255,4 +258,28 @@ export const tablerIconMap = {
   av_timer: "tabler:clock",
   fastfood: "tabler:bowl",
   sound_detection_dog_barking: "tabler:dog",
+};
+
+export const errorPage = {
+  404: {
+    eyebrow: { es: "Error 404", en: "Error 404" },
+    title: {
+      es: "No encontramos esta página",
+      en: "We cannot find this page",
+    },
+    description: {
+      es: "Puede que la dirección haya cambiado o que el perro que buscas ya tenga un hogar.",
+      en: "The address may have changed, or the dog you are looking for may already have a home.",
+    },
+  },
+  500: {
+    eyebrow: { es: "Error 500", en: "Error 500" },
+    title: { es: "Algo no ha ido bien", en: "Something went wrong" },
+    description: {
+      es: "Inténtalo de nuevo en unos minutos.",
+      en: "Please try again in a few minutes.",
+    },
+  },
+  dogs: { es: "Nuestros perros", en: "Our dogs" },
+  home: { es: "Ir a la portada", en: "Go to the home page" },
 };

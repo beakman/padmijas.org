@@ -6,6 +6,7 @@ import type { Lang } from "@/i18n";
 import Accordion from "@/components/ui/Accordion.astro";
 import AccordionSection from "@/components/ui/AccordionSection.astro";
 import { getFaqs } from "@/api/faq";
+import { getQuestions } from "@/helpers/structured-data.ts";
 import type { Faq } from "@/api/types/faq";
 
 const locale = Astro.currentLocale as Lang;
@@ -15,8 +16,10 @@ const faqs = await getFaqs(locale);
 ---
 
 <Layout
-  title="Preguntas frecuentes"
+  title="Preguntas frecuentes sobre adopción | PAD Mijas Costa"
   description="Resuelve tus dudas sobre adopción, voluntariado y cómo apoyar a la Protectora de Animales Domésticos (PAD) de Mijas Costa."
+  pageType="FAQPage"
+  mainEntity={getQuestions(faqs.flatMap(({ translations }) => translations))}
 >
   <main>
     <!-- Heading -->

@@ -14,7 +14,7 @@ const locale = Astro.currentLocale as Lang;
   <div class="container-wide">
     <div class="w-full">
       <div class="mb-6">
-        <Logo href="/" title="PAD" />
+        <Logo href={`/${locale}/`} title="PAD" />
       </div>
       <div class="grid auto-cols-fr grid-cols-2 gap-y-8 sm:gap-6 lg:grid-flow-col">
         {footerLinks &&
