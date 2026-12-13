@@ -183,8 +183,11 @@ They are in the `opening_hours` field of the `global` collection of Directus. It
 
 | Field | Interface | Values |
 |---|---|---|
+| `season` | Dropdown | Empty for all the year, `winter` or `summer` |
 | `from`, `to` | Dropdown | `Monday` to `Sunday`, in English |
 | `opens`, `closes` | Datetime, type `time` | 24-hour format |
+
+The summer hours are from 15 June to 15 September, see `SUMMER` in `helpers/opening-hours.ts`. The home page changes on its own, and the pages with `{{horario}}` show the hours of both seasons.
 
 While the field is missing, empty or wrong, the site uses `DEFAULT_OPENING_HOURS` from `helpers/opening-hours.ts`.
 

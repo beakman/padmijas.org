@@ -11,7 +11,7 @@ import { homeCopy } from "@/components/home/copy";
 import { SITE_DESCRIPTION } from "@/consts";
 import { formatDogFacts } from "@/helpers/dog-facts.ts";
 import { getDogPath } from "@/helpers/dog.ts";
-import { formatOpeningHours } from "@/helpers/opening-hours.ts";
+import { formatOpeningSchedule } from "@/helpers/opening-hours.ts";
 import { getPageAlternates, PAGE_NAMES, PAGES } from "@/helpers/routes.ts";
 import { useTranslations } from "@/i18n";
 
@@ -54,7 +54,7 @@ export const GET: APIRoute = async ({ site }) => {
       "## Datos de la protectora",
       "",
       `- Dirección: ${t(homeCopy.address)}`,
-      `- Horario: ${formatOpeningHours("es", "long", openingHours)}`,
+      `- Horario: ${formatOpeningSchedule("es", openingHours)}`,
       `- Contacto: ${new URL("/es/contacto/", site).href}`,
       "- Idiomas de la web: español e inglés",
     ].join("\n"),

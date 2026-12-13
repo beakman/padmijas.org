@@ -10,7 +10,7 @@ import Marquee from "@/components/ui/Marquee.astro";
 import SectionHeading from "@/components/ui/SectionHeading.astro";
 import Testimonial from "@/components/ui/Testimonial.astro";
 import { getDogsPath } from "@/helpers/dog.ts";
-import { formatOpeningHours } from "@/helpers/opening-hours.ts";
+import { formatOpeningHours, getSeason } from "@/helpers/opening-hours.ts";
 import { useTranslations, type Lang } from "@/i18n";
 // Made by scripts/optimize-images.mjs
 import hero640 from "@/assets/images/home/hero-640.webp";
@@ -81,7 +81,7 @@ const [testimonials, openingHours] = await Promise.all([
     <p class="container-wide flex flex-wrap items-center justify-center gap-x-2 py-4 text-center">
       <Icon name="tabler:clock" class="h-5 w-5" aria-hidden="true" />
       <strong>{t(homeCopy.hoursLabel)}</strong>
-      {formatOpeningHours(locale, "short", openingHours)}
+      {formatOpeningHours(locale, "short", openingHours[getSeason()])}
     </p>
   </section>
 

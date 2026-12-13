@@ -2,7 +2,8 @@
  * What the pages say to search engines and AI assistants, in the vocabulary of
  * schema.org. Only facts that visitors can also read on the site.
  * */
-import { getOpeningHoursData, type OpeningHours } from "./opening-hours.ts";
+import { ADDRESS } from "./address.ts";
+import { getOpeningHoursData, type OpeningSchedule } from "./opening-hours.ts";
 
 export interface Breadcrumb {
   name: string;
@@ -25,7 +26,7 @@ export interface PageData {
 
 export interface OrganizationData {
   socialLinks: string[];
-  openingHours: OpeningHours[];
+  openingHours: OpeningSchedule;
 }
 
 const NAME = "Protectora de Animales Domésticos (PAD)";
@@ -53,9 +54,10 @@ export const getOrganization = (
   image: new URL("/og.png", siteUrl).href,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Calle Camino de Acevedo, s/n",
-    addressLocality: "Mijas Costa",
-    addressRegion: "Málaga",
+    streetAddress: ADDRESS.street,
+    postalCode: ADDRESS.postalCode,
+    addressLocality: ADDRESS.locality,
+    addressRegion: ADDRESS.region,
     addressCountry: "ES",
   },
   openingHoursSpecification: getOpeningHoursData(openingHours),
