@@ -43,7 +43,7 @@ const description = dog.translations[0]?.description;
 const pageUrl = new URL(getDogPath(dog.slug, locale), Astro.site).href;
 ---
 
-<main class="container-content pt-4 md:py-12">
+<main class="container-content pb-10 pt-4 md:py-12">
   <div class="grid gap-4 md:grid-cols-2 md:gap-10">
     <div class="relative min-w-0">
       <DogGallery dog={dog} />
