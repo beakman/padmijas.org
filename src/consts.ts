@@ -179,6 +179,10 @@ export const singleDog = {
     en: "See photo",
     es: "Ver foto",
   },
+  zoomLabel: {
+    en: "Enlarge the photo",
+    es: "Ampliar la foto",
+  },
   shareLabel: {
     en: "Share",
     es: "Compartir",
@@ -200,6 +204,30 @@ export const singleDog = {
   sterilizedLabel: {
     en: "Sterilized",
     es: "Esterilizado",
+  },
+};
+
+/** The names are those of the options of PhotoSwipe */
+export const photoZoom = {
+  closeTitle: {
+    en: "Close",
+    es: "Cerrar",
+  },
+  zoomTitle: {
+    en: "Zoom",
+    es: "Acercar o alejar",
+  },
+  arrowPrevTitle: {
+    en: "Previous photo",
+    es: "Foto anterior",
+  },
+  arrowNextTitle: {
+    en: "Next photo",
+    es: "Foto siguiente",
+  },
+  errorMsg: {
+    en: "The photo could not be loaded",
+    es: "No se ha podido cargar la foto",
   },
 };
 
