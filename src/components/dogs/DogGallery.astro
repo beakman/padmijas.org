@@ -1,8 +1,11 @@
 ---
+import "photoswipe/style.css";
+import { Icon } from "astro-icon/components";
 import type { Dog } from "@/api/types/dog";
 import { getAssetURL } from "@/api/client";
 import dogPlaceholder from "@/assets/images/dog-placeholder.png";
-import { singleDog } from "@/consts";
+import { photoZoom, singleDog } from "@/consts";
+import { getZoomSize } from "@/helpers/dog-photo.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
@@ -13,8 +16,12 @@ const { dog } = Astro.props;
 const t = useTranslations(Astro.currentLocale as Lang);
 
 const WIDTHS = [480, 768, 1080];
+const ZOOM_WIDTH = 1600;
+const ZOOM_WIDTHS = [...WIDTHS, ZOOM_WIDTH];
 const getPhotoURL = (id: string, width: number) =>
   `${getAssetURL(id)}?width=${width}&quality=75&format=webp&withoutEnlargement=true`;
+const getSrcset = (id: string, widths: number[]) =>
+  widths.map((width) => `${getPhotoURL(id, width)} ${width}w`).join(", ");
 const getThumbnailURL = (id: string) =>
   `${getAssetURL(id)}?width=160&height=160&fit=cover&quality=75&format=webp`;
 
@@ -24,10 +31,18 @@ const gallery = (dog.gallery ?? [])
 const photos =
   gallery.length > 0 || !dog.profile_picture ? gallery : [dog.profile_picture];
 const hasSeveral = photos.length > 1;
+const photosLabel = `${t(singleDog.photosLabel)} ${dog.name}`;
+const zoomLabels = Object.fromEntries(
+  Object.entries(photoZoom).map(([option, label]) => [option, t(label)]),
+);
 const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
 ---
 
-<dog-gallery class="flex flex-col gap-3">
+<dog-gallery
+  class="flex flex-col gap-3"
+  data-label={photosLabel}
+  data-zoom-labels={JSON.stringify(zoomLabels)}
+>
   {photos.length === 0 && (
     <img
       class={`${FRAME} rounded-lg bg-foreground/5`}
@@ -37,34 +52,53 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
     />
   )}
   {photos.length > 0 && (
-    <ul
-      class="focus-ring flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg bg-foreground/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      tabindex={hasSeveral ? 0 : undefined}
-      aria-label={`${t(singleDog.photosLabel)} ${dog.name}`}
-      data-photos
-      data-dog-photo={dog.slug}
-    >
-      {photos.map(({ id }, index) => (
-        <li class="w-full shrink-0 snap-center snap-always">
-          <img
-            class={FRAME}
-            src={getPhotoURL(id, 768)}
-            srcset={WIDTHS.map((w) => `${getPhotoURL(id, w)} ${w}w`).join(", ")}
-            sizes="(min-width: 1024px) 460px, (min-width: 768px) 50vw, 100vw"
-            alt={
-              hasSeveral
-                ? `${dog.name}, ${index + 1} / ${photos.length}`
-                : dog.name
-            }
-            width="768"
-            height="768"
-            loading={index === 0 ? "eager" : "lazy"}
-            fetchpriority={index === 0 ? "high" : undefined}
-            decoding="async"
-          />
-        </li>
-      ))}
-    </ul>
+    <div class="relative">
+      <ul
+        class="focus-ring flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg bg-foreground/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        tabindex={hasSeveral ? 0 : undefined}
+        aria-label={photosLabel}
+        data-photos
+        data-dog-photo={dog.slug}
+      >
+        {photos.map(({ id, width, height }, index) => {
+          const zoom = getZoomSize({ width, height }, ZOOM_WIDTH);
+          return (
+            <li class="w-full shrink-0 snap-center snap-always">
+              <img
+                class={`${FRAME} cursor-zoom-in`}
+                src={getPhotoURL(id, 768)}
+                srcset={getSrcset(id, WIDTHS)}
+                sizes="(min-width: 1024px) 460px, (min-width: 768px) 50vw, 100vw"
+                alt={
+                  hasSeveral
+                    ? `${dog.name}, ${index + 1} / ${photos.length}`
+                    : dog.name
+                }
+                width="768"
+                height="768"
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchpriority={index === 0 ? "high" : undefined}
+                decoding="async"
+                data-zoom-src={getPhotoURL(id, ZOOM_WIDTH)}
+                data-zoom-srcset={getSrcset(id, ZOOM_WIDTHS)}
+                data-zoom-width={zoom.width}
+                data-zoom-height={zoom.height}
+              />
+            </li>
+          );
+        })}
+      </ul>
+      {/* For the keyboard too, as the photos themselves cannot have the focus */}
+      <button
+        type="button"
+        class="pressable focus-ring absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md hover:bg-pad"
+        aria-label={t(singleDog.zoomLabel)}
+        aria-haspopup="dialog"
+        data-zoom
+      >
+        <Icon name="tabler:zoom-in" class="h-5 w-5" aria-hidden="true" />
+      </button>
+    </div>
   )}
   {hasSeveral && (
     <>
@@ -105,11 +139,37 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
   )}
 </dog-gallery>
 
+<style is:global>
+  .pswp {
+    --pswp-bg: hsl(var(--foreground));
+  }
+</style>
+
 <script>
+  import type PhotoSwipe from "photoswipe";
+  import type { SlideData } from "photoswipe";
+
+  // Only who enlarges a photo downloads it
+  const loadPhotoSwipe = () => import("photoswipe");
+
+  const getSlideData = (photo: HTMLImageElement): SlideData => ({
+    src: photo.dataset.zoomSrc,
+    srcset: photo.dataset.zoomSrcset,
+    width: Number(photo.dataset.zoomWidth),
+    height: Number(photo.dataset.zoomHeight),
+    alt: photo.alt,
+    // The one that is already on the screen, until the big one arrives
+    msrc: photo.currentSrc,
+    element: photo,
+    thumbCropped: true,
+  });
+
   // The photos scroll on their own. This keeps the dots and the thumbnails in
-  // step, and takes the visitor to the photo of a thumbnail.
+  // step, takes the visitor to the photo of a thumbnail and enlarges the photos.
   class DogGallery extends HTMLElement {
     private observer?: IntersectionObserver;
+    private zoom?: PhotoSwipe;
+    private current = 0;
 
     connectedCallback() {
       const photos = this.querySelector<HTMLElement>("[data-photos]");
@@ -118,7 +178,8 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
       // One set of dots (phone) and another of thumbnails (desktop)
       const markers = [...this.querySelectorAll<HTMLElement>("[data-marker]")];
 
-      const select = (current: number) =>
+      const select = (current: number) => {
+        this.current = current;
         markers.forEach((marker, index) => {
           if (index % slides.length === current) {
             marker.setAttribute("aria-current", "true");
@@ -126,6 +187,7 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
             marker.removeAttribute("aria-current");
           }
         });
+      };
 
       this.observer = new IntersectionObserver(
         (entries) => {
@@ -136,19 +198,82 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
       );
       slides.forEach((slide) => this.observer?.observe(slide));
 
+      // Instant: going through the photos in between would only delay it
+      const show = (index: number) =>
+        photos.scrollTo({
+          left: index * photos.clientWidth,
+          behavior: "instant",
+        });
+
       this.querySelectorAll("[data-thumbnail]").forEach((thumbnail, index) =>
-        thumbnail.addEventListener("click", () =>
-          // Instant: going through the photos in between would only delay it
-          photos.scrollTo({
-            left: index * photos.clientWidth,
-            behavior: "instant",
-          }),
-        ),
+        thumbnail.addEventListener("click", () => show(index)),
+      );
+
+      const images = [...photos.querySelectorAll("img")];
+      photos.addEventListener("click", ({ target }) => {
+        const index = images.indexOf(target as HTMLImageElement);
+        if (index >= 0) this.enlarge(images, index, show);
+      });
+      this.querySelector("[data-zoom]")?.addEventListener("click", () =>
+        this.enlarge(images, this.current, show),
+      );
+      // Ready by the time of the click. If it fails, the click tries again.
+      photos.parentElement?.addEventListener(
+        "pointerenter",
+        () => void loadPhotoSwipe().catch(() => {}),
+        { once: true },
       );
     }
 
     disconnectedCallback() {
       this.observer?.disconnect();
+      this.zoom?.destroy();
+    }
+
+    private async enlarge(
+      images: HTMLImageElement[],
+      index: number,
+      show: (index: number) => void,
+    ) {
+      const module = await loadPhotoSwipe().catch(() => null);
+      if (!module) {
+        // Without the viewer, the browser can still show the big photo
+        location.assign(images[index].dataset.zoomSrc!);
+        return;
+      }
+      if (this.zoom) return;
+
+      const zoom = new module.default({
+        ...JSON.parse(this.dataset.zoomLabels ?? "{}"),
+        dataSource: images.map(getSlideData),
+        index,
+        bgOpacity: 1,
+      });
+      this.zoom = zoom;
+
+      // PhotoSwipe expects crops from the center, and these keep the top
+      zoom.addFilter("thumbBounds", (bounds, { element }) =>
+        bounds?.innerRect && element
+          ? {
+              ...bounds,
+              y: element.getBoundingClientRect().top,
+              innerRect: { ...bounds.innerRect, y: 0 },
+            }
+          : bounds!,
+      );
+      // The gallery follows, so that closing returns to the same photo
+      zoom.on("change", () => show(zoom.currIndex));
+
+      // The back gesture of Android closes the photo and not the page
+      const watcher = window.CloseWatcher && new window.CloseWatcher();
+      watcher?.addEventListener("close", () => zoom.close());
+      zoom.on("destroy", () => {
+        watcher?.destroy();
+        this.zoom = undefined;
+      });
+
+      zoom.init();
+      zoom.element?.setAttribute("aria-label", this.dataset.label ?? "");
     }
   }
   customElements.define("dog-gallery", DogGallery);
