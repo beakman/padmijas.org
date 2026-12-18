@@ -1,7 +1,7 @@
 import { ADDRESS, ADDRESS_LINE } from "@/helpers/address.ts";
 
 /** What adopting a dog costs, in euros */
-export const ADOPTION_FEE = 190;
+export const ADOPTION_FEE = 250;
 
 /** The rating of the shelter on Google Maps, updated by hand */
 export const GOOGLE_RATING = { score: 4.5, reviews: 240 };
