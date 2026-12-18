@@ -490,6 +490,10 @@ export const errorPage = {
   },
   dogs: { es: "Nuestros perros", en: "Our dogs" },
   home: { es: "Ir a la portada", en: "Go to the home page" },
+  retry: { es: "Volver a intentarlo", en: "Try again" },
+  writeToUs: { es: "Si sigue pasando, escríbenos a", en: "If it keeps happening, write to us at" },
+  waiting: { es: "Te están esperando", en: "They are waiting for you" },
+  allDogs: { es: "Ver todos los perros", en: "See all the dogs" },
 };
 
 export const faqPage = {
@@ -524,4 +528,47 @@ export const faqPage = {
     en: "You know the basics. Now come and meet them",
   },
   seeDogs: { es: "Ver los perros", en: "See the dogs" },
+};
+
+/** The pages of Directus at /es/{slug}/ */
+export const genericPage = {
+  contents: { es: "En esta página", en: "On this page" },
+  updated: { es: "Actualizado el", en: "Updated on" },
+};
+
+/** /es/eventos/: there is no English page of events */
+export const eventsPage = {
+  metaTitle: {
+    es: "Eventos solidarios en Mijas Costa (Málaga) | PAD",
+    en: "Charity events in Mijas Costa (Málaga) | PAD",
+  },
+  metaDescription: {
+    es: "Eventos solidarios de PAD, la protectora de animales de Mijas Costa: conciertos, mercadillos y jornadas para ayudar a nuestros perros a encontrar un hogar.",
+    en: "Charity events of PAD, the animal shelter of Mijas Costa: concerts, markets and days out to help our dogs find a home.",
+  },
+  eyebrow: { es: "Eventos", en: "Events" },
+  title: { es: "Eventos solidarios", en: "Charity events" },
+  lead: {
+    es: "Conciertos, mercadillos y jornadas para ayudar a nuestros perros. Ven, pásalo bien y échales una mano.",
+    en: "Concerts, markets and days out to help our dogs. Come, have a good time and lend them a hand.",
+  },
+  upcoming: { es: "Próximos eventos", en: "Upcoming events" },
+  past: { es: "Eventos anteriores", en: "Past events" },
+  directions: { es: "Cómo llegar", en: "Directions" },
+  addToCalendar: { es: "Añadir al calendario", en: "Add to calendar" },
+  emptyTitle: {
+    es: "Ahora no hay ningún evento a la vista",
+    en: "There are no events coming up right now",
+  },
+  emptyText: {
+    es: "Los anunciamos en Instagram y Facebook en cuanto tienen fecha. Mientras tanto, puedes venir al refugio cualquier día a conocer a los perros.",
+    en: "We announce them on Instagram and Facebook as soon as they have a date. In the meantime, you can come to the shelter any day to meet the dogs.",
+  },
+  followInstagram: { es: "Síguenos en Instagram", en: "Follow us on Instagram" },
+  seeDogs: { es: "Ver los perros", en: "See the dogs" },
+  endTitle: {
+    es: "¿Quieres organizar algo a beneficio del refugio?",
+    en: "Would you like to organise something for the shelter?",
+  },
+  writeToUs: { es: "Escríbenos", en: "Write to us" },
 };

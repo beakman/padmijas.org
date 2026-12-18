@@ -56,7 +56,7 @@ test("escapeHtml neutralises markup and keeps plain text", () => {
 
 test("buildEmail escapes the body, keeps line breaks and sets replyTo", () => {
   const email = buildEmail(
-    { name: "<b>Ana</b>", email: "ana@example.com", message: "uno\r\n<img src=x>" },
+    { name: "<b>Ana</b>", email: "ana@example.com", message: "uno\r\n<img src=x>", topic: "" },
     config,
   );
   assert.ok(!email.htmlContent.includes("<b>"));
@@ -68,7 +68,7 @@ test("buildEmail escapes the body, keeps line breaks and sets replyTo", () => {
 
 test("buildEmail omits bcc when it is not configured", () => {
   const email = buildEmail(
-    { name: "Ana", email: "ana@example.com", message: "Hola" },
+    { name: "Ana", email: "ana@example.com", message: "Hola", topic: "" },
     { ...config, bccEmail: undefined },
   );
   assert.ok(!("bcc" in email));

@@ -1,17 +1,16 @@
 ---
-import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { getAssetURL } from "@/api/client";
 import { getOpeningHours } from "@/api/globals";
 import { getPageBySlug } from "@/api/pages";
+import type { Block, ListItem } from "@/api/types/block";
 import Button from "@/components/forms/Button.astro";
-import PageHeading from "@/components/ui/PageHeading.astro";
-import Layout from "@/layouts/Layout.astro";
-import { getAssetURL } from "@/api/client";
-import type { Block } from "@/api/types/block";
-import { TITLE_SUFFIX, uiStrings } from "@/consts";
+import { genericPage, TITLE_SUFFIX, uiStrings } from "@/consts";
 import { getHeadingTag } from "@/helpers/headings.ts";
 import { fillOpeningHours } from "@/helpers/opening-hours.ts";
 import { getPageAlternates } from "@/helpers/routes.ts";
 import { useTranslations, type Lang } from "@/i18n";
+import Layout from "@/layouts/Layout.astro";
 
 export const prerender = false;
 
@@ -24,12 +23,46 @@ const { page, translation } = result;
 const alternates = getPageAlternates(page.translations);
 const openingHours = await getOpeningHours(lang);
 const t = useTranslations(lang as Lang);
+const fill = (text: string) => fillOpeningHours(text, lang, openingHours);
 
 // The one that the editor of Directus gives to a new heading
 const DEFAULT_LEVEL = 2;
-const headingLevels = (translation.content?.blocks ?? [])
-  .filter((block: Block) => block.type === "header" && block.data.text)
-  .map((block: Block) => block.data.level ?? DEFAULT_LEVEL);
+const blocks: Block[] = translation.content?.blocks ?? [];
+const headingLevels = blocks
+  .filter((block) => block.type === "header" && block.data.text)
+  .map((block) => block.data.level ?? DEFAULT_LEVEL);
+
+// Headings can hold tags and entities, like &nbsp;
+const plainText = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .trim();
+
+// The table of contents: the biggest headings, when there are enough of them
+const MIN_SECTIONS = 3;
+const sections = blocks.flatMap((block) =>
+  block.type === "header" &&
+  block.data.text &&
+  getHeadingTag(block.data.level ?? DEFAULT_LEVEL, headingLevels) === "h2"
+    ? [{ id: `seccion-${block.id}`, text: plainText(block.data.text) }]
+    : [],
+);
+const showContents = sections.length >= MIN_SECTIONS;
+const cta = translation.cta && {
+  text: translation.cta,
+  href: translation.cta_href || t(uiStrings.contactHref),
+};
+// Pages of text, like the legal ones, say when they changed
+const updated =
+  !page.cover && !cta && page.date_updated
+    ? new Intl.DateTimeFormat(lang, { dateStyle: "long" }).format(
+        new Date(page.date_updated),
+      )
+    : null;
+
+const listItems = (items: ListItem[] = []): ListItem[] => items;
 ---
 
 <Layout
@@ -38,98 +71,456 @@ const headingLevels = (translation.content?.blocks ?? [])
   alternates={alternates}
   name={translation.title}
 >
-  <main>
-    <!-- Hero. Same column as the text below, so both share the left edge -->
-    <section class="relative isolate md:bg-secondary md:text-white">
-      {page.cover && (
-        <>
-          <Image
-            src={getAssetURL(page.cover.id, "hero")}
-            alt=""
-            width={1188}
-            height={586}
-            loading="eager"
-            class="aspect-video w-full object-cover md:absolute md:inset-0 md:-z-10 md:h-full md:object-[50%_30%]"
-          />
-          <div class="absolute inset-0 -z-10 hidden bg-gradient-to-t from-black/80 to-black/40 md:block" />
-        </>
-      )}
-      <div class="container-prose pt-8 md:py-32">
+  <main class="page generic">
+    <section class:list={["container-wide hero", { "with-cover": page.cover }]}>
+      <div class="hero-text">
         <h1>
-          <span class="block font-handwrite text-2xl font-semibold tracking-wide text-secondary md:text-4xl md:text-white">
-            {translation.subtitle}
-          </span>
-          <span class="mt-1 block text-balance font-heading text-3xl font-bold leading-tight tracking-tight md:text-5xl md:leading-tight">
-            {translation.title}
-          </span>
+          {translation.subtitle && <span class="eyebrow block">{translation.subtitle}</span>}
+          <span class="title">{translation.title}</span>
         </h1>
-        {translation.description && (
-          <p class="mt-4 text-pretty text-lg text-muted md:text-xl md:text-white">
-            {translation.description}
-          </p>
+        {updated && (
+          <p class="updated">{t(genericPage.updated)} {updated}</p>
         )}
-        {translation.cta && (
-          <Button
-            class="mt-8 w-full md:w-auto"
-            size="lg"
-            href={translation.cta_href || t(uiStrings.contactHref)}
-          >
-            {translation.cta}
+        {translation.description && page.cover && (
+          <p class="lead-text">{translation.description}</p>
+        )}
+        {cta && (
+          <Button href={cta.href} size="lg" class="cta">
+            {cta.text}
+            <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
           </Button>
         )}
       </div>
+      {page.cover && (
+        <img
+          class="cover"
+          src={getAssetURL(page.cover.id, "hero")}
+          alt=""
+          width={page.cover.width ?? 1188}
+          height={page.cover.height ?? 586}
+          loading="eager"
+          fetchpriority="high"
+        />
+      )}
     </section>
 
-    <!-- Content -->
-    <section>
-      <div class="container-prose py-10 md:py-16">
-        <div class="prose max-w-none break-words text-base text-muted prose-a:text-secondary prose-strong:text-foreground md:text-lg">
-          {translation.content &&
-            translation.content.blocks.map((block: Block) => {
-              return (
-                <>
-                  {block.type === "header" && block.data.text && (
-                    <PageHeading
-                      tag={getHeadingTag(
-                        block.data.level ?? DEFAULT_LEVEL,
-                        headingLevels,
-                      )}
-                    >
-                      {block.data.text}
-                    </PageHeading>
-                  )}
-                  {block.type === "paragraph" && block.data.text && (
-                    <p
-                      set:html={fillOpeningHours(
-                        block.data.text,
-                        lang,
-                        openingHours,
-                      )}
-                    />
-                  )}
-                  {block.type === "nestedlist" &&
-                    block.data.style &&
-                    block.data.style.includes("unordered") &&
-                    block.data.items && (
-                      <ul class="list-disc">
-                        {block.data.items.map((item: any) => (
-                          <li>
-                            <span
-                              set:html={fillOpeningHours(
-                                item.content ?? "",
-                                lang,
-                                openingHours,
-                              )}
-                            />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                </>
-              );
-            })}
+    <section class:list={["container-wide body", { "with-contents": showContents }]}>
+      {showContents && (
+        <details class="contents-phone">
+          <summary>
+            <Icon name="tabler:list" class="h-5 w-5" aria-hidden="true" />
+            <span>{t(genericPage.contents)}</span>
+            <Icon name="tabler:chevron-down" class="chevron h-5 w-5" aria-hidden="true" />
+          </summary>
+          <ol>
+            {sections.map(({ id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}
+          </ol>
+        </details>
+      )}
+
+      <article class="prose-pad">
+        {blocks.map((block) => {
+          const { type, data } = block;
+          if (type === "header" && data.text) {
+            const Tag = getHeadingTag(data.level ?? DEFAULT_LEVEL, headingLevels);
+            return <Tag id={`seccion-${block.id}`} set:html={data.text} />;
+          }
+          if (type === "paragraph" && data.text) {
+            return <p set:html={fill(data.text)} />;
+          }
+          if (type === "nestedlist" && data.items) {
+            const List = data.style?.includes("ordered") && !data.style.includes("unordered") ? "ol" : "ul";
+            return (
+              <List>
+                {listItems(data.items).map((item) => (
+                  <li set:html={fill(item.content ?? "")} />
+                ))}
+              </List>
+            );
+          }
+          if (type === "quote" && data.text) {
+            return (
+              <blockquote>
+                <p set:html={data.text} />
+                {data.caption && <cite set:html={data.caption} />}
+              </blockquote>
+            );
+          }
+          return null;
+        })}
+      </article>
+
+      {cta && showContents && (
+        <div class="cta-phone">
+          <Button href={cta.href} size="lg">
+            {cta.text}
+            <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+          </Button>
         </div>
-      </div>
+      )}
+
+      {showContents && (
+        <aside>
+          <nav class="contents" aria-label={t(genericPage.contents)}>
+            <p>{t(genericPage.contents)}</p>
+            <ol>
+              {sections.map(({ id, text }) => <li><a href={`#${id}`}>{text}</a></li>)}
+            </ol>
+          </nav>
+          {cta && (
+            <Button href={cta.href} size="lg" class="aside-cta">
+              {cta.text}
+              <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+            </Button>
+          )}
+        </aside>
+      )}
     </section>
   </main>
 </Layout>
+
+<script>
+  // The table of contents marks the section that is being read
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".contents a")];
+  const headings = links
+    .map((link) => document.getElementById(link.hash.slice(1)))
+    .filter((heading) => heading !== null);
+  const mark = () => {
+    const current = headings.filter((heading) => heading.getBoundingClientRect().top < 160).pop() ?? headings[0];
+    links.forEach((link) =>
+      link.toggleAttribute("aria-current", link.hash === `#${current?.id}`),
+    );
+  };
+  if (links.length) {
+    mark();
+    addEventListener("scroll", mark, { passive: true });
+  }
+</script>
+
+<style>
+  .generic {
+    color: var(--ink);
+  }
+  .hero {
+    padding-top: 72px;
+  }
+  .with-cover {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 56px;
+  }
+  h1 .eyebrow {
+    margin-bottom: 12px;
+  }
+  .title {
+    display: block;
+    max-width: 12em;
+    font-weight: 800;
+    font-size: 88px;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+  }
+  .hero:not(.with-cover) .title {
+    font-size: 104px;
+  }
+  .updated {
+    margin-top: 20px;
+    font-size: 16px;
+    color: var(--mute);
+  }
+  .lead-text {
+    max-width: 28em;
+    margin-top: 24px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--mute);
+  }
+  .hero :global(.cta) {
+    margin-top: 36px;
+    white-space: normal;
+  }
+  .cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 4;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: 36px;
+  }
+  .body {
+    padding-block: 88px 120px;
+  }
+  .hero:not(.with-cover) + .body {
+    padding-top: 56px;
+  }
+  .with-contents {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+    gap: 96px;
+  }
+  .with-contents article {
+    grid-row: 1;
+  }
+  aside {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  aside :global(.aside-cta) {
+    width: 100%;
+    height: auto;
+    min-height: 56px;
+    padding-block: 14px;
+    white-space: normal;
+  }
+  .contents {
+    padding: 26px 26px 22px;
+    border-radius: 28px;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .contents p {
+    margin-bottom: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mute);
+  }
+  .contents a,
+  .contents-phone a {
+    display: block;
+    padding: 9px 0 9px 16px;
+    border-left: 3px solid var(--line);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1.35;
+    color: var(--mute);
+  }
+  .contents a[aria-current] {
+    border-color: var(--pu);
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .contents-phone,
+  .cta-phone {
+    display: none;
+  }
+  .prose-pad {
+    max-width: 680px;
+  }
+  .prose-pad > :global(p:first-child) {
+    font-size: 23px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .prose-pad :global(p),
+  .prose-pad :global(li) {
+    font-size: 19px;
+    line-height: 1.65;
+    color: #3a3550;
+  }
+  .prose-pad :global(p + p),
+  .prose-pad :global(ul + p),
+  .prose-pad :global(ol + p),
+  .prose-pad :global(blockquote + p) {
+    margin-top: 18px;
+  }
+  .prose-pad :global(h2) {
+    margin: 64px 0 18px;
+    scroll-margin-top: 24px;
+    font-weight: 800;
+    font-size: 38px;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+  }
+  .prose-pad :global(h3) {
+    margin: 40px 0 12px;
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .prose-pad :global(h4) {
+    margin: 32px 0 10px;
+    font-weight: 800;
+    font-size: 20px;
+  }
+  .prose-pad :global(ul),
+  .prose-pad :global(ol) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .prose-pad :global(ul > li) {
+    position: relative;
+    padding-left: 30px;
+  }
+  .prose-pad :global(ul > li)::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.62em;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--y);
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+  .prose-pad :global(ol) {
+    padding-left: 1.4em;
+    list-style: decimal;
+  }
+  .prose-pad :global(ol > li::marker) {
+    font-weight: 800;
+    color: var(--pu);
+  }
+  .prose-pad :global(strong),
+  .prose-pad :global(b) {
+    color: var(--ink);
+  }
+  .prose-pad :global(a) {
+    font-weight: 600;
+    color: var(--pu2);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .prose-pad :global(blockquote) {
+    margin: 32px 0;
+    padding: 26px 28px;
+    border-radius: 24px;
+    background: var(--ys);
+  }
+  .prose-pad :global(blockquote p) {
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .prose-pad :global(cite) {
+    display: block;
+    margin-top: 10px;
+    font-style: normal;
+    font-weight: 700;
+    color: var(--mute);
+  }
+  @container (max-width: 1000px) {
+    .with-cover {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .with-contents {
+      display: block;
+    }
+    aside {
+      display: none;
+    }
+    .contents-phone,
+    .cta-phone {
+      display: block;
+    }
+  }
+  @container (max-width: 760px) {
+    .hero {
+      padding-top: 40px;
+    }
+    .with-cover {
+      gap: 28px;
+    }
+    .title {
+      font-size: 48px;
+      letter-spacing: -0.04em;
+    }
+    .hero:not(.with-cover) .title {
+      font-size: 56px;
+    }
+    .lead-text {
+      margin-top: 16px;
+      font-size: 17px;
+    }
+    .hero :global(.cta) {
+      width: 100%;
+      height: auto;
+      min-height: 56px;
+      margin-top: 24px;
+      padding-block: 14px;
+    }
+    .cover {
+      aspect-ratio: 4 / 3;
+      border-radius: 24px;
+    }
+    .body {
+      padding-block: 32px 72px;
+    }
+    .hero:not(.with-cover) + .body {
+      padding-top: 32px;
+    }
+    .contents-phone {
+      margin-bottom: 36px;
+      border-radius: 20px;
+      box-shadow: inset 0 0 0 1.5px var(--line);
+    }
+    .contents-phone summary {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 18px;
+      font-weight: 700;
+      font-size: 16px;
+      list-style: none;
+      cursor: pointer;
+    }
+    .contents-phone summary::-webkit-details-marker {
+      display: none;
+    }
+    .contents-phone summary span {
+      flex: 1;
+    }
+    .contents-phone summary :global(svg) {
+      color: var(--pu);
+    }
+    .contents-phone[open] :global(.chevron) {
+      transform: rotate(180deg);
+    }
+    .contents-phone ol {
+      padding: 0 18px 14px;
+    }
+    .prose-pad > :global(p:first-child) {
+      font-size: 19px;
+    }
+    .prose-pad :global(p),
+    .prose-pad :global(li) {
+      font-size: 17px;
+    }
+    .prose-pad :global(h2) {
+      margin: 44px 0 14px;
+      font-size: 28px;
+    }
+    .prose-pad :global(ul > li) {
+      padding-left: 26px;
+    }
+    .prose-pad :global(ul > li)::before {
+      top: 0.6em;
+      width: 10px;
+      height: 10px;
+    }
+    .cta-phone {
+      margin-top: 44px;
+    }
+    .cta-phone :global(a) {
+      width: 100%;
+      height: auto;
+      min-height: 56px;
+      padding-block: 14px;
+      white-space: normal;
+    }
+  }
+</style>

@@ -1,39 +1,334 @@
 ---
+/**
+ * The server has one error page for every address, so it speaks both
+ * languages: Spanish first, then a short note in English.
+ */
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import { getDogs } from "@/api/dogs";
+import type { Dog } from "@/api/types/dog";
+import lookingDog from "@/assets/images/drawings/dog-looking.webp";
+import doghouse from "@/assets/images/drawings/doghouse.webp";
 import Button from "@/components/forms/Button.astro";
-import SectionHeading from "@/components/ui/SectionHeading.astro";
+import DogCard from "@/components/dogs/DogCard.astro";
 import { errorPage } from "@/consts";
-import { getDogsPath } from "@/helpers/dog.ts";
+import { getDogsPath, pickRandom } from "@/helpers/dog.ts";
 import Layout from "@/layouts/Layout.astro";
-import { LOCALES } from "@/i18n";
 
-/** The server has one error page for every address, so it speaks both languages */
 interface Props {
   status: 404 | 500;
 }
 
-const copy = errorPage[Astro.props.status];
-const languages = Object.keys(LOCALES) as Array<"es" | "en">;
+const { status } = Astro.props;
+const copy = errorPage[status];
+const isNotFound = status === 404;
+// Written here, not read from Directus, for the same reason as below
+const EMAIL = "padmijas@gmail.com";
+
+// A page that is not there still shows a few dogs. The 500 page asks nothing of
+// Directus, since Directus may be the reason it shows.
+const DOGS_SHOWN = 4;
+let dogs: Dog[] = [];
+if (isNotFound) {
+  try {
+    dogs = pickRandom(await getDogs({ status: { _eq: "published" } }), DOGS_SHOWN);
+  } catch {
+    dogs = [];
+  }
+}
 ---
 
 <Layout title={`${copy.title.es} | PAD`} noindex>
-  <main class="container-prose flex flex-col gap-16 py-16 md:py-20">
-    {languages.map((lang, index) => (
-      <section class="flex flex-col items-center gap-8" lang={lang}>
-        <SectionHeading
-          as={index === 0 ? "h1" : "h2"}
-          eyebrow={copy.eyebrow[lang]}
-          title={copy.title[lang]}
-          description={copy.description[lang]}
-        />
-        <div class="flex w-full flex-col justify-center gap-4 sm:flex-row">
-          <Button href={getDogsPath(lang)} size="lg">
-            {errorPage.dogs[lang]}
-          </Button>
-          <Button href={`/${lang}/`} variant="outline" size="lg">
-            {errorPage.home[lang]}
+  <main class="page error">
+    <section class="container-wide grid-two" aria-labelledby="error-title">
+      <div class="text">
+        <p class="eyebrow">{copy.eyebrow.es}</p>
+        <h1 id="error-title">{copy.title.es}</h1>
+        <p class="lead-text">
+          {copy.description.es}
+          {!isNotFound && (
+            <>
+              {errorPage.writeToUs.es} <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+            </>
+          )}
+        </p>
+        <div class="buttons">
+          {isNotFound ? (
+            <Button href={getDogsPath("es")} size="lg">
+              {errorPage.dogs.es}
+              <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+            </Button>
+          ) : (
+            <Button href="" size="lg" data-reload>
+              <Icon name="tabler:refresh" class="h-5 w-5" aria-hidden="true" />
+              {errorPage.retry.es}
+            </Button>
+          )}
+          <Button href="/es/" variant="outline" size="lg">
+            {errorPage.home.es}
           </Button>
         </div>
+        <div class="english" lang="en">
+          <p><b>{copy.title.en}.</b> {copy.description.en}</p>
+          <p class="links">
+            {isNotFound ? (
+              <a href={getDogsPath("en")}>
+                {errorPage.dogs.en}
+                <Icon name="tabler:arrow-right" class="h-4 w-4" aria-hidden="true" />
+              </a>
+            ) : (
+              <a href="" data-reload>
+                {errorPage.retry.en}
+                <Icon name="tabler:refresh" class="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
+            <a href="/en/">
+              {errorPage.home.en}
+              <Icon name="tabler:arrow-right" class="h-4 w-4" aria-hidden="true" />
+            </a>
+          </p>
+        </div>
+      </div>
+      <div class:list={["picture", isNotFound ? "yellow" : "lilac"]}>
+        <span class="number" aria-hidden="true">{status}</span>
+        <Image src={isNotFound ? lookingDog : doghouse} alt="" loading="eager" />
+      </div>
+    </section>
+
+    {dogs.length > 0 && (
+      <section class="container-wide waiting" aria-labelledby="waiting-title">
+        <div class="waiting-head">
+          <h2 id="waiting-title">{errorPage.waiting.es}</h2>
+          <a href={getDogsPath("es")}>
+            {errorPage.allDogs.es}
+            <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+          </a>
+        </div>
+        <ul>
+          {dogs.map((dog) => (
+            <li><DogCard dog={dog} locale="es" /></li>
+          ))}
+        </ul>
       </section>
-    ))}
+    )}
   </main>
 </Layout>
+
+<script>
+  // "Try again" loads the same address again
+  document.querySelectorAll("[data-reload]").forEach((link) =>
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      location.reload();
+    }),
+  );
+</script>
+
+<style>
+  .error {
+    color: var(--ink);
+  }
+  .grid-two {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 64px;
+    padding-block: 72px 96px;
+  }
+  .eyebrow {
+    color: var(--pu);
+  }
+  h1 {
+    margin: 4px 0 22px;
+    font-weight: 800;
+    font-size: 84px;
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    text-wrap: balance;
+  }
+  .lead-text {
+    max-width: 26em;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+  .lead-text a {
+    font-weight: 700;
+    color: var(--pu2);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 36px;
+  }
+  .english {
+    max-width: 34em;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--line);
+  }
+  .english p {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--mute);
+  }
+  .english b {
+    color: var(--ink);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-top: 10px;
+  }
+  .links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .picture {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 40px;
+  }
+  .yellow {
+    background: var(--y);
+  }
+  .lilac {
+    background: var(--lil);
+  }
+  .number {
+    position: absolute;
+    left: 36px;
+    top: 20px;
+    font-weight: 800;
+    font-size: 190px;
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: var(--pu);
+  }
+  .picture :global(img) {
+    position: absolute;
+    bottom: 0;
+    height: auto;
+  }
+  .yellow :global(img) {
+    right: 4%;
+    width: 56%;
+  }
+  .lilac :global(img) {
+    right: 8%;
+    bottom: 8%;
+    width: 62%;
+  }
+  .waiting {
+    padding-bottom: 112px;
+  }
+  .waiting-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .waiting-head h2 {
+    font-weight: 800;
+    font-size: 48px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .waiting-head a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .waiting ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  @container (max-width: 1000px) {
+    .grid-two {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+    }
+    .picture {
+      order: -1;
+      aspect-ratio: 16 / 10;
+    }
+    .waiting ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container (max-width: 760px) {
+    .grid-two {
+      gap: 28px;
+      padding-block: 28px 56px;
+    }
+    .picture {
+      aspect-ratio: 16 / 9;
+      border-radius: 28px;
+    }
+    .number {
+      left: 20px;
+      top: auto;
+      bottom: 12px;
+      font-size: 76px;
+    }
+    .yellow :global(img) {
+      right: 4%;
+      width: 44%;
+    }
+    .lilac :global(img) {
+      right: 5%;
+      width: 46%;
+    }
+    h1 {
+      margin: 2px 0 14px;
+      font-size: 46px;
+      letter-spacing: -0.04em;
+    }
+    .lead-text {
+      font-size: 17px;
+    }
+    .buttons {
+      flex-direction: column;
+      margin-top: 26px;
+    }
+    .buttons :global(a) {
+      width: 100%;
+    }
+    .english {
+      margin-top: 32px;
+    }
+    .english p,
+    .links a {
+      font-size: 15px;
+    }
+    .waiting {
+      padding-bottom: 72px;
+    }
+    .waiting-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .waiting-head h2 {
+      font-size: 32px;
+    }
+    .waiting ul {
+      gap: 10px;
+    }
+  }
+</style>

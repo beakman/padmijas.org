@@ -39,6 +39,8 @@ export interface Props extends HTMLAttributes<"button"> {
   target?: string;
   class?: string;
   size?: string;
+  /** Saves the file of the link instead of opening it */
+  download?: boolean | string;
 }
 
 /**
