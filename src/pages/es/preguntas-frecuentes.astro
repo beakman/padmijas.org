@@ -1,50 +1,23 @@
 ---
-import SectionHeading from "@/components/ui/SectionHeading.astro";
-import Layout from "@/layouts/Layout.astro";
-
-import type { Lang } from "@/i18n";
-import Accordion from "@/components/ui/Accordion.astro";
-import AccordionSection from "@/components/ui/AccordionSection.astro";
 import { getFaqs } from "@/api/faq";
+import FaqPage from "@/components/faq/FaqPage.astro";
+import { faqPage } from "@/consts";
 import { getQuestions } from "@/helpers/structured-data.ts";
-import type { Faq } from "@/api/types/faq";
+import { useTranslations, type Lang } from "@/i18n";
+import Layout from "@/layouts/Layout.astro";
 
 export const prerender = false;
 
 const locale = Astro.currentLocale as Lang;
-
-// Get the page for this slug
+const t = useTranslations(locale);
 const faqs = await getFaqs(locale);
 ---
 
 <Layout
-  title="Preguntas frecuentes sobre adopción | PAD Mijas Costa"
-  description="Resuelve tus dudas sobre adopción, voluntariado y cómo apoyar a la Protectora de Animales Domésticos (PAD) de Mijas Costa."
+  title={t(faqPage.metaTitle)}
+  description={t(faqPage.metaDescription)}
   pageType="FAQPage"
   mainEntity={getQuestions(faqs.flatMap(({ translations }) => translations))}
 >
-  <main>
-    <!-- Heading -->
-    <SectionHeading
-      as="h1"
-      class="container-content py-12 md:py-16"
-      eyebrow="Preguntas frecuentes"
-      title="Despeja tus dudas"
-      description="Si tienes alguna pregunta que no esté respondida aquí, no dudes en ponerte en contacto con nosotros."
-    />
-
-    <!-- Content -->
-    <section class="w-full">
-      <div class="container-prose mb-20">
-        <Accordion>
-          {faqs &&
-            faqs.map((faq: Faq) => (
-              <AccordionSection question={faq.translations[0].question}>
-                {faq.translations[0].answer}
-              </AccordionSection>
-            ))}
-        </Accordion>
-      </div>
-    </section>
-  </main>
+  <FaqPage faqs={faqs} />
 </Layout>

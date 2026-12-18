@@ -121,7 +121,7 @@ test("submitContact pretends success for bots without calling anything", async (
 });
 
 test("submitContact keeps what the visitor wrote when something fails", async () => {
-  const values = { name: valid.name, email: valid.email, message: valid.message };
+  const values = { name: valid.name, email: valid.email, message: valid.message, topic: "" };
   const log = console.error;
   console.error = () => {};
   try {
@@ -163,7 +163,16 @@ test("submitContact returns field errors without spending the captcha", async ()
   assert.deepEqual(result, {
     status: "invalid",
     errors: ["email"],
-    values: { name: valid.name, email: "x", message: valid.message },
+    values: { name: valid.name, email: "x", message: valid.message, topic: "" },
   });
   assert.equal(calls.length, 0);
+});
+
+test("the topic goes in the subject, and only a known one", () => {
+  const known = validateContact(form({ topic: "acogida" })).values;
+  assert.equal(known.topic, "acogida");
+  const email = buildEmail(known, config);
+  assert.ok(email.subject.includes("Casa de acogida"));
+  assert.ok(email.htmlContent.includes("<strong>Tema:</strong> Casa de acogida"));
+  assert.equal(validateContact(form({ topic: "<script>" })).values.topic, "");
 });

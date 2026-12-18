@@ -54,10 +54,22 @@ const MARKER = /\{\{\s*horario\s*\}\}/g;
 
 const WORDS: Record<
   string,
-  Record<"from" | "to" | "and" | "summer", string>
+  Record<"from" | "to" | "and" | "summer" | "rest", string>
 > = {
-  es: { from: "de", to: "a", and: "y", summer: "Horario de verano" },
-  en: { from: "from", to: "to", and: "and", summer: "Summer hours" },
+  es: {
+    from: "de",
+    to: "a",
+    and: "y",
+    summer: "Horario de verano",
+    rest: "El resto del año",
+  },
+  en: {
+    from: "from",
+    to: "to",
+    and: "and",
+    summer: "Summer hours",
+    rest: "The rest of the year",
+  },
 };
 
 // A Monday, to get the names of the days and the format of the time from Intl
@@ -247,6 +259,32 @@ export function formatOpeningSchedule(lang: string, schedule: OpeningSchedule) {
   const text =
     lang === "en" ? summer : summer[0].toLowerCase() + summer.slice(1);
   return `${winter}. ${words.summer} (${dates}): ${text}`;
+}
+
+/**
+ * The hours of the other season, to go under those of now. Null when they are
+ * the same all year. "Horario de verano (15 de junio a 15 de septiembre):
+ * lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00"
+ * */
+export function formatOtherSeason(
+  lang: string,
+  schedule: OpeningSchedule,
+  now = new Date(),
+) {
+  if (!hasSeasons(schedule)) return null;
+  const words = WORDS[lang] ?? WORDS.es;
+  const isSummer = getSeason(now) === "summer";
+  const hours = formatOpeningHours(
+    lang,
+    "long",
+    isSummer ? schedule.winter : schedule.summer,
+  );
+  const text = lang === "en" ? hours : hours[0].toLowerCase() + hours.slice(1);
+  if (isSummer) return `${words.rest}: ${text}`;
+  const dates = [SUMMER.from, SUMMER.to]
+    .map((day) => formatSummerDay(day, lang))
+    .join(` ${words.to} `);
+  return `${words.summer} (${dates}): ${text}`;
 }
 
 const addDays = (date: string, days: number) =>

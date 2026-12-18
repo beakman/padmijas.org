@@ -1,0 +1,57 @@
+---
+/** A last line with a title and a button, under a thin rule */
+import { Icon } from "astro-icon/components";
+import Button from "@/components/forms/Button.astro";
+
+interface Props {
+  title: string;
+  button: string;
+  href: string;
+}
+
+const { title, button, href } = Astro.props;
+---
+
+<section class="container-wide" aria-labelledby="end-row-title">
+  <div class="row">
+    <h2 id="end-row-title">{title}</h2>
+    <Button href={href} size="lg">
+      {button}
+      <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+    </Button>
+  </div>
+</section>
+
+<style>
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+    padding-block: 52px;
+    border-top: 1.5px solid var(--line);
+    color: var(--ink);
+  }
+  h2 {
+    max-width: 16em;
+    font-weight: 800;
+    font-size: 44px;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  @container (max-width: 760px) {
+    .row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+      padding-block: 36px;
+    }
+    h2 {
+      font-size: 32px;
+    }
+    .row :global(a) {
+      width: 100%;
+    }
+  }
+</style>

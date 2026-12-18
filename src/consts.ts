@@ -96,19 +96,19 @@ export const contactForm = {
   },
   namePlaceholder: {
     en: "Your name",
-    es: "Tu nombre",
+    es: "Cómo te llamas",
   },
   messageLabel: {
     en: "Message",
     es: "Mensaje",
   },
   messagePlaceholder: {
-    en: "Your message",
-    es: "Tu mensaje",
+    en: "Tell us which dog you like, or how we can help.",
+    es: "Cuéntanos qué perro te interesa o en qué podemos ayudarte.",
   },
   submitButton: {
-    en: "Submit",
-    es: "Enviar",
+    en: "Send message",
+    es: "Enviar mensaje",
   },
   errorInvalidName: {
     en: "Please enter your name.",
@@ -131,9 +131,62 @@ export const contactForm = {
     es: "Debes aceptarlo para continuar.",
   },
   disclaimer: {
-    en: "By submitting this form, you acknowledge and agree to the collection of your personal information.",
-    es: "Al enviar este formulario de contacto, reconoces y aceptas la recopilación de tu información personal.",
+    en: "I have read and accept the {link}privacy policy{/link}.",
+    es: "He leído y acepto la {link}política de privacidad{/link}.",
   },
+  privacyHref: {
+    en: "/en/privacy-policy/",
+    es: "/es/politica-de-privacidad/",
+  },
+  emailLabel: {
+    en: "Email",
+    es: "Correo electrónico",
+  },
+  emailPlaceholder: {
+    en: "you@email.com",
+    es: "tu@correo.com",
+  },
+  topicLabel: {
+    en: "What is it about?",
+    es: "¿Sobre qué nos escribes?",
+  },
+  /** The same keys as CONTACT_TOPICS in helpers/contact.ts */
+  topics: {
+    adoptar: { en: "Adopting", es: "Adoptar" },
+    acogida: { en: "Fostering", es: "Casa de acogida" },
+    voluntariado: { en: "Volunteering", es: "Voluntariado" },
+    donaciones: { en: "Donations", es: "Donaciones" },
+    otro: { en: "Something else", es: "Otra cosa" },
+  },
+  recaptcha: {
+    en: "Protected by Google reCAPTCHA. Its {privacy}privacy policy{/privacy} and {terms}terms{/terms} apply.",
+    es: "Protegido con reCAPTCHA de Google. Se aplican su {privacy}política de privacidad{/privacy} y sus {terms}condiciones{/terms}.",
+  },
+};
+
+export const contactPage = {
+  metaTitle: {
+    es: "Contacto | PAD, protectora de animales de Mijas Costa",
+    en: "Contact | PAD, animal shelter in Mijas Costa",
+  },
+  metaDescription: {
+    es: "Escribe a PAD para adoptar, ser casa de acogida, colaborar o resolver cualquier duda, o ven a vernos al refugio de Mijas Costa.",
+    en: "Write to PAD to adopt, foster, help or ask anything, or come and see us at the shelter in Mijas Costa.",
+  },
+  eyebrow: { es: "Contacto", en: "Contact" },
+  title: { es: "Escríbenos", en: "Write to us" },
+  lead: {
+    es: "Para adoptar, ser casa de acogida, colaborar o resolver cualquier duda. Te contestamos por correo.",
+    en: "To adopt, foster, help or ask anything. We will answer by email.",
+  },
+  formLabel: { es: "Formulario de contacto", en: "Contact form" },
+  otherWays: { es: "Otras formas de contactar", en: "Other ways to reach us" },
+  comeTitle: { es: "Ven al refugio", en: "Come to the shelter" },
+  hoursTitle: { es: "Horario de visitas", en: "Visiting hours" },
+  findUsTitle: { es: "También nos encuentras en", en: "You can also find us on" },
+  faqTitle: { es: "Antes de escribir, quizá te sirva", en: "Before you write, this may help" },
+  faqAll: { es: "Ver todas las preguntas", en: "See all the questions" },
+  faqHref: { es: "/es/preguntas-frecuentes/", en: "/en/faq/" },
 };
 
 export const petCard = {
@@ -437,4 +490,38 @@ export const errorPage = {
   },
   dogs: { es: "Nuestros perros", en: "Our dogs" },
   home: { es: "Ir a la portada", en: "Go to the home page" },
+};
+
+export const faqPage = {
+  metaTitle: {
+    es: "Preguntas frecuentes sobre adopción | PAD Mijas Costa",
+    en: "Frequently asked questions about adoption | PAD Mijas Costa",
+  },
+  metaDescription: {
+    es: "Resuelve tus dudas sobre adopción, voluntariado y cómo apoyar a la Protectora de Animales Domésticos (PAD) de Mijas Costa.",
+    en: "Answers to your questions about adoption, volunteering and how to support PAD, the animal shelter of Mijas Costa.",
+  },
+  eyebrow: { es: "Preguntas frecuentes", en: "Frequently asked questions" },
+  title: { es: "Despeja tus dudas", en: "Clear up your doubts" },
+  lead: {
+    es: "Lo que más nos preguntáis sobre adoptar y ayudar. Si tu duda no está aquí, escríbenos y te contestamos.",
+    en: "What you ask us most about adopting and helping. If your question is not here, write to us and we will answer.",
+  },
+  asideLabel: { es: "Si te queda alguna duda", en: "If you still have a question" },
+  notHereTitle: { es: "¿No está tu pregunta?", en: "Is your question not here?" },
+  notHereText: {
+    es: "Escríbenos por correo o por mensaje privado en Instagram o Facebook, y te contestamos.",
+    en: "Write to us by email or with a private message on Instagram or Facebook, and we will answer.",
+  },
+  writeToUs: { es: "Escríbenos", en: "Write to us" },
+  visitTitle: { es: "Pásate por el refugio", en: "Drop by the shelter" },
+  visitText: {
+    es: "Muchas dudas se resuelven en persona, mientras conoces a los perros.",
+    en: "Many questions are answered in person, while you meet the dogs.",
+  },
+  endTitle: {
+    es: "Ya sabes lo básico. Ahora, ven a conocerlos",
+    en: "You know the basics. Now come and meet them",
+  },
+  seeDogs: { es: "Ver los perros", en: "See the dogs" },
 };

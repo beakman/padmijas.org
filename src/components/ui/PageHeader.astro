@@ -1,0 +1,54 @@
+---
+/** The top of the simple pages: a small purple line, a big title and a lead */
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  class?: string;
+}
+
+const { eyebrow, title, lead, class: className } = Astro.props;
+---
+
+<header class:list={["head", className]}>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1>{title}</h1>
+  {lead && <p class="lead-text">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .head {
+    color: var(--ink);
+  }
+  h1 {
+    max-width: 10em;
+    margin: 4px 0 22px;
+    font-weight: 800;
+    font-size: 104px;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .lead-text {
+    max-width: 30em;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--mute);
+    text-wrap: pretty;
+  }
+  @container (max-width: 1000px) {
+    h1 {
+      font-size: 88px;
+    }
+  }
+  @container (max-width: 760px) {
+    h1 {
+      margin: 2px 0 14px;
+      font-size: 56px;
+    }
+    .lead-text {
+      font-size: 17px;
+    }
+  }
+</style>

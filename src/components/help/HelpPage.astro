@@ -1,0 +1,554 @@
+---
+/**
+ * How to help: fostering first, which is what the shelter needs most, then
+ * time and money. The links go to the pages of Directus of each way to help,
+ * found by their icon, so they work in every language.
+ */
+import { Icon } from "astro-icon/components";
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { getOpeningHours } from "@/api/globals";
+import { getPages } from "@/api/pages";
+import dogBone from "@/assets/images/drawings/dog-bone.webp";
+import dogBowl from "@/assets/images/drawings/dog-bowl.webp";
+import dogHappy from "@/assets/images/drawings/dog-happy.webp";
+import doghouse from "@/assets/images/drawings/doghouse.webp";
+import Button from "@/components/forms/Button.astro";
+import { helpCopy as copy, TEAMING_URL } from "@/components/help/copy";
+import EndRow from "@/components/ui/EndRow.astro";
+import PageHeader from "@/components/ui/PageHeader.astro";
+import { uiStrings } from "@/consts";
+import { getDogsPath } from "@/helpers/dog.ts";
+import { formatOpeningRows, getSeason } from "@/helpers/opening-hours.ts";
+import { useTranslations, type Lang } from "@/i18n";
+
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+const contactHref = t(uiStrings.contactHref);
+
+const [pages, openingHours] = await Promise.all([
+  // The page works without the pages of Directus
+  getPages(["volunteer-page"], locale).catch(() => []),
+  getOpeningHours(locale),
+]);
+const pageHref = (icon: string, fallback = contactHref) => {
+  const slug = pages.find((page) => page.icon === icon)?.translations[0]?.slug;
+  return slug ? getRelativeLocaleUrl(locale, slug) : fallback;
+};
+const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
+---
+
+<main class="page help">
+  <div class="container-wide top">
+    <PageHeader eyebrow={t(copy.eyebrow)} title={t(copy.title)} lead={t(copy.lead)}>
+      <nav class="shortcuts" aria-label={t(copy.waysLabel)}>
+        <a href="#acogida"><Icon name="tabler:home-heart" class="h-5 w-5" aria-hidden="true" />{t(copy.withHome)}</a>
+        <a href="#tiempo"><Icon name="tabler:clock" class="h-5 w-5" aria-hidden="true" />{t(copy.withTime)}</a>
+        <a href="#aportar"><Icon name="tabler:circle-plus" class="h-5 w-5" aria-hidden="true" />{t(copy.withMoney)}</a>
+      </nav>
+    </PageHeader>
+  </div>
+
+  <section class="container-wide foster" id="acogida" aria-labelledby="foster-title">
+    <div class="foster-box">
+      <div>
+        <p class="eyebrow !text-primary">{t(copy.fosterEyebrow)}</p>
+        <h2 id="foster-title">{t(copy.fosterTitle)}</h2>
+        <p class="text">{t(copy.fosterText)}</p>
+        <ul class="checks">
+          {copy.fosterPoints.map((point) => (
+            <li><Icon name="tabler:check" class="h-[18px] w-[18px]" aria-hidden="true" />{t(point)}</li>
+          ))}
+        </ul>
+        <div class="actions">
+          <Button href={contactHref} size="lg" variant="yellow">
+            {t(copy.fosterButton)}
+            <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+          </Button>
+          <Button href={pageHref("home")} size="lg" variant="outline-light">{t(copy.fosterQuestions)}</Button>
+        </div>
+      </div>
+      <div class="foster-drawing">
+        <img src={doghouse.src} alt="" width={doghouse.width} height={doghouse.height} />
+      </div>
+    </div>
+  </section>
+
+  <section class="container-wide time" id="tiempo" aria-labelledby="time-title">
+    <div class="section-head">
+      <h2 id="time-title">{t(copy.withTime)}</h2>
+      <p>{t(copy.timeText)}</p>
+    </div>
+    <div class="two">
+      <article class="card yellow">
+        <img src={dogBone.src} alt="" width={dogBone.width} height={dogBone.height} loading="lazy" />
+        <h3>{t(copy.walkTitle)}</h3>
+        <p>{t(copy.walkText)}</p>
+        <dl class="hours">
+          {hourRows.map(({ days, times }) => (
+            <div><dt>{days}</dt><dd>{times}</dd></div>
+          ))}
+        </dl>
+        <a class="more" href={pageHref("av_timer")}>
+          {t(copy.walkHours)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+        </a>
+      </article>
+      <article class="card lilac">
+        <img src={dogHappy.src} alt="" width={dogHappy.width} height={dogHappy.height} loading="lazy" />
+        <h3>{t(copy.transportTitle)}</h3>
+        <p>{t(copy.transportText)}</p>
+        <ul class="needs">
+          {copy.transportNeeds.map((need) => (
+            <li><Icon name="tabler:check" class="h-4 w-4" aria-hidden="true" />{t(need)}</li>
+          ))}
+        </ul>
+        <a class="more" href={contactHref}>
+          {t(copy.transportLink)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+        </a>
+      </article>
+    </div>
+  </section>
+
+  <section class="container-wide money" id="aportar" aria-labelledby="money-title">
+    <div class="section-head">
+      <h2 id="money-title">{t(copy.withMoney)}</h2>
+      <p>{t(copy.moneyText)}</p>
+    </div>
+    <ul class="three">
+      <li class="gift purple">
+        <b>5<span class="unit">€</span><small>{t(copy.perMonth)}</small></b>
+        <h3>{t(copy.memberTitle)}</h3>
+        <p>{t(copy.memberText)}</p>
+        <Button href={pageHref("supervised_user_circle")} variant="yellow">
+          {t(copy.memberButton)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+        </Button>
+      </li>
+      <li class="gift yellow">
+        <b>1<span class="unit">€</span><small>{t(copy.perMonth)}</small></b>
+        <h3>{t(copy.teamingTitle)}</h3>
+        <p>{t(copy.teamingText)}</p>
+        <Button href={TEAMING_URL}>
+          {t(copy.teamingButton)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+        </Button>
+      </li>
+      <li class="gift white">
+        <img src={dogBowl.src} alt="" width={dogBowl.width} height={dogBowl.height} loading="lazy" />
+        <h3>{t(copy.foodTitle)}</h3>
+        <p>{t(copy.foodText)}</p>
+        <Button href={contactHref} variant="outline">{t(copy.writeToUs)}</Button>
+      </li>
+    </ul>
+  </section>
+
+  <div class="end">
+    <EndRow title={t(copy.endTitle)} button={t(copy.seeDogs)} href={getDogsPath(locale)} />
+  </div>
+</main>
+
+<style>
+  .help {
+    color: var(--ink);
+  }
+  .top {
+    padding-block: 72px 56px;
+  }
+  .shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 32px;
+  }
+  .shortcuts a {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 52px;
+    padding: 0 22px 0 18px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px #e4dff0;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .shortcuts :global(svg) {
+    color: var(--pu);
+  }
+  .shortcuts a:hover {
+    box-shadow: inset 0 0 0 2px var(--pu);
+  }
+  .foster {
+    padding-bottom: 24px;
+  }
+  .foster-box {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: center;
+    gap: 40px;
+    padding: 64px;
+    border-radius: 36px;
+    background: var(--pu);
+    color: #fff;
+  }
+  .foster h2 {
+    max-width: 9em;
+    margin: 6px 0 20px;
+    font-weight: 800;
+    font-size: 64px;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+  .text {
+    max-width: 30em;
+    font-size: 20px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.92);
+  }
+  .checks {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .checks li {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .checks :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--y);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .foster-drawing {
+    display: grid;
+    place-items: center;
+  }
+  .foster-drawing img {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+  }
+  .time {
+    padding-block: 88px 40px;
+  }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+    margin-bottom: 36px;
+  }
+  .section-head h2 {
+    font-weight: 800;
+    font-size: 64px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .section-head p {
+    max-width: 24em;
+    font-size: 18px;
+    color: var(--mute);
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    padding: 34px 34px 36px;
+    border-radius: 32px;
+  }
+  .card.yellow {
+    background: var(--y);
+  }
+  .card.lilac {
+    background: var(--lil);
+  }
+  .card img {
+    align-self: flex-start;
+    width: auto;
+    height: 140px;
+    margin: 0 0 22px -6px;
+    object-fit: contain;
+    object-position: left bottom;
+  }
+  .card h3 {
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+  }
+  .card p {
+    max-width: 30em;
+    font-size: 18px;
+    line-height: 1.5;
+    color: #3a3550;
+  }
+  .hours {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .hours div {
+    padding: 14px 16px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.7);
+  }
+  .hours dt {
+    font-size: 14px;
+    color: #3a3550;
+  }
+  .hours dd {
+    margin-top: 2px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .needs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .needs li {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 40px;
+    padding: 0 15px 0 12px;
+    border-radius: 99px;
+    background: #fff;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .needs :global(svg) {
+    color: var(--pu);
+  }
+  .more {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 26px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .more:hover {
+    color: var(--pu);
+  }
+  .money {
+    padding-block: 64px 104px;
+  }
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .gift {
+    display: flex;
+    flex-direction: column;
+    padding: 34px 32px;
+    border-radius: 32px;
+  }
+  .gift b {
+    display: flex;
+    align-items: baseline;
+    gap: 2px;
+    margin-bottom: 28px;
+    font-weight: 800;
+    font-size: 104px;
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+  }
+  .gift .unit {
+    font-size: 0.42em;
+  }
+  .gift small {
+    margin-left: 10px;
+    font-weight: 700;
+    font-size: 18px;
+    line-height: 1;
+    letter-spacing: 0;
+    opacity: 0.85;
+  }
+  .gift h3 {
+    margin-bottom: 10px;
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .gift p {
+    margin-bottom: 28px;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .gift :global(a) {
+    align-self: flex-start;
+    margin-top: auto;
+  }
+  .gift.purple {
+    background: var(--pu);
+    color: #fff;
+  }
+  .gift.purple b {
+    color: var(--y);
+  }
+  .gift.purple p {
+    color: rgba(255, 255, 255, 0.9);
+  }
+  .gift.yellow {
+    background: var(--y);
+  }
+  .gift.yellow b {
+    color: var(--pu);
+  }
+  .gift.yellow p,
+  .gift.white p {
+    color: #3a3550;
+  }
+  .gift.white {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .gift img {
+    align-self: flex-start;
+    width: auto;
+    height: 84px;
+    margin: 0 0 28px -4px;
+    object-fit: contain;
+    object-position: left bottom;
+  }
+  .end {
+    padding-bottom: 112px;
+  }
+  @container (max-width: 1000px) {
+    .foster-box {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 48px 40px;
+    }
+    .foster-drawing {
+      display: none;
+    }
+    .two,
+    .three {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container (max-width: 760px) {
+    .top {
+      padding-block: 40px 32px;
+    }
+    .shortcuts {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    .shortcuts a {
+      height: 50px;
+      font-size: 16px;
+    }
+    .foster {
+      padding-bottom: 8px;
+    }
+    .foster-box {
+      gap: 0;
+      margin-inline: -8px;
+      padding: 36px 24px 28px;
+      border-radius: 28px;
+    }
+    .foster h2 {
+      font-size: 42px;
+    }
+    .text {
+      font-size: 17px;
+    }
+    .checks li {
+      font-size: 16px;
+    }
+    .actions {
+      flex-direction: column;
+    }
+    .actions :global(a) {
+      width: 100%;
+    }
+    .time {
+      padding-block: 56px 24px;
+    }
+    .section-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    .section-head h2 {
+      font-size: 40px;
+    }
+    .section-head p {
+      font-size: 17px;
+    }
+    .two {
+      gap: 12px;
+    }
+    .card {
+      padding: 24px 22px 26px;
+      border-radius: 24px;
+    }
+    .card img {
+      height: 100px;
+      margin-bottom: 16px;
+    }
+    .card h3 {
+      font-size: 28px;
+    }
+    .card p {
+      font-size: 16px;
+    }
+    .hours {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .more {
+      font-size: 17px;
+    }
+    .money {
+      padding-block: 40px 64px;
+    }
+    .three {
+      gap: 12px;
+    }
+    .gift {
+      padding: 26px 22px;
+      border-radius: 24px;
+    }
+    .gift b {
+      margin-bottom: 20px;
+      font-size: 76px;
+    }
+    .gift h3 {
+      font-size: 24px;
+    }
+    .gift p {
+      margin-bottom: 22px;
+      font-size: 16px;
+    }
+    .gift :global(a) {
+      width: 100%;
+    }
+    .end {
+      padding-bottom: 72px;
+    }
+  }
+</style>

@@ -20,6 +20,15 @@ export const CONTACT_LIMITS = {
   message: MESSAGE_MAX_LENGTH,
 } as const;
 
+/** What the message is about. The names go in the email to the shelter. */
+export const CONTACT_TOPICS: Record<string, string> = {
+  adoptar: "Adoptar",
+  acogida: "Casa de acogida",
+  voluntariado: "Voluntariado",
+  donaciones: "Donaciones",
+  otro: "Otra cosa",
+};
+
 /** Honeypot input. Misspelled on purpose, real users never see it. */
 export const HONEYPOT_FIELD = "emai";
 
@@ -35,9 +44,11 @@ export interface ContactValues {
   name: string;
   email: string;
   message: string;
+  /** One of CONTACT_TOPICS, or empty */
+  topic: string;
 }
 
-export type ContactField = keyof ContactValues | "disclaimer";
+export type ContactField = Exclude<keyof ContactValues, "topic"> | "disclaimer";
 
 export type ContactResult =
   | { status: "success" }
@@ -70,6 +81,10 @@ export function validateContact(data: FormData): {
     name: readText(data, "name").replace(/\s+/g, " "),
     email: readText(data, "email"),
     message: readText(data, "message"),
+    // Anything else is ignored: the topic only helps to sort the messages
+    topic: Object.hasOwn(CONTACT_TOPICS, readText(data, "topic"))
+      ? readText(data, "topic")
+      : "",
   };
   const isValid: Record<ContactField, boolean> = {
     name: values.name.length > 0 && values.name.length <= NAME_MAX_LENGTH,
@@ -89,13 +104,17 @@ export function validateContact(data: FormData): {
 export function buildEmail(values: ContactValues, config: ContactConfig) {
   const sender = { email: values.email, name: values.name };
   const message = escapeHtml(values.message).replace(/\r\n|\r|\n/g, "<br>");
+  const topic = CONTACT_TOPICS[values.topic] ?? "";
   return {
     sender,
     replyTo: sender,
     to: [{ email: config.recipientEmail }],
     ...(config.bccEmail && { bcc: [{ email: config.bccEmail }] }),
-    subject: `[PAD Mijas] Nuevo mensaje de ${values.name}`,
+    subject: topic
+      ? `[PAD Mijas] ${topic}: mensaje de ${values.name}`
+      : `[PAD Mijas] Nuevo mensaje de ${values.name}`,
     htmlContent: [
+      ...(topic ? [`<p><strong>Tema:</strong> ${topic}</p>`] : []),
       `<p><strong>Nombre:</strong> ${escapeHtml(values.name)}</p>`,
       `<p><strong>Email:</strong> ${escapeHtml(values.email)}</p>`,
       `<p><strong>Mensaje:</strong><br>${message}</p>`,

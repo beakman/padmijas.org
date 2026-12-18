@@ -7,6 +7,7 @@ import {
   formatOpeningHours,
   formatOpeningRows,
   formatOpeningSchedule,
+  formatOtherSeason,
   getOpeningHoursData,
   getSeason,
   parseOpeningHours,
@@ -211,5 +212,24 @@ describe("countOpenDays", () => {
   it("counts each day once", () => {
     assert.equal(countOpenDays(HOURS), 7);
     assert.equal(countOpenDays(WEEKDAYS), 5);
+  });
+});
+
+describe("formatOtherSeason", () => {
+  it("tells the summer hours in winter, and the rest in summer", () => {
+    const winterDay = new Date("2026-12-18T12:00:00Z");
+    const summerDay = new Date("2026-07-18T12:00:00Z");
+    assert.equal(
+      formatOtherSeason("es", DEFAULT_OPENING_HOURS, winterDay),
+      "Horario de verano (15 de junio a 15 de septiembre): lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00. Sábado y domingo de 9:00 a 14:00",
+    );
+    assert.match(
+      formatOtherSeason("es", DEFAULT_OPENING_HOURS, summerDay) ?? "",
+      /^El resto del año: lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00/,
+    );
+  });
+
+  it("says nothing when the hours do not change", () => {
+    assert.equal(formatOtherSeason("es", ALL_YEAR), null);
   });
 });
