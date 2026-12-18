@@ -1,0 +1,109 @@
+---
+/** A purple box with some dogs and a button to see all of them */
+import { Icon } from "astro-icon/components";
+import type { Dog } from "@/api/types/dog";
+import DogCard from "@/components/dogs/DogCard.astro";
+import Button from "@/components/forms/Button.astro";
+
+interface Props {
+  eyebrow: string;
+  title: string;
+  dogs: Dog[];
+  button: string;
+  href: string;
+  id?: string;
+}
+
+const { eyebrow, title, dogs, button, href, id } = Astro.props;
+const titleId = `${id ?? "dogs"}-title`;
+---
+
+<section class="dogs" id={id} aria-labelledby={titleId}>
+  <div class="box">
+    <div class="head">
+      <p class="eyebrow !text-primary">{eyebrow}</p>
+      <h2 id={titleId}>{title}</h2>
+    </div>
+    <ul class:list={["cards", { few: dogs.length <= 4 }]}>
+      {dogs.map((dog) => (
+        <li>
+          <DogCard dog={dog} />
+        </li>
+      ))}
+    </ul>
+    <div class="foot">
+      <Button href={href} size="lg" variant="yellow">
+        {button}
+        <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+      </Button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .dogs {
+    padding-inline: 20px;
+  }
+  .box {
+    max-width: 1400px;
+    margin-inline: auto;
+    padding: 80px 44px 64px;
+    border-radius: 48px;
+    background: var(--pu);
+    color: #fff;
+  }
+  .head,
+  .cards {
+    max-width: 1312px;
+    margin-inline: auto;
+  }
+  .head {
+    margin-bottom: 44px;
+  }
+  h2 {
+    font-weight: 800;
+    font-size: 60px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .foot {
+    display: flex;
+    justify-content: center;
+    margin-top: 48px;
+  }
+  @container (max-width: 1180px) {
+    .cards:not(.few) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (max-width: 760px) {
+    .dogs {
+      padding-inline: 8px;
+    }
+    .box {
+      padding: 48px 12px 40px;
+      border-radius: 32px;
+    }
+    .head {
+      margin-bottom: 28px;
+      padding-inline: 8px;
+    }
+    h2 {
+      font-size: 40px;
+    }
+    .cards,
+    .cards:not(.few) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .foot :global(a) {
+      width: 100%;
+    }
+  }
+</style>

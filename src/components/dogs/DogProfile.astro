@@ -1,18 +1,20 @@
 ---
 import { Icon } from "astro-icon/components";
-import { cva } from "class-variance-authority";
 import { marked } from "marked";
+import { getDogs } from "@/api/dogs";
 import type { Dog } from "@/api/types/dog";
-import Button from "@/components/forms/Button.astro";
 import AdoptBar from "@/components/dogs/AdoptBar.astro";
 import Birthday from "@/components/dogs/Birthday.astro";
 import DogGallery from "@/components/dogs/DogGallery.astro";
-import PetMeta from "@/components/ui/PetMeta.astro";
+import DogsBox from "@/components/dogs/DogsBox.astro";
+import Button from "@/components/forms/Button.astro";
+import { ADOPTION_FEE, homeCopy } from "@/components/home/copy";
+import AdoptSteps from "@/components/ui/AdoptSteps.astro";
 import SocialShare from "@/components/ui/SocialShare.astro";
-import { petStatus, singleDog } from "@/consts";
-import { getDogPath } from "@/helpers/dog.ts";
+import { dogCard, dogProfile as copy, singleDog, uiStrings } from "@/consts";
 import { getBirthdayAge } from "@/helpers/birthday.ts";
-import { formatDogFacts } from "@/helpers/dog-facts.ts";
+import { getDogFacts } from "@/helpers/dog-facts.ts";
+import { formatBirthMonth, getDogPath, getDogsPath, pickRandom } from "@/helpers/dog.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
@@ -25,71 +27,488 @@ interface Props {
 const { dog, adoptHref, shareText } = Astro.props;
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
+const fill = (text: string) => text.replace("{name}", dog.name);
 
-const badge = cva(
-  "flex w-fit items-center gap-1 rounded-full px-3 py-1 text-sm font-bold uppercase text-white",
-  {
-    variants: {
-      status: { reserved: "bg-purple-500", adopted: "bg-green-700" },
-    },
-  },
-);
-
+const isFemale = dog.gender !== "male";
+const byGender = (female: Record<string, string>, male: Record<string, string>) =>
+  t(isFemale ? female : male);
+const canBeAdopted = dog.status !== "adopted";
 const status =
-  dog.status === "adopted" || dog.status === "reserved" ? dog.status : null;
+  dog.status === "reserved"
+    ? byGender(dogCard.reservedFemale, dogCard.reservedMale)
+    : dog.status === "adopted"
+      ? byGender(dogCard.adoptedFemale, dogCard.adoptedMale)
+      : t(copy.inAdoption);
 const birthdayAge = getBirthdayAge(dog.birth_date);
-const canBeAdopted = status !== "adopted";
 const description = dog.translations[0]?.description;
 const pageUrl = new URL(getDogPath(dog.slug, locale), Astro.site).href;
+const contactHref = t(uiStrings.contactHref);
+
+// Sex first, then age and size, as on the card
+const facts = getDogFacts(dog, locale).sort(
+  (a, b) =>
+    Number(b.label === t(singleDog.genderLabel)) -
+    Number(a.label === t(singleDog.genderLabel)),
+);
+const FACT_ICONS: Record<string, string> = {
+  [t(singleDog.ageLabel)]: "tabler:calendar",
+  [t(singleDog.genderLabel)]: isFemale ? "tabler:gender-female" : "tabler:gender-male",
+  [t(singleDog.sizeLabel)]: "tabler:arrows-horizontal",
+};
+const size = singleDog.sizes[dog.size as keyof typeof singleDog.sizes];
+const details = [
+  {
+    label: t(copy.born),
+    value:
+      dog.birth_date &&
+      (() => {
+        const month = formatBirthMonth(dog.birth_date, locale);
+        return month[0].toUpperCase() + month.slice(1);
+      })(),
+  },
+  { label: t(singleDog.sizeLabel), value: size ? t(size) : dog.size },
+  { label: t(singleDog.breedLabel), value: dog.breeds?.join(", ") },
+].filter(({ value }) => value);
+
+const steps = [
+  {
+    title: byGender(copy.meetStepFemale, copy.meetStepMale),
+    text: byGender(copy.meetStepTextFemale, copy.meetStepTextMale),
+  },
+  ...homeCopy.steps.slice(1).map(({ title, text }) => ({ title: t(title), text: t(text) })),
+];
+
+// Other dogs: a page without them still works
+const others = pickRandom(
+  (await getDogs({ status: { _eq: "published" } })).filter(
+    (other) => other.slug !== dog.slug && other.profile_picture,
+  ),
+  4,
+);
 ---
 
-<main class="container-content pb-10 pt-4 md:py-12">
-  <div class="grid gap-4 md:grid-cols-2 md:gap-10">
-    <div class="relative min-w-0">
-      <DogGallery dog={dog} />
-      {/* Over the photo, so that the adopt button stays on the first screen */}
-      {birthdayAge && (
-        <Birthday age={birthdayAge} class="absolute left-3 top-3" />
-      )}
-    </div>
+<main class="page profile">
+  <div class="container-wide">
+    <nav class="crumbs">
+      <a href={getDogsPath(locale)}>
+        <Icon name="tabler:chevron-left" class="h-[18px] w-[18px]" aria-hidden="true" />
+        {t(copy.back)}
+      </a>
+    </nav>
 
-    <div class="flex min-w-0 flex-col gap-6">
-      <div class="flex flex-col gap-2">
-        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 class="font-heading text-4xl font-bold tracking-tight md:text-5xl">
-            {dog.name}
-          </h1>
-          {status && (
-            <span class={badge({ status })}>
-              <Icon
-                name={status === "adopted" ? "tabler:heart" : "tabler:bookmark"}
-                class="h-4 w-4"
-                aria-hidden="true"
-              />
-              {t(petStatus[status])}
-            </span>
+    <div class="layout">
+      <div class="gallery">
+        <div class="relative">
+          <DogGallery dog={dog}>
+            <a slot="after-thumbnails" class="visit" href={contactHref}>
+              <b>{t(copy.inPerson)}</b>
+              <span>
+                {byGender(copy.seeFemale, copy.seeMale)}
+                <Icon name="tabler:arrow-right" class="h-4 w-4" aria-hidden="true" />
+              </span>
+            </a>
+          </DogGallery>
+          {birthdayAge && (
+            <Birthday age={birthdayAge} class="absolute left-4 top-4" />
           )}
         </div>
-        <p class="text-muted">{formatDogFacts(dog, locale)}</p>
       </div>
-      {canBeAdopted && (
-        <Button href={adoptHref} size="lg" class="w-full" data-adopt-button>
-          {t(singleDog.adoptmeButton)}
-        </Button>
-      )}
-      {description && (
-        <div
-          class="prose max-w-none text-pretty text-foreground"
-          set:html={marked.parse(description)}
-        />
-      )}
-      <PetMeta dog={dog} />
-      <SocialShare
-        label={t(singleDog.shareLabel)}
-        text={shareText}
-        url={pageUrl}
-      />
+
+      <div class="data">
+        <p class:list={["status", dog.status]}>
+          <span class="dot" aria-hidden="true"></span>
+          {status}
+        </p>
+        <h1>{dog.name}</h1>
+        <ul class="facts">
+          {facts.map(({ label, value }) => (
+            <li>
+              <Icon name={FACT_ICONS[label] ?? "tabler:point"} class="h-[18px] w-[18px]" aria-hidden="true" />
+              <span class="sr-only">{label}: </span>
+              <span class="first-letter:uppercase">{value}</span>
+            </li>
+          ))}
+        </ul>
+
+        {canBeAdopted ? (
+          <>
+            <div class="actions">
+              <Button href={adoptHref} size="lg" data-adopt-button>
+                {fill(t(copy.adopt))}
+                <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+              </Button>
+              <Button href={contactHref} size="lg" variant="outline">
+                {byGender(copy.meetFemale, copy.meetMale)}
+              </Button>
+            </div>
+            <p class="fee">
+              <Icon name="tabler:check" class="h-[18px] w-[18px]" aria-hidden="true" />
+              <span set:html={t(copy.fee).replace("{fee}", `<b>${ADOPTION_FEE}</b>`)} />
+            </p>
+          </>
+        ) : (
+          <p class="fee">
+            <Icon name="tabler:heart" class="h-[18px] w-[18px]" aria-hidden="true" />
+            <a href={getDogsPath(locale)} class="underline underline-offset-4">
+              {fill(t(copy.adoptedNote))}
+            </a>
+          </p>
+        )}
+
+        {description && (
+          <section class="about" aria-labelledby="about-title">
+            <h2 id="about-title">{fill(t(copy.about))}</h2>
+            <div class="text" set:html={marked.parse(description)} />
+          </section>
+        )}
+
+        {details.length > 0 && (
+          <dl class="details">
+            {details.map(({ label, value }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <div class="share">
+          <p>{byGender(copy.shareFemale, copy.shareMale)}</p>
+          <SocialShare label={t(singleDog.shareLabel)} text={shareText} url={pageUrl} />
+        </div>
+      </div>
     </div>
   </div>
+
+  {canBeAdopted && (
+    <section class="steps" aria-labelledby="steps-title">
+      <div class="container-wide">
+        <p class="eyebrow">{t(copy.stepsEyebrow)}</p>
+        <h2 id="steps-title">{fill(t(copy.stepsTitle))}</h2>
+        <AdoptSteps steps={steps} stepLabel={t(homeCopy.step)} />
+      </div>
+    </section>
+  )}
+
+  {others.length > 0 && (
+    <div class="more">
+      <DogsBox
+        id="more"
+        eyebrow={t(copy.moreEyebrow)}
+        title={t(copy.moreTitle)}
+        dogs={others}
+        button={t(copy.allDogs)}
+        href={getDogsPath(locale)}
+      />
+    </div>
+  )}
+
   {canBeAdopted && <AdoptBar dog={dog} href={adoptHref} />}
 </main>
+
+<style>
+  .profile {
+    color: var(--ink);
+  }
+  .crumbs {
+    padding-top: 28px;
+  }
+  .crumbs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .crumbs a:hover {
+    color: var(--pu);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 64px;
+    padding: 24px 0 112px;
+  }
+  .gallery {
+    position: sticky;
+    top: 24px;
+  }
+  .visit {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--y);
+    color: var(--ink);
+    transition: transform 240ms var(--ease-out);
+  }
+  .visit b {
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .visit span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 99px;
+    background: var(--lil);
+    color: var(--pu2);
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .status.reserved {
+    background: var(--pu);
+    color: #fff;
+  }
+  .status.adopted {
+    background: var(--y);
+    color: var(--ink);
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+  h1 {
+    margin: 18px 0 22px;
+    font-weight: 800;
+    font-size: 104px;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    overflow-wrap: anywhere;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 16px 0 13px;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px #e4dff0;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .facts :global(svg) {
+    color: var(--pu);
+  }
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 32px;
+  }
+  .actions :global(a) {
+    width: 100%;
+    height: 60px;
+    font-size: 19px;
+  }
+  .fee {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--mute);
+  }
+  .fee :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--pu);
+  }
+  .fee :global(b) {
+    color: var(--ink);
+  }
+  .about {
+    margin-top: 44px;
+    padding: 30px 30px 32px;
+    border-radius: 28px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .about h2 {
+    margin-bottom: 14px;
+    font-weight: 800;
+    font-size: 30px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .text {
+    font-size: 18px;
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .text :global(p + p) {
+    margin-top: 12px;
+  }
+  .text :global(a) {
+    color: var(--pu2);
+    text-decoration: underline;
+  }
+  .details {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .details div {
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .details dt {
+    font-size: 14px;
+    color: var(--mute);
+  }
+  .details dd {
+    margin-top: 2px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+  .share {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 32px;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--line);
+  }
+  .share p {
+    max-width: 15em;
+    font-weight: 700;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .steps {
+    padding-bottom: 112px;
+  }
+  .steps h2 {
+    margin-bottom: 48px;
+    font-weight: 800;
+    font-size: 64px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .more {
+    padding-bottom: 112px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .visit:hover {
+      transform: translateY(-3px);
+    }
+  }
+  @container (max-width: 1000px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 36px;
+    }
+    .gallery {
+      position: static;
+    }
+    h1 {
+      font-size: 88px;
+    }
+  }
+  @container (max-width: 760px) {
+    .crumbs {
+      padding-top: 18px;
+    }
+    .crumbs a {
+      font-size: 15px;
+    }
+    .layout {
+      gap: 24px;
+      padding: 14px 0 48px;
+    }
+    .gallery {
+      margin-inline: -8px;
+    }
+    .visit {
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .visit b {
+      font-size: 15px;
+    }
+    .visit span {
+      font-size: 13px;
+    }
+    h1 {
+      margin: 14px 0 16px;
+      font-size: 64px;
+    }
+    .facts {
+      gap: 8px;
+    }
+    .facts li {
+      height: 38px;
+      padding: 0 13px 0 11px;
+      font-size: 15px;
+    }
+    .actions {
+      margin-top: 24px;
+    }
+    .actions :global(a) {
+      height: 56px;
+      font-size: 18px;
+    }
+    .about {
+      margin: 32px -8px 0;
+      padding: 22px 20px 24px;
+      border-radius: 22px;
+    }
+    .about h2 {
+      font-size: 26px;
+    }
+    .text {
+      font-size: 17px;
+    }
+    .details div {
+      padding: 14px;
+    }
+    .details dd {
+      font-size: 16px;
+    }
+    .share {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .steps {
+      padding-bottom: 72px;
+    }
+    .steps h2 {
+      margin-bottom: 28px;
+      font-size: 40px;
+    }
+    .more {
+      padding-bottom: 96px;
+    }
+  }
+</style>

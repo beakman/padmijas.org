@@ -27,15 +27,19 @@ export interface DogStatusCount {
   draft: number;
 }
 
+/** In the list, those that have waited the longest come first, without saying it */
+export const LONGEST_WAITING_FIRST = ["date_created", "name"];
+
 export async function getDogs(
   filter?: QueryFilter<Schema, Dog>,
+  sort: string[] = ["name"],
 ): Promise<Dog[]> {
   try {
     const response = await client.request(
       readItems("animals", {
         fields: dogFields,
         filter,
-        sort: ["name"],
+        sort: sort as never,
       }),
     );
 

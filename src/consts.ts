@@ -59,6 +59,10 @@ export const uiStrings = {
     en: "/en/i-want-to-adopt/",
     es: "/es/quiero-adoptar/",
   },
+  fosterHref: {
+    en: "/en/volunteer/",
+    es: "/es/casa-de-acogida/",
+  },
   home: {
     en: "PAD, home page",
     es: "PAD, inicio",
@@ -264,6 +268,52 @@ export const singleDog = {
   },
 };
 
+/** The page of a dog. Spanish needs the sex of the dog in some of them */
+export const dogProfile = {
+  back: { es: "Nuestros perros", en: "Our dogs" },
+  inAdoption: { es: "En adopción", en: "Up for adoption" },
+  adopt: { es: "Quiero adoptar a {name}", en: "I want to adopt {name}" },
+  meetFemale: { es: "Ven a conocerla", en: "Come and meet her" },
+  meetMale: { es: "Ven a conocerlo", en: "Come and meet him" },
+  fee: {
+    es: "Adoptar cuesta {fee} € e incluye vacunas, desparasitación, castración, microchip y pasaporte.",
+    en: "Adopting costs {fee} € and includes vaccines, deworming, neutering, microchip and passport.",
+  },
+  adoptedNote: {
+    es: "{name} ya tiene familia. Mira quién sigue esperando.",
+    en: "{name} already has a family. See who is still waiting.",
+  },
+  about: { es: "Así es {name}", en: "Meet {name}" },
+  born: { es: "Nació", en: "Born" },
+  shareFemale: {
+    es: "Compártela, puede que alguien la esté buscando",
+    en: "Share her, someone may be looking for her",
+  },
+  shareMale: {
+    es: "Compártelo, puede que alguien lo esté buscando",
+    en: "Share him, someone may be looking for him",
+  },
+  inPerson: { es: "En persona es mejor", en: "Better in person" },
+  seeFemale: { es: "Ven a verla", en: "Come and see her" },
+  seeMale: { es: "Ven a verlo", en: "Come and see him" },
+  stepsEyebrow: { es: "Adoptar", en: "Adopt" },
+  stepsTitle: { es: "Así se adopta a {name}", en: "How to adopt {name}" },
+  meetStepFemale: { es: "Conócela", en: "Meet her" },
+  meetStepMale: { es: "Conócelo", en: "Meet him" },
+  meetStepTextFemale: {
+    es: "Ven a verla al refugio y sal a pasear con ella. Abrimos todos los días de la semana.",
+    en: "Come to the shelter and go for a walk with her. We are open every day of the week.",
+  },
+  meetStepTextMale: {
+    es: "Ven a verlo al refugio y sal a pasear con él. Abrimos todos los días de la semana.",
+    en: "Come to the shelter and go for a walk with him. We are open every day of the week.",
+  },
+  moreEyebrow: { es: "Nuestros perros", en: "Our dogs" },
+  moreTitle: { es: "También te esperan", en: "They are waiting too" },
+  allDogs: { es: "Ver todos los perros", en: "See all the dogs" },
+  adoptShort: { es: "Adoptar", en: "Adopt" },
+};
+
 /** The names are those of the options of PhotoSwipe */
 export const photoZoom = {
   closeTitle: {
@@ -290,48 +340,68 @@ export const photoZoom = {
 
 export const dogList = {
   eyebrow: {
-    en: "Looking for a home",
-    es: "En busca de un hogar",
-  },
-  title: {
     en: "Our dogs",
     es: "Nuestros perros",
   },
+  title: {
+    en: "Dogs up for adoption",
+    es: "Perros en adopción",
+  },
   description: {
-    en: "Visit us regularly and meet our new arrivals",
-    es: "Visítanos regularmente y conoce a nuestros recién llegados peludos",
+    en: "They all live at our shelter, and you can come and meet them any day. Tell us about your home and your routine, and we will help you find the one that fits you best.",
+    es: "Todos viven en nuestro refugio y puedes venir a conocerlos cualquier día. Cuéntanos cómo es tu casa y tu día a día, y te ayudamos a encontrar el que mejor encaja contigo.",
   },
   searchLabel: {
     en: "Search by name",
     es: "Buscar por nombre",
   },
   searchPlaceholder: {
-    en: "Search by name…",
-    es: "Buscar por nombre…",
+    en: "Search by name",
+    es: "Busca por nombre",
   },
   searchButton: {
     en: "Search",
     es: "Buscar",
   },
-  statusLabel: {
-    en: "Status",
-    es: "Estado",
-  },
-  inAdoption: {
-    en: "In adoption",
-    es: "En adopción",
-  },
-  all: {
-    en: "All",
-    es: "Todos",
+  count: {
+    en: "{n} dogs up for adoption",
+    es: "{n} perros en adopción",
   },
   emptyTitle: {
-    en: "We're sorry!",
-    es: "¡Lo sentimos!",
+    en: "No dog has that name",
+    es: "Ningún perro se llama así",
   },
   emptyDescription: {
-    en: "Your search did not return any results.",
-    es: "Tu búsqueda no ha devuelto resultados.",
+    en: "Check the spelling, or see all the dogs.",
+    es: "Revisa cómo lo has escrito, o mira todos los perros.",
+  },
+  seeAll: {
+    en: "See all the dogs",
+    es: "Ver todos los perros",
+  },
+  notSureTitle: {
+    en: "Not sure which one?",
+    es: "¿No sabes cuál?",
+  },
+  notSureText: {
+    en: "Come to the shelter and we will help you find the one that fits your home and your pace.",
+    es: "Ven al refugio y te ayudamos a encontrar el que encaja con tu casa y tu ritmo.",
+  },
+  notSureLink: {
+    en: "Get directions",
+    es: "Cómo llegar",
+  },
+  cantAdoptTitle: {
+    en: "Can't adopt?",
+    es: "¿No puedes adoptar?",
+  },
+  cantAdoptText: {
+    en: "Become a foster home. Some time in your home changes everything.",
+    es: "Hazte casa de acogida. Un tiempo en tu casa le cambia todo.",
+  },
+  cantAdoptLink: {
+    en: "Learn more",
+    es: "Saber más",
   },
 };
 
