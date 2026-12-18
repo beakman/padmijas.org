@@ -3,7 +3,9 @@ import { describe, it } from "node:test";
 import {
   DEFAULT_OPENING_HOURS,
   fillOpeningHours,
+  countOpenDays,
   formatOpeningHours,
+  formatOpeningRows,
   formatOpeningSchedule,
   getOpeningHoursData,
   getSeason,
@@ -193,5 +195,21 @@ describe("seasons", () => {
       winter: "2027-09-16 2028-06-14",
       summer: YEAR_2027.summer,
     });
+  });
+});
+
+describe("formatOpeningRows", () => {
+  it("separates the days from the times", () => {
+    assert.deepEqual(formatOpeningRows("es", HOURS), [
+      { days: "Lunes a viernes", times: "9:00 a 14:00 y 15:00 a 18:00" },
+      { days: "Sábado y domingo", times: "9:00 a 13:30" },
+    ]);
+  });
+});
+
+describe("countOpenDays", () => {
+  it("counts each day once", () => {
+    assert.equal(countOpenDays(HOURS), 7);
+    assert.equal(countOpenDays(WEEKDAYS), 5);
   });
 });

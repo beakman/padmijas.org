@@ -27,6 +27,19 @@
     --ring: 240 5% 64.9%;
     --radius: 0.5rem;
 
+    /* The colours of the redesign, for the styles of the components */
+    --y: hsl(var(--pad));
+    --y2: #fcf050;
+    --ys: #fefac3;
+    --pu: #7e22ce;
+    --pu2: #6b21a8;
+    --lil: #f3e8ff;
+    --ink: #1b1736;
+    --cream: #fbf6ec;
+    --mute: #55516b;
+    --line: #eeeaf5;
+    --field: #f6f4fa;
+
     /* Motion, see https://animations.dev */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -75,7 +88,7 @@
     @apply scroll-smooth;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
     /* font-feature-settings: "rlig" 1, "calt" 1; */
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
@@ -83,6 +96,11 @@
 }
 
 @layer components {
+  /* Pages measure themselves, so their parts adapt to the space they have */
+  .page {
+    container-type: inline-size;
+  }
+
   /* The three widths of the site: reading, content and grid */
   .container-prose {
     @apply mx-auto w-full max-w-2xl px-4;

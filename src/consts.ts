@@ -143,6 +143,39 @@ export const petCard = {
   },
 };
 
+/** The card of a dog, in lists and on the home page */
+export const dogCard = {
+  noPhoto: {
+    en: "Photo coming soon",
+    es: "Pronto, su foto",
+  },
+  reservedFemale: {
+    en: "Reserved",
+    es: "Reservada",
+  },
+  reservedMale: {
+    en: "Reserved",
+    es: "Reservado",
+  },
+  adoptedFemale: {
+    en: "Adopted",
+    es: "Adoptada",
+  },
+  adoptedMale: {
+    en: "Adopted",
+    es: "Adoptado",
+  },
+  /** For screen readers: "Piper, perra de 3 años en adopción" */
+  altFemale: {
+    en: "{name}, female dog, {age}, up for adoption",
+    es: "{name}, perra de {age} en adopción",
+  },
+  altMale: {
+    en: "{name}, male dog, {age}, up for adoption",
+    es: "{name}, perro de {age} en adopción",
+  },
+};
+
 export const petStatus = {
   adopted: {
     en: "Adopted",

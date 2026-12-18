@@ -189,6 +189,38 @@ export function formatOpeningHours(
     .join(isShort ? " · " : ". ");
 }
 
+/**
+ * One row for each group of days, for tables of hours:
+ * { days: "Lunes a viernes", times: "9:00 a 14:00 y 15:00 a 18:00" }
+ * */
+export function formatOpeningRows(lang: string, openingHours: OpeningHours[]) {
+  const words = WORDS[lang] ?? WORDS.es;
+  return openingHours.map(({ from, to, times }) => {
+    const areTogether = DAYS.indexOf(to) - DAYS.indexOf(from) === 1;
+    const days = [...new Set([from, to])]
+      .map((day) => formatDay(day, lang, false))
+      .join(` ${areTogether ? words.and : words.to} `);
+    return {
+      days: capitalize(days),
+      times: times
+        .map(([opens, closes]) =>
+          [formatTime(opens, lang), formatTime(closes, lang)].join(
+            ` ${words.to} `,
+          ),
+        )
+        .join(` ${words.and} `),
+    };
+  });
+}
+
+/** How many days of the week the shelter opens */
+export const countOpenDays = (openingHours: OpeningHours[]) =>
+  new Set(
+    openingHours.flatMap(({ from, to }) =>
+      DAYS.slice(DAYS.indexOf(from), DAYS.indexOf(to) + 1),
+    ),
+  ).size;
+
 /** "15 de junio" */
 const formatSummerDay = (day: string, lang: string) =>
   new Intl.DateTimeFormat(lang, {
