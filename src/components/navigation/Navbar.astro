@@ -1,338 +1,140 @@
 ---
-import type { MenuItemProps, SocialItemProps } from "types";
-import Logo from "@/components/ui/Logo.astro";
-import ThemeSwitcher from "@/components/ui/ThemeSwitcher.astro";
-import Social from "@/components/ui/Social.astro";
-import Link from "@/components/ui/Link.astro";
-import Button from "../forms/Button.astro";
+/**
+ * Logo, menu and the button to adopt. On phones the menu folds into a button
+ * that opens a panel under the header, with a few more links.
+ */
 import { Icon } from "astro-icon/components";
-import LanguageSelector from "@/components/i18n/LanguageSelector.astro";
-import { useTranslations, LOCALES, type Lang, type Multilingual } from "@/i18n";
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { getPages } from "@/api/pages";
-import type { Page, PagesTranslation } from "@/api/types/pages";
+import type { MenuItemProps, SocialItemProps } from "types";
+import Button from "@/components/forms/Button.astro";
+import LanguageSelector from "@/components/i18n/LanguageSelector.astro";
+import Logo from "@/components/ui/Logo.astro";
+import { moreMenu } from "@/config";
 import { uiStrings } from "@/consts";
 import type { AlternatePaths } from "@/helpers/routes.ts";
-
-const SECTION_ID = "main-menu";
-const locale = Astro.currentLocale as Lang;
-const t = useTranslations(Astro.currentLocale as Lang);
-
-const lang = LOCALES[locale].lang || locale;
-
-// The menu works without the pages of Directus
-const pages = await getPages([SECTION_ID]).catch(() => []);
-
-interface LocalizedPage {
-  href: Multilingual;
-  name: Multilingual;
-}
-
-const localizedPages: LocalizedPage[] = pages.flatMap((page: Page) => {
-  const pageTranslations: LocalizedPage = {
-    href: {},
-    name: {},
-  };
-
-  page.translations.forEach((translation: PagesTranslation) => {
-    // href
-    pageTranslations.href[translation.languages_code as Lang] =
-      getRelativeLocaleUrl(translation.languages_code, translation.slug);
-
-    // name
-    pageTranslations.name[translation.languages_code as Lang] =
-      translation.link;
-  });
-
-  return [pageTranslations];
-});
+import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
   mainMenuItems: MenuItemProps[];
   socialLinks: SocialItemProps[];
-  showThemeSwitcher?: boolean;
-  showLanguageSelector?: boolean;
   alternates: AlternatePaths;
 }
 
-const {
-  mainMenuItems,
-  socialLinks,
-  showThemeSwitcher,
-  showLanguageSelector,
-  alternates,
-} = Astro.props as Props;
+const { mainMenuItems, socialLinks, alternates } = Astro.props;
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+
+const toItem = ({ name, href }: MenuItemProps) => {
+  const path = t(href);
+  return path
+    ? { name: t(name), href: getRelativeLocaleUrl(locale, path) }
+    : null;
+};
+const main = mainMenuItems.map(toItem).filter((item) => item !== null);
+const more = moreMenu.map(toItem).filter((item) => item !== null);
+const current = Astro.url.pathname;
+const isCurrent = (href: string) => current.startsWith(href);
 ---
 
-<style>
-  #mobile-menu {
-    height: calc(100dvh - 5rem); /* Subtract the height of the header */
-  }
-  /* Comes down from the header and leaves the same way, a bit faster */
-  #mobile-menu {
-    visibility: hidden;
-    opacity: 0;
-    transform: translateY(-0.5rem);
-    transition:
-      opacity 150ms var(--ease-out),
-      transform 150ms var(--ease-out),
-      visibility 150ms;
-  }
-  #hamburger-checkbox:checked ~ #mobile-menu {
-    visibility: visible;
-    opacity: 1;
-    transform: none;
-    transition-duration: 200ms;
-  }
-  .mobile-menu-overlay {
-    @apply invisible fixed inset-0 opacity-0;
-  }
-  #hamburger-checkbox:checked ~ .mobile-menu-overlay {
-    @apply visible opacity-100;
-  }
-  /* The two lines become a cross */
-  .hamburger-line {
-    transition: transform 200ms var(--ease-out);
-  }
-  #hamburger-checkbox:checked + label .hamburger-line:first-child {
-    transform: translateY(0.25rem) rotate(45deg);
-  }
-  #hamburger-checkbox:checked + label .hamburger-line:last-child {
-    transform: translateY(-0.25rem) rotate(-45deg);
-  }
-  @media (prefers-reduced-motion: reduce) {
-    #mobile-menu {
-      transform: none;
-    }
-    .hamburger-line {
-      transition: none;
-    }
-  }
-</style>
+<nav
+  class="container-wide flex h-[76px] items-center gap-3 md:h-24 md:gap-8"
+  aria-label={t(uiStrings.mainNav)}
+>
+  <Logo title={t(uiStrings.home)} href={`/${locale}/`} class="text-black [&>img]:h-[52px] [&>img]:w-[52px] md:[&>img]:h-[60px] md:[&>img]:w-[60px]" />
 
-<nav class="container-wide flex h-16 items-center justify-between">
-  <Logo title="PAD" class="items-start py-4" href={`/${locale}/`} />
+  <ul class="mx-auto hidden gap-9 text-[17px] font-bold md:flex">
+    {main.map(({ name, href }) => (
+      <li>
+        <a
+          href={href}
+          aria-current={isCurrent(href) ? "page" : undefined}
+          class="focus-ring relative block rounded py-2.5 after:absolute after:inset-x-0 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-current after:transition-transform after:duration-200 after:ease-strong-out hover:after:scale-x-100 aria-[current=page]:after:scale-x-100"
+        >
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
 
-  <!-- Main menu (desktop) -->
-  <div class="hidden items-center justify-between px-4 sm:flex">
-    <ul class="flex items-center font-medium lg:gap-2">
-      {mainMenuItems &&
-        mainMenuItems.map((item: MenuItemProps) => (
-          <li class="flex h-full items-center">
-            {item.children ? (
-              <div class="group flex h-full items-center">
-                <span class="flex cursor-pointer items-end gap-1">
-                  {item.name}
-                  <svg
-                    class="pt-1"
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="24"
-                    height="24"
-                    viewBox="0 0 24 24"
-                  >
-                    <path
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      stroke-width="2"
-                      d="m6 9l6 6l6-6"
-                    />
-                  </svg>
-                </span>
-                <ul class="dropdown-menu animate-fade-up animate-duration-200 shadow-flat invisible absolute top-[65px] z-50 translate-y-2 flex-col space-y-4 rounded-lg border-2 bg-primary py-4 font-medium opacity-0 transition group-hover:visible group-hover:flex group-hover:translate-y-0 group-hover:opacity-100">
-                  {item.children.map((child) => (
-                    <li class="flex">
-                      <Link
-                        aria-label={t(child.name)}
-                        class="block px-8 py-0.5"
-                        href={getRelativeLocaleUrl(lang, t(child.href))}
-                      >
-                        {t(child.name)}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <Link
-                aria-label={t(item.name)}
-                class="focus-ring block rounded-md px-3 py-2.5 hover:underline hover:underline-offset-4"
-                href={getRelativeLocaleUrl(lang, t(item.href))}
-              >
-                {t(item.name)}
-              </Link>
-            )}
-          </li>
-        ))}
-      <!-- Dynamic pages -->
-      {localizedPages &&
-        localizedPages.map((item: LocalizedPage) => (
-          <li class="flex h-full items-center">
-            <Link
-              aria-label={t(item.name)}
-              href={`${t(item.href)}`}
-              class="focus-ring block rounded-md px-3 py-2.5 hover:underline hover:underline-offset-4"
-            >
-              {t(item.name)}
-            </Link>
-          </li>
-        ))}
-    </ul>
-  </div>
-  <!-- / Main menu (desktop) -->
-
-  <!-- Right side (desktop) -->
-  <div class="hidden items-center justify-end gap-2 sm:flex lg:gap-4">
-    <Button variant="outline" href={t(uiStrings.donateHref)} class="group">
-      <Icon
-        name="tabler:heart-filled"
-        class="h-5 w-5 transition-colors duration-150 group-hover:text-red-500"
-      />
-      {t(uiStrings.donate)}
+  <div class="ml-auto flex items-center gap-1 md:ml-0 md:gap-3">
+    <LanguageSelector alternates={alternates} class="hidden md:flex" />
+    <Button href={t(uiStrings.adoptHref)} class="h-12 px-[22px] text-base md:h-[52px] md:px-7 md:text-lg">
+      {t(uiStrings.adopt)}
     </Button>
-    <LanguageSelector alternates={alternates} />
-  </div>
-  <!-- / Right side (desktop) -->
-
-  <!-- Hamburger button -->
-  <div class="items-center justify-center self-center sm:hidden">
-    <input
-      type="checkbox"
-      class="peer sr-only"
-      id="hamburger-checkbox"
-      aria-label={t(uiStrings.menu)}
-    />
-    <label
-      for="hamburger-checkbox"
-      class="relative z-50 -mr-3 flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-1.5 rounded-md peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-secondary"
+    <button
+      type="button"
+      class="pressable focus-ring flex h-12 w-12 items-center justify-center rounded-full hover:bg-ink/10 md:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      data-menu-button
     >
-      <span class="hamburger-line block h-0.5 w-5 bg-foreground"></span>
-      <span class="hamburger-line block h-0.5 w-5 bg-foreground"></span>
-    </label>
-
-    <!-- Mobile menu overlay -->
-    <div class="mobile-menu-overlay z-30"></div>
-
-    <!-- Mobile menu -->
-    <div
-      aria-label="Main Menu"
-      class="absolute inset-x-0 top-20 z-50 overflow-y-auto overscroll-contain bg-primary pb-10"
-      id="mobile-menu"
-    >
-      <ul class="relative flex w-full flex-col divide-y divide-black/10 text-2xl font-medium">
-        {mainMenuItems &&
-          mainMenuItems.map((item: MenuItemProps) => (
-            <>
-              {item.children ? (
-                <>
-                  <li class="dropdown-item group peer p-0">
-                    <span class="flex w-full items-center justify-between p-6">
-                      {item.name}
-                      <svg
-                        class="rotate-0 pt-1 transition-transform group-[.is-open]:rotate-180"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="24"
-                        height="24"
-                        viewBox="0 0 24 24"
-                      >
-                        <path
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          stroke-width="2"
-                          d="m6 9l6 6l6-6"
-                        />
-                      </svg>
-                    </span>
-                  </li>
-                  {item.children.map((child: MenuItemProps) => (
-                    <li class="hidden p-6 pl-14 peer-[.is-open]:block">
-                      <Link
-                        aria-label={t(child.name)}
-                        class="block w-full p-0 text-base font-normal"
-                        href={getRelativeLocaleUrl(lang, t(child.href))}
-                      >
-                        {child.name}
-                      </Link>
-                    </li>
-                  ))}
-                </>
-              ) : (
-                <li>
-                  <Link
-                    aria-label={t(item.name)}
-                    class="block w-full p-6"
-                    href={getRelativeLocaleUrl(lang, t(item.href))}
-                  >
-                    {t(item.name)}
-                  </Link>
-                </li>
-              )}
-            </>
-          ))}
-        <!-- Dynamic pages -->
-        {localizedPages &&
-          localizedPages.map((item: LocalizedPage) => (
-            <li>
-              <Link
-                aria-label={t(item.name)}
-                href={`${t(item.href)}`}
-                class="block w-full p-6"
-              >
-                {t(item.name)}
-              </Link>
-            </li>
-          ))}
-        <li>
-          <Link
-            href={t(uiStrings.donateHref)}
-            class="flex w-full items-center gap-2 p-6"
-          >
-            <Icon
-              name="tabler:heart-filled"
-              class="h-6 w-6"
-              aria-hidden="true"
-            />
-            {t(uiStrings.donate)}
-          </Link>
-        </li>
-      </ul>
-      <div class="flex items-center justify-between gap-4 border-t border-black/10 px-4 py-4">
-        {showThemeSwitcher && <ThemeSwitcher />}
-        {showLanguageSelector && <LanguageSelector alternates={alternates} />}
-        <Social socialLinks={socialLinks} />
-      </div>
-    </div>
-    <!-- / Mobile menu -->
+      <span class="sr-only">{t(uiStrings.menu)}</span>
+      <Icon name="tabler:menu-2" class="h-7 w-7" aria-hidden="true" data-menu-open />
+      <Icon name="tabler:x" class="hidden h-7 w-7" aria-hidden="true" data-menu-close />
+    </button>
   </div>
 </nav>
 
+<div
+  id="mobile-menu"
+  class="absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t border-ink/10 bg-primary pb-8 shadow-xl md:hidden"
+  data-menu
+>
+  <ul class="container-wide flex flex-col divide-y divide-ink/10 text-2xl font-extrabold tracking-tight">
+    {main.map(({ name, href }) => (
+      <li>
+        <a href={href} class="focus-ring block py-5" aria-current={isCurrent(href) ? "page" : undefined}>
+          {name}
+        </a>
+      </li>
+    ))}
+  </ul>
+  <ul class="container-wide mt-2 flex flex-col text-lg font-bold">
+    {more.map(({ name, href }) => (
+      <li>
+        <a href={href} class="focus-ring block py-3">{name}</a>
+      </li>
+    ))}
+  </ul>
+  <div class="container-wide mt-6 flex items-center justify-between gap-4">
+    <LanguageSelector alternates={alternates} class="-ml-3" />
+    <ul class="flex gap-2">
+      {socialLinks.map(({ name, href, icon }) => (
+        <li>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener"
+            aria-label={name}
+            class="pressable focus-ring flex h-11 w-11 items-center justify-center rounded-full bg-ink text-primary"
+          >
+            <Icon name={icon} class="h-5 w-5" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+</div>
+
 <script>
-  document.addEventListener("DOMContentLoaded", () => {
-    const checkbox = document.getElementById(
-      "hamburger-checkbox",
-    ) as HTMLInputElement;
-    const body = document.body;
+  const button = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+  const menu = document.querySelector<HTMLElement>("[data-menu]");
 
-    checkbox.addEventListener("change", () => {
-      if (checkbox.checked) {
-        body.classList.add("overflow-hidden");
-        body.classList.add("touch-none");
-      } else {
-        body.classList.remove("overflow-hidden");
-        body.classList.remove("touch-none");
-      }
-    });
+  function setOpen(open: boolean) {
+    if (!button || !menu) return;
+    button.setAttribute("aria-expanded", String(open));
+    menu.classList.toggle("hidden", !open);
+    button.querySelector("[data-menu-open]")?.classList.toggle("hidden", open);
+    button.querySelector("[data-menu-close]")?.classList.toggle("hidden", !open);
+  }
 
-    // Close menu when clicking outside
-    document
-      .querySelector(".mobile-menu-overlay")
-      ?.addEventListener("click", () => {
-        checkbox.checked = false;
-        body.classList.remove("touch-none");
-        body.classList.remove("overflow-hidden");
-      });
+  button?.addEventListener("click", () =>
+    setOpen(button.getAttribute("aria-expanded") !== "true"),
+  );
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && button?.getAttribute("aria-expanded") === "true") {
+      setOpen(false);
+      button.focus();
+    }
   });
 </script>

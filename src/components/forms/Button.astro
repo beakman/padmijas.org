@@ -3,27 +3,28 @@ import type { HTMLAttributes } from "astro/types";
 import { cva, type VariantProps } from "class-variance-authority";
 
 const BASE_CLASS =
-  "pressable focus-ring inline-flex items-center justify-center gap-2 text-center font-medium";
+  "pressable focus-ring group/button inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-full text-center font-bold leading-none";
 
 const button = cva(BASE_CLASS, {
   variants: {
     variant: {
-      default: "bg-primary text-foreground hover:bg-primary/90",
+      default: "bg-purple-700 text-white hover:bg-purple-800",
+      yellow: "bg-primary text-ink hover:brightness-95",
+      white: "bg-white text-ink hover:bg-white/90",
+      outline:
+        "bg-white text-ink shadow-[inset_0_0_0_2px_theme(colors.ink)] hover:bg-ink hover:text-white",
+      "outline-light":
+        "text-white shadow-[inset_0_0_0_2px_rgba(255,255,255,.75)] hover:bg-white hover:text-purple-800",
       destructive:
         "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-      outline:
-        "border-2 border-foreground bg-transparent hover:bg-foreground hover:text-white",
-      secondary: "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-      ghost: "hover:bg-accent hover:text-accent-foreground",
-      link: "text-primary underline-offset-4 hover:underline",
-      icon: "bg-primary text-primary-foreground hover:bg-primary/90",
+      ghost: "hover:bg-ink/5",
+      link: "text-purple-800 underline-offset-4 hover:underline",
     },
     size: {
-      default: "h-10 rounded-md px-4",
-      sm: "h-9 rounded-md px-3",
-      lg: "h-12 rounded-md px-8 group",
-      icon: "h-10 w-10",
-      round: "h-10 rounded-full px-4",
+      default: "h-12 px-6 text-base",
+      sm: "h-10 px-4 text-sm",
+      lg: "h-14 px-7 text-lg",
+      icon: "h-11 w-11",
     },
   },
   defaultVariants: {

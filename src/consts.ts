@@ -51,6 +51,30 @@ export const uiStrings = {
     en: "/en/donations/",
     es: "/es/donaciones/",
   },
+  adopt: {
+    en: "Adopt",
+    es: "Adoptar",
+  },
+  adoptHref: {
+    en: "/en/i-want-to-adopt/",
+    es: "/es/quiero-adoptar/",
+  },
+  home: {
+    en: "PAD, home page",
+    es: "PAD, inicio",
+  },
+  mainNav: {
+    en: "Main",
+    es: "Principal",
+  },
+  closeMenu: {
+    en: "Close the menu",
+    es: "Cerrar el menú",
+  },
+  footerTagline: {
+    en: "Animal shelter in Mijas. Thank you for helping us find them a home.",
+    es: "Protectora de animales en Mijas. Gracias por ayudarnos a encontrarles casa.",
+  },
 };
 
 export const contactForm = {

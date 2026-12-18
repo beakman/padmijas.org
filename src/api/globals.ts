@@ -10,7 +10,8 @@ import {
 } from "@/helpers/opening-hours.ts";
 import { readSingleton } from "@directus/sdk";
 
-const globalFields = ["*", { translations: ["global_message"] }] as const;
+// All the fields of the translation, so global_message_href works as soon as it exists
+const globalFields = ["*", { translations: ["*"] }] as const;
 const client = getDirectusClient();
 
 const loadGlobal = withCache(async (lang: string) => {

@@ -1,73 +1,85 @@
 ---
-import Logo from "@/components/ui/Logo.astro";
-import { footerLinks } from "@/config";
-import MinistryDisclaimer from "@/components/ui/MinistryDisclaimer.astro";
-import { useTranslations, type Lang } from "@/i18n";
 import { Icon } from "astro-icon/components";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import logo from "@/assets/images/logo.svg";
+import MinistryDisclaimer from "@/components/ui/MinistryDisclaimer.astro";
+import { footerLinks, socialLinks } from "@/config";
+import { uiStrings } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
 
-const t = useTranslations(Astro.currentLocale as Lang);
 const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+
+const toHref = (href: string) =>
+  /^(https?:|mailto:|\/sitemap)/.test(href)
+    ? href
+    : getRelativeLocaleUrl(locale, href);
+
+// The columns, without the links that have no page in this language
+const columns = footerLinks.map(({ section, items }) => ({
+  title: t(section),
+  items: items
+    .map(({ text, href, type }) => ({
+      text: t(text),
+      href: href && t(href) ? toHref(t(href)) : undefined,
+      type,
+    }))
+    .filter(({ text, href, type }) => text && (type === "text" || href)),
+}));
 ---
 
-<footer class="border-t-2 px-0 py-10">
-  <div class="container-wide">
-    <div class="w-full">
-      <div class="mb-6">
-        <Logo href={`/${locale}/`} title="PAD" />
-      </div>
-      <div class="grid auto-cols-fr grid-cols-2 gap-y-8 sm:gap-6 lg:grid-flow-col">
-        {footerLinks &&
-          footerLinks.map((link) => (
-            <div>
-              <h2 class="mb-2 text-sm font-semibold uppercase">
-                {t(link.section)}
-              </h2>
-              <ul class="">
-                {link.items &&
-                  link.items.map((item: any) => (
-                    <li class="text-sm md:text-base">
-                      {item.type === "link" && (
-                        <a
-                          href={
-                            t(item.href).startsWith("http") ||
-                            t(item.href).startsWith("mailto")
-                              ? t(item.href)
-                              : getRelativeLocaleUrl(locale, t(item.href))
-                          }
-                          class="focus-ring inline-block rounded-md py-2.5 hover:underline"
-                          target={item.target}
-                        >
-                          {t(item.text)}
-                        </a>
-                      )}
-                      {item.type === "text" && (
-                        <p class="py-2.5 text-sm text-muted">{t(item.text)}</p>
-                      )}
-                      {item.type === "icon" && (
-                        <a
-                          href={
-                            t(item.href).startsWith("http")
-                              ? t(item.href)
-                              : getRelativeLocaleUrl(locale, t(item.href))
-                          }
-                          class="focus-ring inline-flex items-center gap-1 rounded-md py-2.5 hover:underline"
-                        >
-                          <Icon
-                            name={item.icon}
-                            class="h-5 w-5 text-foreground"
-                          />
-                          <span>{t(item.text)}</span>
-                        </a>
-                      )}
-                    </li>
-                  ))}
-              </ul>
-            </div>
+<footer class="bg-ink text-white/80">
+  <div class="container-wide grid grid-cols-2 gap-x-5 gap-y-7 pb-10 pt-14 md:grid-cols-3 md:gap-8 md:pb-16 md:pt-20 lg:grid-cols-[1.5fr_repeat(4,minmax(0,1fr))]">
+    <div class="col-span-2 md:col-span-3 lg:col-span-1">
+      <a
+        href={`/${locale}/`}
+        aria-label={t(uiStrings.home)}
+        class="focus-ring mb-5 grid h-[84px] w-[84px] place-items-center rounded-full bg-white focus-visible:outline-primary"
+      >
+        <img src={logo.src} alt="" width="64" height="64" />
+      </a>
+      <p class="max-w-[17em] text-base leading-normal">{t(uiStrings.footerTagline)}</p>
+      <ul class="mt-6 flex gap-2.5">
+        {socialLinks.map(({ name, href, icon }) => (
+          <li>
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener"
+              aria-label={name}
+              class="pressable focus-ring flex h-12 w-12 items-center justify-center rounded-full bg-primary text-ink focus-visible:outline-primary"
+            >
+              <Icon name={icon} class="h-5 w-5" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+    {columns.map(({ title, items }) => (
+      <div>
+        <h2 class="mb-3.5 text-[17px] font-bold text-white">{title}</h2>
+        <ul>
+          {items.map(({ text, href }) => (
+            <li class="py-1.5 text-base">
+              {href ? (
+                <a
+                  href={href}
+                  class="focus-ring rounded hover:text-white hover:underline hover:underline-offset-4 focus-visible:outline-primary"
+                >
+                  {text}
+                </a>
+              ) : (
+                <p>{text}</p>
+              )}
+            </li>
           ))}
+        </ul>
       </div>
+    ))}
+  </div>
+  <div class="container-wide">
+    <div class="border-t border-white/10 py-8 md:py-10">
+      <MinistryDisclaimer />
     </div>
   </div>
-  <hr class="my-6 sm:mx-auto lg:my-8" />
-  <MinistryDisclaimer />
 </footer>

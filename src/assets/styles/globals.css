@@ -5,25 +5,25 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 248 40% 15%; /* #1B1736, the ink of the redesign */
     --card: 0 1% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 248 40% 15%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
     --pad: 55.85 96.44% 55.88%; /* hsl(55.85, 96.44%, 55.88%) */
     --announcement: 251 236% 34%;
     --primary: 251 236% 34%; /* hsl(225.93, 70.73, 40.2) */
     --primary-foreground: 0 0% 98%;
-    --secondary: 224 64% 33%; /* hsl(224, 64, 33) */
+    --secondary: 272 72% 47%; /* #7E22CE, purple-700 */
     --secondary-foreground: 240 5.9% 10%;
-    --muted: 214 23% 42%; /* 5.7:1 on white */
+    --muted: 249 14% 37%; /* #55516B, 7.6:1 on white */
     --muted-foreground: 219 37% 17%;
     --accent: 263.39 69.96% 50.39%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 72.22% 50.59%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --border: 262 35% 94%; /* #EEEAF5 */
+    --input: 262 20% 84%;
     --ring: 240 5% 64.9%;
     --radius: 0.5rem;
 
@@ -91,7 +91,20 @@
     @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8;
   }
   .container-wide {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1312px] px-5 md:px-8;
+  }
+
+  /* The small purple line over the titles */
+  .eyebrow {
+    @apply mb-4 text-sm font-bold uppercase tracking-[0.08em] text-purple-700;
+  }
+  /* Big, tight titles: the voice of the redesign */
+  .display {
+    @apply text-balance font-extrabold leading-[1.02] tracking-[-0.035em];
+  }
+  /* The text that opens a page or a section */
+  .lead {
+    @apply text-pretty text-lg leading-normal text-muted md:text-xl;
   }
 
   /* Anything that can be pressed confirms that it heard the user */
@@ -107,7 +120,7 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary;
+    @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-purple-700;
   }
 }
 
