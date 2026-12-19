@@ -164,6 +164,18 @@
   * {
     @apply border-border;
   }
+  /* A quick second tap on a button or link no longer zooms the page on
+     phones (iOS zooms on double tap). Pinch to zoom still works. */
+  a,
+  button,
+  input,
+  label,
+  select,
+  summary,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
   html {
     @apply scroll-smooth;
     /* The space for the scrollbar is kept from the start, so the page does not
