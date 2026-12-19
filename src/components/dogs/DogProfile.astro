@@ -58,6 +58,7 @@ const FACT_ICONS: Record<string, string> = {
 const size = singleDog.sizes[dog.size as keyof typeof singleDog.sizes];
 const details = [
   {
+    icon: "tabler:cake",
     label: t(copy.born),
     value:
       dog.birth_date &&
@@ -66,9 +67,17 @@ const details = [
         return month[0].toUpperCase() + month.slice(1);
       })(),
   },
-  { label: t(singleDog.sizeLabel), value: size ? t(size) : dog.size },
-  { label: t(singleDog.breedLabel), value: dog.breeds?.join(", ") },
+  { icon: "tabler:ruler-measure", label: t(singleDog.sizeLabel), value: size ? t(size) : dog.size },
+  {
+    icon: "tabler:dog",
+    label: t(singleDog.breedLabel),
+    value: (() => {
+      const breeds = dog.breeds?.join(", ");
+      return breeds && breeds[0].toUpperCase() + breeds.slice(1);
+    })(),
+  },
 ].filter(({ value }) => value);
+
 
 const steps = [
   {
@@ -155,22 +164,28 @@ const others = pickRandom(
           </p>
         )}
 
-        {description && (
-          <section class="about" aria-labelledby="about-title">
-            <h2 id="about-title">{fill(t(copy.about))}</h2>
-            <div class="text" set:html={marked.parse(description)} />
+        {(description || details.length > 0) && (
+          <section class="about" aria-labelledby={description ? "about-title" : undefined}>
+            {description && (
+              <>
+                <h2 id="about-title">{fill(t(copy.about))}</h2>
+                <div class="text" set:html={marked.parse(description)} />
+              </>
+            )}
+            {details.length > 0 && (
+              <dl class:list={["details", { alone: !description }]}>
+                {details.map(({ icon, label, value }) => (
+                  <div>
+                    <span class="detail-icon" aria-hidden="true">
+                      <Icon name={icon} class="h-5 w-5" />
+                    </span>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )}
           </section>
-        )}
-
-        {details.length > 0 && (
-          <dl class="details">
-            {details.map(({ label, value }) => (
-              <div>
-                <dt>{label}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
         )}
 
         <div class="share">
@@ -369,26 +384,47 @@ const others = pickRandom(
     color: var(--pu2);
     text-decoration: underline;
   }
+  /* The facts close the card that describes the dog, under a thin rule */
   .details {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    margin-top: 12px;
+    /* As many columns as fit without breaking "Noviembre de 2015" */
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px 20px;
+    margin-top: 26px;
+    padding-top: 24px;
+    border-top: 1.5px solid var(--line);
+  }
+  .details.alone {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
   }
   .details div {
-    padding: 16px 18px;
-    border-radius: 18px;
-    background: #fff;
-    box-shadow: inset 0 0 0 1.5px var(--line);
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+  }
+  .detail-icon {
+    display: grid;
+    grid-row: span 2;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--lil);
+    color: var(--pu);
   }
   .details dt {
+    align-self: end;
     font-size: 14px;
     color: var(--mute);
   }
   .details dd {
-    margin-top: 2px;
+    align-self: start;
     font-weight: 700;
-    font-size: 18px;
+    font-size: 17px;
+    line-height: 1.3;
   }
   .share {
     display: flex;
@@ -490,8 +526,11 @@ const others = pickRandom(
     .text {
       font-size: 17px;
     }
-    .details div {
-      padding: 14px;
+    .details {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+      margin-top: 22px;
+      padding-top: 20px;
     }
     .details dd {
       font-size: 16px;

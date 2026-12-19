@@ -75,9 +75,14 @@ const HANDLES: Record<string, string> = {
         </section>
 
         <section class="box lilac" aria-labelledby="find-title">
-          <h2 id="find-title"><Icon name="tabler:mail" class="h-[22px] w-[22px]" aria-hidden="true" />{t(copy.findUsTitle)}</h2>
-          <a class="mail" href="mailto:padmijas@gmail.com">padmijas@gmail.com</a>
+          <h2 id="find-title"><Icon name="tabler:message-circle" class="h-[22px] w-[22px]" aria-hidden="true" />{t(copy.findUsTitle)}</h2>
           <ul class="social">
+            <li>
+              <a href="mailto:padmijas@gmail.com">
+                <Icon name="tabler:mail" class="h-5 w-5" aria-hidden="true" />
+                padmijas@gmail.com
+              </a>
+            </li>
             {socialLinks.map(({ name, href, icon }) => (
               <li>
                 <a href={href} target="_blank" rel="noopener">
@@ -198,15 +203,6 @@ const HANDLES: Record<string, string> = {
   }
   .lilac {
     background: var(--lil);
-  }
-  .mail {
-    display: inline-block;
-    margin: 2px 0 16px;
-    font-weight: 700;
-    font-size: 20px;
-    color: var(--pu2);
-    text-decoration: underline;
-    text-underline-offset: 4px;
   }
   .social {
     display: flex;

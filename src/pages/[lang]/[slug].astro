@@ -313,6 +313,7 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
     display: none;
   }
   .prose-pad {
+    min-width: 0;
     max-width: 680px;
   }
   .prose-pad > :global(p:first-child) {
@@ -386,7 +387,10 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
   .prose-pad :global(b) {
     color: var(--ink);
   }
+  /* Long addresses, like a link to Instagram, break instead of pushing the
+     page wider than the screen */
   .prose-pad :global(a) {
+    overflow-wrap: anywhere;
     font-weight: 600;
     color: var(--pu2);
     text-decoration: underline;
