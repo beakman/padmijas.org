@@ -336,7 +336,7 @@ const linked = (text: string, links: Record<string, string>) =>
   }
   .field input::placeholder,
   textarea::placeholder {
-    color: #8a86a0;
+    color: #8a8a8a;
   }
   .field input:focus,
   .field select:focus,
@@ -348,14 +348,14 @@ const linked = (text: string, links: Record<string, string>) =>
   .field select {
     appearance: none;
     padding-right: 48px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237e22ce' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23141414' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 16px center;
     cursor: pointer;
   }
   /* Until a topic is chosen it reads like a placeholder */
   .field select:has(option[value=""]:checked) {
-    color: #8a86a0;
+    color: #8a8a8a;
   }
   .field select option {
     color: var(--ink);

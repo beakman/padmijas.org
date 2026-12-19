@@ -59,7 +59,7 @@ const fill = (text: string) => text.replace("{name}", dog.name);
     border-radius: 28px;
     background: #fff;
     color: var(--ink);
-    box-shadow: 0 24px 60px rgba(27, 23, 54, 0.25);
+    box-shadow: 0 24px 60px rgba(20, 20, 20, 0.25);
     /* Leaves the way it came, a little faster */
     opacity: 0;
     transform: translateY(12px) scale(0.97);
@@ -85,18 +85,18 @@ const fill = (text: string) => text.replace("{name}", dog.name);
     }
   }
   .reserved-note::backdrop {
-    background: rgba(27, 23, 54, 0);
+    background: rgba(20, 20, 20, 0);
     transition:
       background 200ms var(--ease-out),
       overlay 200ms allow-discrete,
       display 200ms allow-discrete;
   }
   .reserved-note:popover-open::backdrop {
-    background: rgba(27, 23, 54, 0.45);
+    background: rgba(20, 20, 20, 0.45);
   }
   @starting-style {
     .reserved-note:popover-open::backdrop {
-      background: rgba(27, 23, 54, 0);
+      background: rgba(20, 20, 20, 0);
     }
   }
   @media (prefers-reduced-motion: reduce) {

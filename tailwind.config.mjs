@@ -26,10 +26,24 @@ export default {
       },
       colors: {
         // The palette of the redesign: ink for text, purple-700 for actions
-        ink: "#1B1736",
-        mute: "#55516B",
-        line: "#EEEAF5",
-        field: "#F6F4FA",
+        // Test: the corporate colours, yellow, white and black, in place of purple
+        purple: {
+          50: "#F7F7F7",
+          100: "#EEEEEE",
+          200: "#DDDDDD",
+          300: "#BDBDBD",
+          400: "#9A9A9A",
+          500: "#6F6F6F",
+          600: "#3D3D3D",
+          700: "#141414",
+          800: "#000000",
+          900: "#000000",
+          950: "#000000",
+        },
+        ink: "#141414",
+        mute: "#5C5C5C",
+        line: "#ECECEC",
+        field: "#F5F5F5",
         cream: "#FBF6EC",
         "pad-soft": "#FEFAC3",
         border: "hsl(var(--border))",

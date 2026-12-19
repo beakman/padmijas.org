@@ -85,7 +85,7 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 248 40% 15%; /* #1B1736, the ink of the redesign */
+    --foreground: 248 40% 15%; /* #141414, the ink of the redesign */
     --card: 0 1% 100%;
     --card-foreground: 248 40% 15%;
     --popover: 0 0% 100%;
@@ -94,16 +94,16 @@
     --announcement: 251 236% 34%;
     --primary: 251 236% 34%; /* hsl(225.93, 70.73, 40.2) */
     --primary-foreground: 0 0% 98%;
-    --secondary: 272 72% 47%; /* #7E22CE, purple-700 */
+    --secondary: 0 0% 8%; /* #7E22CE, purple-700 */
     --secondary-foreground: 240 5.9% 10%;
-    --muted: 249 14% 37%; /* #55516B, 7.6:1 on white */
+    --muted: 0 0% 36%; /* #5C5C5C, 7.6:1 on white */
     --muted-foreground: 219 37% 17%;
-    --accent: 263.39 69.96% 50.39%;
+    --accent: 0 0% 8%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 72.22% 50.59%;
     --destructive-foreground: 0 0% 98%;
-    --border: 262 35% 94%; /* #EEEAF5 */
-    --input: 262 20% 84%;
+    --border: 0 0% 93%; /* #ECECEC */
+    --input: 0 0% 84%;
     --ring: 240 5% 64.9%;
     --radius: 0.5rem;
 
@@ -111,14 +111,14 @@
     --y: hsl(var(--pad));
     --y2: #fcf050;
     --ys: #fefac3;
-    --pu: #7e22ce;
-    --pu2: #6b21a8;
-    --lil: #f3e8ff;
-    --ink: #1b1736;
+    --pu: #141414;
+    --pu2: #000000;
+    --lil: #fefac3;
+    --ink: #141414;
     --cream: #fbf6ec;
-    --mute: #55516b;
-    --line: #eeeaf5;
-    --field: #f6f4fa;
+    --mute: #5c5c5c;
+    --line: #ececec;
+    --field: #f5f5f5;
 
     /* Motion, see https://animations.dev */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -381,13 +381,13 @@
 
 /* A button that cannot do its job but still explains why when pressed */
 button[aria-disabled="true"] {
-  background: #ece8f3;
-  color: #8a8499;
+  background: #ececec;
+  color: #8a8a8a;
   box-shadow: none;
   cursor: not-allowed;
 }
 button[aria-disabled="true"]:hover {
-  background: #e4dfee;
+  background: #e2e2e2;
 }
 
 /* See the end of Layout.astro */
