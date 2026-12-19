@@ -14,7 +14,7 @@ const { steps, stepLabel } = Astro.props;
 const DRAWINGS = [dogBone, formPencil, dogLetter];
 ---
 
-<ol class="stages">
+<ol class="stages" data-appear-group>
   {steps.map(({ title, text }, index) => (
     <li class={`stage s${index + 1}`}>
       <span class="number" aria-hidden="true">{index + 1}</span>

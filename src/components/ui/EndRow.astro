@@ -12,7 +12,7 @@ interface Props {
 const { title, button, href } = Astro.props;
 ---
 
-<section class="container-wide" aria-labelledby="end-row-title">
+<section class="container-wide" aria-labelledby="end-row-title" data-appear>
   <div class="row">
     <h2 id="end-row-title">{title}</h2>
     <Button href={href} size="lg">

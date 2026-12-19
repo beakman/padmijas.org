@@ -195,7 +195,7 @@ const contactPath = t(uiStrings.contactHref);
 
   <!-- The shelter in numbers -->
   <section class="stats" aria-label={t(copy.statsLabel)}>
-    <ul class="container-wide">
+    <ul class="container-wide" data-appear-group>
       <li class="stat purple">
         {/* English writes €250, Spanish 250 € */}
         <b>{locale === "en" && <span class="unit before">€</span>}{ADOPTION_FEE}{locale !== "en" && <span class="unit">€</span>}</b>
@@ -238,7 +238,7 @@ const contactPath = t(uiStrings.contactHref);
   <!-- Adopt -->
   <section class="section steps" id="adoptar" aria-labelledby="steps-title">
     <div class="container-wide">
-      <div class="steps-head">
+      <div class="steps-head" data-appear>
         <p class="eyebrow">{t(copy.stepsEyebrow)}</p>
         <h2 id="steps-title">{t(copy.stepsTitle)}</h2>
         <p class="lead">{t(copy.stepsLead)}</p>
@@ -255,7 +255,7 @@ const contactPath = t(uiStrings.contactHref);
   {quote?.translations[0] && (
     <section class="section reviews" aria-label={t(copy.reviewsLabel)}>
       <div class="container-wide">
-        <figure>
+        <figure data-appear>
           <div class="quote">
             <img class="frame" src={dogFrame.src} alt="" width={dogFrame.width} height={dogFrame.height} loading="lazy" />
             <blockquote class:list={{ long: quote.translations[0].message.length > 140 }}>
@@ -274,7 +274,7 @@ const contactPath = t(uiStrings.contactHref);
           </figcaption>
         </figure>
         {moreQuotes.length > 0 && (
-          <ul class="more">
+          <ul class="more" data-appear-group>
             {moreQuotes.slice(0, 2).map(
               ({ name, translations }) =>
                 translations[0] && (
@@ -294,14 +294,14 @@ const contactPath = t(uiStrings.contactHref);
   {helpCards.length > 0 && (
     <section class="section help" id="ayudar" aria-labelledby="help-title">
       <div class="container-wide">
-        <div class="help-head">
+        <div class="help-head" data-appear>
           <div>
             <p class="eyebrow">{t(copy.helpEyebrow)}</p>
             <h2 id="help-title">{t(copy.helpTitle)}</h2>
           </div>
           <p class="lead">{t(copy.helpLead)}</p>
         </div>
-        <ul>
+        <ul data-appear-group>
           {helpCards.map(({ title, text, href, drawing }, index) => (
             <li class={`way w${index}`}>
               <a href={href}>
@@ -322,7 +322,7 @@ const contactPath = t(uiStrings.contactHref);
   <!-- Visit -->
   <section class="section visit" id="visitanos" aria-labelledby="visit-title">
     <div class="container-wide">
-      <div class="visit-box">
+      <div class="visit-box" data-appear>
         <div class="details">
           <p class="eyebrow !text-primary">{t(copy.visitEyebrow)}</p>
           <h2 id="visit-title">{t(copy.visitTitle)}</h2>
@@ -365,13 +365,13 @@ const contactPath = t(uiStrings.contactHref);
 
   <!-- End -->
   <section class="end" aria-labelledby="end-title">
-    <div class="container-wide">
+    <div class="container-wide" data-appear>
       <h2 id="end-title">{t(copy.finalTitle)}</h2>
       <p class="lead">{t(copy.finalLead)} {formatOpeningHours(locale, "long", hours)}.</p>
       <Button href={dogsPath} size="lg">{t(copy.seeDogs)}</Button>
     </div>
     {faces.length > 0 && (
-      <ul class="faces" aria-label={t(copy.facesLabel)}>
+      <ul class="faces" aria-label={t(copy.facesLabel)} data-appear-group>
         {faces.map((dog) => (
           <li>
             <a href={getDogPath(dog.slug, locale)}>

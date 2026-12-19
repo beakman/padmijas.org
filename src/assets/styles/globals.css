@@ -290,3 +290,35 @@
     @apply px-4;
   }
 }
+
+/*
+ * Scroll reveal (see the script at the end of Layout.astro). A block rises
+ * 16px as it fades in; in a group, each child does it a little after the one
+ * before. Once, never again on the way back.
+ */
+[data-appear][data-appear-state],
+[data-appear-group][data-appear-state] > * {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 600ms var(--ease-out);
+  transition-delay: var(--appear-delay, 0ms);
+}
+[data-appear][data-appear-state="waiting"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-appear-group][data-appear-state="waiting"] > * {
+  opacity: 0;
+  transform: translateY(12px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-appear][data-appear-state],
+  [data-appear-group][data-appear-state] > * {
+    transition: opacity 250ms ease;
+    transition-delay: 0ms;
+  }
+  [data-appear][data-appear-state="waiting"],
+  [data-appear-group][data-appear-state="waiting"] > * {
+    transform: none;
+  }
+}

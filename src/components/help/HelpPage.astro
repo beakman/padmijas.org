@@ -48,7 +48,7 @@ const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
     </PageHeader>
   </div>
 
-  <section class="container-wide foster" id="acogida" aria-labelledby="foster-title">
+  <section class="container-wide foster" id="acogida" aria-labelledby="foster-title" data-appear>
     <div class="foster-box">
       <div>
         <p class="eyebrow !text-primary">{t(copy.fosterEyebrow)}</p>
@@ -73,7 +73,7 @@ const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
     </div>
   </section>
 
-  <section class="container-wide time" id="tiempo" aria-labelledby="time-title">
+  <section class="container-wide time" id="tiempo" aria-labelledby="time-title" data-appear>
     <div class="section-head">
       <h2 id="time-title">{t(copy.withTime)}</h2>
       <p>{t(copy.timeText)}</p>
@@ -108,7 +108,7 @@ const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
     </div>
   </section>
 
-  <section class="container-wide money" id="aportar" aria-labelledby="money-title">
+  <section class="container-wide money" id="aportar" aria-labelledby="money-title" data-appear>
     <div class="section-head">
       <h2 id="money-title">{t(copy.withMoney)}</h2>
       <p>{t(copy.moneyText)}</p>

@@ -88,7 +88,7 @@ const eventList =
     <section class="container-wide upcoming" aria-labelledby="upcoming-title">
       <h2 id="upcoming-title">{t(copy.upcoming)}</h2>
       {upcomingEvents.length > 0 ? (
-        <ul class="list">
+        <ul class="list" data-appear-group>
           {upcomingEvents.map(({ event, title, description, date, price, category, directions }, index) => (
             <li class:list={["event", { "no-image": !event.cover }]}>
               {date && (
@@ -174,7 +174,7 @@ const eventList =
     {pastEvents.length > 0 && (
       <section class="container-wide past" aria-labelledby="past-title">
         <h2 id="past-title">{t(copy.past)}</h2>
-        <ul class="rows">
+        <ul class="rows" data-appear>
           {pastEvents.map(({ event, title, date, category }) => (
             <li>
               {date && <time class="row-date" datetime={date.day}>{date.short}</time>}

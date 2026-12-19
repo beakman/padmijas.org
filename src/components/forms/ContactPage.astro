@@ -48,7 +48,7 @@ const HANDLES: Record<string, string> = {
     <div class="layout">
       <ContactForm action={action} result={result} sent={sent} />
 
-      <aside aria-label={t(copy.otherWays)}>
+      <aside aria-label={t(copy.otherWays)} data-appear-group>
         <section class="box purple" aria-labelledby="come-title">
           <h2 id="come-title"><Icon name="tabler:map-pin" class="h-[22px] w-[22px]" aria-hidden="true" />{t(copy.comeTitle)}</h2>
           <p>{t(homeCopy.visitAddress)}</p>
@@ -98,7 +98,7 @@ const HANDLES: Record<string, string> = {
   </div>
 
   {faqs.length > 0 && (
-    <section class="container-wide faq" aria-labelledby="faq-title">
+    <section class="container-wide faq" aria-labelledby="faq-title" data-appear>
       <div class="faq-head">
         <h2 id="faq-title">{t(copy.faqTitle)}</h2>
         <a class="all" href={t(copy.faqHref)}>

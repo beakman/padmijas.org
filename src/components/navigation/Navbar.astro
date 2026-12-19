@@ -65,24 +65,26 @@ const isCurrent = (href: string) => current.startsWith(href);
     </Button>
     <button
       type="button"
-      class="pressable focus-ring flex h-12 w-12 items-center justify-center rounded-full hover:bg-ink/10 md:hidden"
+      class="pressable focus-ring -mr-[14px] flex h-12 w-12 items-center justify-center rounded-full hover:bg-ink/10 md:hidden"
       aria-expanded="false"
       aria-controls="mobile-menu"
       data-menu-button
     >
       <span class="sr-only">{t(uiStrings.menu)}</span>
-      <Icon name="tabler:menu-2" class="h-7 w-7" aria-hidden="true" data-menu-open />
-      <Icon name="tabler:x" class="hidden h-7 w-7" aria-hidden="true" data-menu-close />
+      <span class="menu-icons" aria-hidden="true">
+        <Icon name="tabler:menu-2" class="h-7 w-7" data-menu-open />
+        <Icon name="tabler:x" class="h-7 w-7" data-menu-close />
+      </span>
     </button>
   </div>
 </nav>
 
 <div
   id="mobile-menu"
-  class="absolute inset-x-0 top-full z-40 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain border-t border-ink/10 bg-primary pb-8 shadow-xl md:hidden"
+  class="mobile-menu fixed inset-x-0 bottom-0 z-40 flex flex-col overflow-y-auto overscroll-contain border-t border-ink/10 bg-primary pb-10 md:hidden"
   data-menu
 >
-  <ul class="container-wide flex flex-col divide-y divide-ink/10 text-2xl font-extrabold tracking-tight">
+  <ul class="container-wide flex flex-col divide-y divide-ink/10 pt-2 text-[34px] font-extrabold leading-tight tracking-tight">
     {main.map(({ name, href }) => (
       <li>
         <a href={href} class="focus-ring block py-5" aria-current={isCurrent(href) ? "page" : undefined}>
@@ -91,14 +93,14 @@ const isCurrent = (href: string) => current.startsWith(href);
       </li>
     ))}
   </ul>
-  <ul class="container-wide mt-2 flex flex-col text-lg font-bold">
+  <ul class="container-wide mt-4 flex flex-col text-xl font-bold">
     {more.map(({ name, href }) => (
       <li>
         <a href={href} class="focus-ring block py-3">{name}</a>
       </li>
     ))}
   </ul>
-  <div class="container-wide mt-6 flex items-center justify-between gap-4">
+  <div class="container-wide mt-auto flex items-center justify-between gap-4 pt-8">
     <LanguageSelector alternates={alternates} class="-ml-3" />
     <ul class="flex gap-2">
       {socialLinks.map(({ name, href, icon }) => (
@@ -119,15 +121,23 @@ const isCurrent = (href: string) => current.startsWith(href);
 </div>
 
 <script>
+  /*
+   * The phone menu covers the screen under the header bar. It drops in with
+   * its links in a short wave, and leaves faster the way it came. The motion
+   * lives in the CSS below; this only switches the state.
+   */
   const button = document.querySelector<HTMLButtonElement>("[data-menu-button]");
   const menu = document.querySelector<HTMLElement>("[data-menu]");
+  const nav = button?.closest("nav");
 
   function setOpen(open: boolean) {
-    if (!button || !menu) return;
+    if (!button || !menu || !nav) return;
+    // The sheet starts where the header bar ends, wherever the page is scrolled
+    if (open) menu.style.top = `${Math.max(0, nav.getBoundingClientRect().bottom)}px`;
     button.setAttribute("aria-expanded", String(open));
-    menu.classList.toggle("hidden", !open);
-    button.querySelector("[data-menu-open]")?.classList.toggle("hidden", open);
-    button.querySelector("[data-menu-close]")?.classList.toggle("hidden", !open);
+    menu.toggleAttribute("data-open", open);
+    // Locks the page behind (see the body in Layout.astro)
+    menu.classList.toggle("navbar-expanded", open);
   }
 
   button?.addEventListener("click", () =>
@@ -139,4 +149,81 @@ const isCurrent = (href: string) => current.startsWith(href);
       button.focus();
     }
   });
+  // Turning the phone, or a window growing to desktop size, closes it
+  window.matchMedia("(min-width: 768px)").addEventListener("change", () => setOpen(false));
 </script>
+
+<style>
+  /* Closed: invisible and out of reach. It leaves in 180 ms; the links wait
+     until it is gone before they reset, so they never vanish first. */
+  .mobile-menu {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity 180ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      visibility 0s linear 180ms;
+  }
+  .mobile-menu li {
+    opacity: 0;
+    transform: translateY(10px);
+    transition:
+      opacity 0s linear 180ms,
+      transform 0s linear 180ms;
+  }
+  /* Open: 250 ms for the sheet, and the links in a wave of shrinking gaps */
+  .mobile-menu[data-open] {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 250ms var(--ease-out),
+      transform 250ms var(--ease-out),
+      visibility 0s;
+  }
+  .mobile-menu[data-open] li {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 300ms var(--ease-out) var(--wave, 0ms),
+      transform 400ms var(--ease-out) var(--wave, 0ms);
+  }
+  .mobile-menu[data-open] ul:first-child li:nth-child(1) { --wave: 40ms; }
+  .mobile-menu[data-open] ul:first-child li:nth-child(2) { --wave: 80ms; }
+  .mobile-menu[data-open] ul:first-child li:nth-child(3) { --wave: 110ms; }
+  .mobile-menu[data-open] ul:nth-child(2) li { --wave: 140ms; }
+  .mobile-menu[data-open] div li { --wave: 160ms; }
+
+  /* The two icons swap in place */
+  .menu-icons {
+    display: grid;
+  }
+  .menu-icons :global(svg) {
+    grid-area: 1 / 1;
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 200ms var(--ease-out);
+  }
+  [aria-expanded="true"] .menu-icons :global([data-menu-open]),
+  [aria-expanded="false"] .menu-icons :global([data-menu-close]) {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.8);
+  }
+
+  /* Fewer and gentler: a fade, no movement, no wave */
+  @media (prefers-reduced-motion: reduce) {
+    .mobile-menu,
+    .mobile-menu[data-open],
+    .mobile-menu li,
+    .mobile-menu[data-open] li {
+      transform: none;
+    }
+    .mobile-menu[data-open] li {
+      transition: none;
+    }
+    .menu-icons :global(svg) {
+      transform: none !important;
+    }
+  }
+</style>

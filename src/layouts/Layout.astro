@@ -173,5 +173,47 @@ const structuredData = getPageGraph(
     <Header alternates={alternates} />
     <slot />
     <Footer />
+    <script>
+      /*
+       * Blocks marked data-appear rise into place the first time they come
+       * into view, scrolling down or up. Groups marked data-appear-group do it
+       * child by child. Whatever is on screen when the page opens is left
+       * alone, and nothing is hidden without this script.
+       */
+      const WAVE = [0, 70, 120, 160, 190, 210, 225, 235];
+      const DONE_AFTER = 1000;
+      const isOnScreen = (element: Element) => {
+        const { top, bottom } = element.getBoundingClientRect();
+        return bottom > 0 && top < window.innerHeight;
+      };
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            const element = target as HTMLElement;
+            element.dataset.appearState = "shown";
+            observer.unobserve(element);
+            // Then it goes back to its own styles, hover effects included
+            setTimeout(() => delete element.dataset.appearState, DONE_AFTER);
+          }
+        },
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      document
+        .querySelectorAll<HTMLElement>("[data-appear], [data-appear-group]")
+        .forEach((element) => {
+          if (isOnScreen(element)) return;
+          if (element.hasAttribute("data-appear-group")) {
+            [...element.children].forEach((child, index) =>
+              (child as HTMLElement).style.setProperty(
+                "--appear-delay",
+                `${WAVE[Math.min(index, WAVE.length - 1)]}ms`,
+              ),
+            );
+          }
+          element.dataset.appearState = "waiting";
+          observer.observe(element);
+        });
+    </script>
   </body>
 </html>

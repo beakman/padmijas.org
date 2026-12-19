@@ -46,7 +46,7 @@ const hourRows = formatOpeningRows(locale, (await getOpeningHours(locale))[getSe
         ))}
       </div>
 
-      <aside aria-label={t(copy.asideLabel)}>
+      <aside aria-label={t(copy.asideLabel)} data-appear-group>
         <section class="box purple" aria-labelledby="not-here-title">
           <h2 id="not-here-title">
             <Icon name="tabler:message-dots" class="h-[22px] w-[22px]" aria-hidden="true" />
