@@ -386,3 +386,23 @@ button[aria-disabled="true"] {
 button[aria-disabled="true"]:hover {
   background: #e4dfee;
 }
+
+/* See the end of Layout.astro */
+.safari-tint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  /* Hidden from people, still seen by Safari */
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(transparent, transparent);
+}
+.safari-tint-top {
+  top: 0;
+  background: var(--overscroll-top, hsl(var(--primary)));
+}
+.safari-tint-bottom {
+  bottom: 0;
+  background: theme("colors.ink");
+}

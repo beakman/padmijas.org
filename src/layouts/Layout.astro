@@ -219,5 +219,10 @@ const structuredData = getPageGraph(
           observer.observe(element);
         });
     </script>
+    {/* Safari on iOS 26 colours the strips above and below the page from what
+        is fixed at the screen edges. These two are invisible, and give it the
+        top bar's colour above and the footer's below. */}
+    <div class="safari-tint safari-tint-top" aria-hidden="true"></div>
+    <div class="safari-tint safari-tint-bottom" aria-hidden="true"></div>
   </body>
 </html>
