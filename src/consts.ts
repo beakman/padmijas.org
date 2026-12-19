@@ -122,9 +122,9 @@ export const contactForm = {
     en: "Write a message of at least 3 characters.",
     es: "Escribe un mensaje de al menos 3 caracteres.",
   },
-  errorInvalidCaptcha: {
-    en: "We couldn't check that you're not a robot. Try again, or email us at padmijas@gmail.com.",
-    es: "No hemos podido verificar que no eres un robot. Inténtalo de nuevo o escríbenos a padmijas@gmail.com.",
+  errorTiming: {
+    en: "We couldn't send it. Wait a few seconds and press Send again. If it keeps failing, email us at padmijas@gmail.com.",
+    es: "No hemos podido enviarlo. Espera unos segundos y pulsa Enviar otra vez. Si sigue fallando, escríbenos a padmijas@gmail.com.",
   },
   errorInvalidDisclaimer: {
     en: "Accept the privacy policy to send your message.",
@@ -157,10 +157,6 @@ export const contactForm = {
     voluntariado: { en: "Volunteering", es: "Voluntariado" },
     donaciones: { en: "Donations", es: "Donaciones" },
     otro: { en: "Something else", es: "Otra cosa" },
-  },
-  recaptcha: {
-    en: "Protected by Google reCAPTCHA. Its {privacy}privacy policy{/privacy} and {terms}terms{/terms} apply.",
-    es: "Protegido con reCAPTCHA de Google. Se aplican su {privacy}política de privacidad{/privacy} y sus {terms}condiciones{/terms}.",
   },
 };
 
@@ -584,4 +580,9 @@ export const eventsPage = {
     en: "Would you like to organise something for the shelter?",
   },
   writeToUs: { es: "Escríbenos", en: "Write to us" },
+};
+
+export const mapEmbed = {
+  show: { es: "Ver mapa", en: "Show map" },
+  note: { es: "Se carga desde Google Maps", en: "Loads from Google Maps" },
 };

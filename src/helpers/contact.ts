@@ -1,12 +1,19 @@
 /*
- * Contact form logic: validation, captcha check and email sending.
+ * Contact form logic: validation, spam checks and email sending.
  * Free of Astro imports so it can be tested with `node --test`.
+ *
+ * Spam is stopped without third parties or cookies: a hidden field that only
+ * bots fill in, and a signed time stamp that says when the form was shown. A
+ * person needs more than a few seconds to write a message, and the signature
+ * stops a bot from making up the time.
  */
-const CAPTCHA_VERIFY_URL = "https://www.google.com/recaptcha/api/siteverify";
-const CAPTCHA_ACTION = "submit";
-/** Google's recommended threshold: 0 is very likely a bot, 1 a person. */
-const CAPTCHA_MIN_SCORE = 0.5;
+import { createHmac, timingSafeEqual } from "node:crypto";
+
 const REQUEST_TIMEOUT_MS = 10_000;
+/** Less than this between showing and sending the form is a bot */
+const MIN_FILL_MS = 3_000;
+/** A form older than this is sent again with a new stamp */
+const MAX_FILL_MS = 24 * 60 * 60 * 1000;
 
 const NAME_MAX_LENGTH = 70; // Brevo's limit for sender names
 const EMAIL_MAX_LENGTH = 254;
@@ -31,13 +38,16 @@ export const CONTACT_TOPICS: Record<string, string> = {
 
 /** Honeypot input. Misspelled on purpose, real users never see it. */
 export const HONEYPOT_FIELD = "emai";
+/** Hidden input with the signed time at which the form was shown */
+export const STARTED_FIELD = "started";
 
 export interface ContactConfig {
   brevoApiUrl?: string;
   brevoApiKey?: string;
   recipientEmail?: string;
   bccEmail?: string;
-  recaptchaSecretKey?: string;
+  /** Signs the time stamps of the form */
+  formSecret?: string;
 }
 
 export interface ContactValues {
@@ -46,14 +56,17 @@ export interface ContactValues {
   message: string;
   /** One of CONTACT_TOPICS, or empty */
   topic: string;
+  /** Time stamp for the form when it is shown again */
+  started: string;
 }
 
-export type ContactField = Exclude<keyof ContactValues, "topic"> | "disclaimer";
+export type ContactField = Exclude<keyof ContactValues, "topic" | "started"> | "disclaimer";
 
 export type ContactResult =
   | { status: "success" }
   | { status: "invalid"; errors: ContactField[]; values: ContactValues }
-  | { status: "captcha"; values: ContactValues }
+  /** Sent too fast, or from a form too old: it can just be sent again */
+  | { status: "timing"; values: ContactValues }
   | { status: "error"; values: ContactValues };
 
 const HTML_ENTITIES: Record<string, string> = {
@@ -85,6 +98,7 @@ export function validateContact(data: FormData): {
     topic: Object.hasOwn(CONTACT_TOPICS, readText(data, "topic"))
       ? readText(data, "topic")
       : "",
+    started: readText(data, STARTED_FIELD),
   };
   const isValid: Record<ContactField, boolean> = {
     name: values.name.length > 0 && values.name.length <= NAME_MAX_LENGTH,
@@ -122,64 +136,70 @@ export function buildEmail(values: ContactValues, config: ContactConfig) {
   };
 }
 
-/** Score and action are only checked when Google reports them (v3 keys). */
-export function isHumanCaptcha(response: unknown): boolean {
-  if (typeof response !== "object" || response === null) return false;
-  const { success, score, action } = response as Record<string, unknown>;
-  return (
-    success === true &&
-    (typeof score !== "number" || score >= CAPTCHA_MIN_SCORE) &&
-    (typeof action !== "string" || action === CAPTCHA_ACTION)
-  );
+const sign = (time: string, secret: string) =>
+  createHmac("sha256", secret).update(`contact-form:${time}`).digest("base64url");
+
+/** "<milliseconds>.<signature>" for the moment the form is shown */
+export function issueFormToken(secret: string, now = Date.now()): string {
+  const time = String(now);
+  return `${time}.${sign(time, secret)}`;
 }
 
-async function verifyCaptcha(
+export type FormTokenCheck = "ok" | "forged" | "too-fast" | "expired";
+
+export function checkFormToken(
   token: string,
   secret: string,
-  fetchFn: typeof fetch,
-): Promise<boolean> {
-  if (!token) return false;
-  const response = await fetchFn(CAPTCHA_VERIFY_URL, {
-    method: "POST",
-    body: new URLSearchParams({ secret, response: token }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  });
-  const result = await response.json();
-  const isHuman = isHumanCaptcha(result);
-  if (!isHuman) {
-    console.error("Contact form: captcha rejected", {
-      success: result?.success,
-      score: result?.score,
-      action: result?.action,
-      errors: result?.["error-codes"],
-    });
+  now = Date.now(),
+): FormTokenCheck {
+  const [time = "", signature = ""] = token.split(".");
+  const expected = Buffer.from(sign(time, secret));
+  const given = Buffer.from(signature);
+  if (
+    !/^\d{13}$/.test(time) ||
+    given.length !== expected.length ||
+    !timingSafeEqual(given, expected)
+  ) {
+    return "forged";
   }
-  return isHuman;
+  const elapsed = now - Number(time);
+  if (elapsed < MIN_FILL_MS) return "too-fast";
+  if (elapsed > MAX_FILL_MS) return "expired";
+  return "ok";
 }
 
 export async function submitContact(
   data: FormData,
   config: ContactConfig,
   fetchFn: typeof fetch = fetch,
+  now = Date.now(),
 ): Promise<ContactResult> {
   // Let bots believe the form was submitted
   if (readText(data, HONEYPOT_FIELD)) return { status: "success" };
 
+  const secret = config.formSecret ?? "";
   const { values, errors } = validateContact(data);
-  if (errors.length > 0) return { status: "invalid", errors, values };
+  const check = checkFormToken(values.started, secret, now);
+  // Shown again, the form keeps its stamp if it is a real one, so fixing a
+  // field quickly does not count as too fast
+  const keep = check === "ok" || check === "too-fast";
+  const shownAgain = { ...values, started: keep ? values.started : issueFormToken(secret, now) };
+  if (errors.length > 0) return { status: "invalid", errors, values: shownAgain };
 
-  const { brevoApiUrl, brevoApiKey, recipientEmail, recaptchaSecretKey } = config;
-  if (!brevoApiUrl || !brevoApiKey || !recipientEmail || !recaptchaSecretKey) {
-    console.error("Contact form: missing Brevo or reCAPTCHA configuration");
-    return { status: "error", values };
+  const { brevoApiUrl, brevoApiKey, recipientEmail } = config;
+  if (!brevoApiUrl || !brevoApiKey || !recipientEmail || !secret) {
+    console.error("Contact form: missing Brevo configuration");
+    return { status: "error", values: shownAgain };
+  }
+
+  // A person whose page was open for days, or across a new release, only has
+  // to press Send again; a bot gets nowhere
+  if (check !== "ok") {
+    console.error(`Contact form: time stamp ${check}`);
+    return { status: "timing", values: shownAgain };
   }
 
   try {
-    const token = readText(data, "g-recaptcha-response");
-    if (!(await verifyCaptcha(token, recaptchaSecretKey, fetchFn))) {
-      return { status: "captcha", values };
-    }
-
     const response = await fetchFn(brevoApiUrl, {
       method: "POST",
       headers: {
@@ -199,5 +219,5 @@ export async function submitContact(
   } catch (error) {
     console.error("Contact form: could not send the message", error);
   }
-  return { status: "error", values };
+  return { status: "error", values: shownAgain };
 }

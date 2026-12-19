@@ -25,7 +25,7 @@ El mensaje nos llega a través de Brevo, un servicio de envío de correo con sed
 
 ### Protección contra el spam
 
-El formulario usa reCAPTCHA v3 de Google para distinguir a las personas de los programas automáticos. Para ello, Google recoge datos técnicos de tu visita, como tu dirección IP y la información de tu navegador. Se aplican la [política de privacidad](https://policies.google.com/privacy) y las [condiciones](https://policies.google.com/terms) de Google.
+Para frenar el spam, el formulario lleva un campo oculto que solo rellenan los programas automáticos y anota cuándo se abrió la página. Lo comprobamos en nuestro propio servidor, sin servicios de terceros ni cookies.
 
 ### Estadísticas de visitas
 
@@ -33,12 +33,12 @@ Contamos las visitas con una herramienta de estadísticas que no usa cookies ni 
 
 ### Mapa
 
-Las páginas de inicio y de contacto muestran un mapa de Google Maps. Al cargarse, Google puede recoger datos de tu visita según su política de privacidad.
+Las páginas de inicio y de contacto tienen un mapa de Google Maps que solo se carga si pulsas "Ver mapa". Hasta entonces no se conecta con Google. Si lo cargas, Google puede recoger datos de tu visita e instalar sus propias cookies, según su [política de privacidad](https://policies.google.com/privacy).
 
 ## Cookies
 
 - **Idioma**: si cambias de idioma, guardamos tu elección en una cookie llamada `lang` durante un año, para mostrarte la web en ese idioma la próxima vez.
-- **Google**: reCAPTCHA y Google Maps pueden instalar sus propias cookies.
+- **Google Maps**: solo si pulsas "Ver mapa", Google puede instalar sus propias cookies.
 
 Puedes borrar o bloquear las cookies desde la configuración de tu navegador.
 

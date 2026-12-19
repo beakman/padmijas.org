@@ -1,14 +1,15 @@
 ---
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import { RECAPTCHA_SITE_KEY } from "astro:env/server";
 import sentSuccessAnimation from "@/assets/images/sent-message.gif";
 import sentFailAnimation from "@/assets/images/crying-sad.gif";
+import { newFormToken } from "@/api/contact.ts";
 import { contactForm, contactPage } from "@/consts";
 import {
   CONTACT_LIMITS,
   CONTACT_TOPICS,
   HONEYPOT_FIELD,
+  STARTED_FIELD,
   type ContactField,
   type ContactResult,
 } from "@/helpers/contact.ts";
@@ -25,6 +26,7 @@ const { action, result, sent } = Astro.props;
 const t = useTranslations(Astro.currentLocale as Lang);
 
 const values = result && "values" in result ? result.values : null;
+const started = values?.started || newFormToken();
 const hasError = (field: ContactField) =>
   result?.status === "invalid" && result.errors.includes(field);
 // Other pages can choose the topic: /es/contacto/?tema=acogida
@@ -50,14 +52,14 @@ const linked = (text: string, links: Record<string, string>) =>
     </div>
   ) : (
     <>
-      {(result?.status === "error" || result?.status === "captcha") && (
+      {(result?.status === "error" || result?.status === "timing") && (
         <div role="alert" class="state">
           {result.status === "error" && (
             <Image src={sentFailAnimation} alt="" width={150} height={150} />
           )}
           {t(
-            result.status === "captcha"
-              ? contactForm.errorInvalidCaptcha
+            result.status === "timing"
+              ? contactForm.errorTiming
               : contactForm.errorMessage,
           )}
         </div>
@@ -109,6 +111,7 @@ const linked = (text: string, links: Record<string, string>) =>
           </div>
         </div>
 
+        <input type="hidden" name={STARTED_FIELD} value={started} />
         {/* Honeypot field to catch bots */}
         <div class="sr-only" aria-hidden="true">
           <label for={HONEYPOT_FIELD}>Real users skip this field</label>
@@ -142,34 +145,14 @@ const linked = (text: string, links: Record<string, string>) =>
 
         <div class="send">
           <button
-            data-sitekey={RECAPTCHA_SITE_KEY}
-            data-callback="recaptchaCallback"
-            data-action="submit"
             type="submit"
-            class="g-recaptcha pressable focus-ring inline-flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-full bg-purple-700 px-7 text-lg font-bold text-white hover:bg-purple-800"
+            class="pressable focus-ring inline-flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-full bg-purple-700 px-7 text-lg font-bold text-white hover:bg-purple-800"
           >
             {t(contactForm.submitButton)}
             <Icon name="tabler:send" class="h-5 w-5" aria-hidden="true" />
           </button>
-          <p
-            class="recaptcha"
-            set:html={linked(t(contactForm.recaptcha), {
-              privacy: "https://policies.google.com/privacy",
-              terms: "https://policies.google.com/terms",
-            })}
-          />
         </div>
       </form>
-      <script is:inline>
-        // requestSubmit, unlike submit, runs the browser validation first
-        window.recaptchaCallback = function (_token) {
-          document.getElementById("contact-form").requestSubmit();
-        };
-      </script>
-      <script
-        is:inline
-        src={`https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_SITE_KEY}`}
-      />
     </>
   )}
 </div>
@@ -340,8 +323,7 @@ const linked = (text: string, links: Record<string, string>) =>
   .accept .error {
     grid-column: 2;
   }
-  .accept :global(a),
-  .recaptcha :global(a) {
+  .accept :global(a) {
     color: var(--pu);
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -351,12 +333,6 @@ const linked = (text: string, links: Record<string, string>) =>
     align-items: center;
     gap: 20px;
     margin-top: 4px;
-  }
-  .recaptcha {
-    max-width: 24em;
-    font-size: 13px;
-    line-height: 1.45;
-    color: var(--mute);
   }
   @container (max-width: 760px) {
     .card {
@@ -380,12 +356,5 @@ const linked = (text: string, links: Record<string, string>) =>
       align-items: stretch;
       gap: 12px;
     }
-  }
-</style>
-
-<!-- Google lets sites hide the badge when they show the notice above -->
-<style is:global>
-  .grecaptcha-badge {
-    visibility: hidden;
   }
 </style>

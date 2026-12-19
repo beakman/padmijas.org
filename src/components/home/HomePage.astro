@@ -1,4 +1,5 @@
 ---
+import MapEmbed from "@/components/ui/MapEmbed.astro";
 import { Icon } from "astro-icon/components";
 import { getAssetURL } from "@/api/client";
 import { getDogs } from "@/api/dogs";
@@ -19,7 +20,6 @@ import {
   ADOPTION_FEE,
   GOOGLE_MAPS_URL,
   GOOGLE_RATING,
-  MAP_EMBED_URL,
   helpCards,
   homeCopy as copy,
 } from "@/components/home/copy";
@@ -339,12 +339,7 @@ const contactPath = t(uiStrings.contactHref);
           </div>
         </div>
         <div class="map">
-          <iframe
-            title={t(copy.mapTitle)}
-            src={MAP_EMBED_URL}
-            loading="lazy"
-            referrerpolicy="no-referrer-when-downgrade"
-          ></iframe>
+          <MapEmbed title={t(copy.mapTitle)} />
         </div>
       </div>
     </div>
@@ -820,14 +815,10 @@ const contactPath = t(uiStrings.contactHref);
   .map {
     padding: 20px 20px 20px 0;
   }
-  .map iframe {
-    display: block;
-    width: 100%;
+  .map :global(.map-frame) {
     height: 100%;
     min-height: 520px;
-    border: 0;
     border-radius: 32px;
-    background: var(--lil);
   }
 
   /* End */
@@ -967,7 +958,7 @@ const contactPath = t(uiStrings.contactHref);
     .map {
       padding: 0 20px 20px;
     }
-    .map iframe {
+    .map :global(.map-frame) {
       min-height: 340px;
     }
   }
@@ -1135,7 +1126,7 @@ const contactPath = t(uiStrings.contactHref);
     .map {
       padding: 0 12px 12px;
     }
-    .map iframe {
+    .map :global(.map-frame) {
       min-height: 260px;
       border-radius: 24px;
     }

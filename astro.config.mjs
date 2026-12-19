@@ -23,8 +23,6 @@ export default defineConfig({
       BREVO_API_KEY: secret({ optional: true }),
       RECIPIENT_EMAIL: secret({ optional: true }),
       BCC_EMAIL: secret({ optional: true }),
-      RECAPTCHA_SITE_KEY: secret({ optional: true }),
-      RECAPTCHA_SECRET_KEY: secret({ optional: true }),
     },
   },
   integrations: [icon()],

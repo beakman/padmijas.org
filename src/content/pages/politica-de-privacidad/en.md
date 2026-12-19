@@ -25,7 +25,7 @@ The message reaches us through Brevo, an email service based in the European Uni
 
 ### Spam protection
 
-The form uses Google reCAPTCHA v3 to tell people apart from automated programs. To do this, Google collects technical data about your visit, such as your IP address and browser information. Google's [privacy policy](https://policies.google.com/privacy) and [terms](https://policies.google.com/terms) apply.
+To stop spam, the form has a hidden field that only automated programs fill in, and it notes when the page was opened. We check this on our own server, with no third-party services or cookies.
 
 ### Visit statistics
 
@@ -33,12 +33,12 @@ We count visits with a statistics tool that uses no cookies and stores no data t
 
 ### Map
 
-The home and contact pages show a Google Maps map. When it loads, Google may collect data about your visit under its privacy policy.
+The home and contact pages have a Google Maps map that only loads if you press "Show map". Until then nothing connects to Google. If you load it, Google may collect data about your visit and set its own cookies, under its [privacy policy](https://policies.google.com/privacy).
 
 ## Cookies
 
 - **Language**: if you change the language, we save your choice in a cookie called `lang` for one year, so the website opens in that language next time.
-- **Google**: reCAPTCHA and Google Maps may set their own cookies.
+- **Google Maps**: only if you press "Show map", Google may set its own cookies.
 
 You can delete or block cookies in your browser settings.
 
