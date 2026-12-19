@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   formatAge,
-  formatBirthMonth,
+  formatMonth,
   getDogPath,
   getDogShareImagePath,
   getShareLinks,
@@ -27,10 +27,10 @@ describe("formatAge", () => {
   });
 });
 
-describe("formatBirthMonth", () => {
+describe("formatMonth", () => {
   it("shows the month and the year", () => {
-    assert.equal(formatBirthMonth("2017-10-01", "es"), "octubre de 2017");
-    assert.equal(formatBirthMonth("2017-10-01", "en"), "October 2017");
+    assert.equal(formatMonth("2017-10-01", "es"), "octubre de 2017");
+    assert.equal(formatMonth("2017-10-01", "en"), "October 2017");
   });
 });
 

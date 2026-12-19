@@ -1,50 +1,23 @@
 ---
-import SectionHeading from "@/components/ui/SectionHeading.astro";
+import { getFaqs } from "@/content/faq";
+import FaqPage from "@/components/faq/FaqPage.astro";
+import { faqPage } from "@/consts";
+import { getQuestions } from "@/helpers/structured-data.ts";
+import { useTranslations, type Lang } from "@/i18n";
 import Layout from "@/layouts/Layout.astro";
 
-import type { Lang } from "@/i18n";
-import Accordion from "@/components/ui/Accordion.astro";
-import AccordionSection from "@/components/ui/AccordionSection.astro";
-import { getFaqs } from "@/api/faq";
-import { getQuestions } from "@/helpers/structured-data.ts";
-import type { Faq } from "@/api/types/faq";
-
-export const prerender = false;
+export const prerender = true;
 
 const locale = Astro.currentLocale as Lang;
-
-// Get the page for this slug
-const faqs = await getFaqs(locale);
+const t = useTranslations(locale);
+const faqs = getFaqs(locale);
 ---
 
 <Layout
-  title="Adoption and volunteering FAQ | PAD Mijas Costa"
-  description="Find answers to common questions about adopting, volunteering, and supporting PAD — the domestic animal shelter in Mijas Costa."
+  title={t(faqPage.metaTitle)}
+  description={t(faqPage.metaDescription)}
   pageType="FAQPage"
-  mainEntity={getQuestions(faqs.flatMap(({ translations }) => translations))}
+  mainEntity={getQuestions(faqs)}
 >
-  <main>
-    <!-- Heading -->
-    <SectionHeading
-      as="h1"
-      class="container-content py-12 md:py-16"
-      eyebrow="Frequently Asked Questions"
-      title="Clear your doubts, we'll help you find a home"
-      description="If you have any questions that are not answered here, please don't hesitate to contact us."
-    />
-
-    <!-- Content -->
-    <section class="w-full">
-      <div class="container-prose mb-20">
-        <Accordion>
-          {faqs &&
-            faqs.map((faq: Faq) => (
-              <AccordionSection question={faq.translations[0].question}>
-                {faq.translations[0].answer}
-              </AccordionSection>
-            ))}
-        </Accordion>
-      </div>
-    </section>
-  </main>
+  <FaqPage faqs={faqs} />
 </Layout>

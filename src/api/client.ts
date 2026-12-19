@@ -2,19 +2,7 @@ import { DIRECTUS_TOKEN, DIRECTUS_URL } from "astro:env/server";
 import { createDirectus, rest, staticToken } from "@directus/sdk";
 import type { Image } from "@/api/types/image.ts";
 import type { DogTranslation, DogsFile, Dogs } from "@/api/types/dog.ts";
-import type {
-  Pages,
-  PagesPositions,
-  PagesTranslation,
-  Position,
-} from "./types/pages";
 import type { Events, EventsTranslation } from "./types/events";
-import type {
-  Testimonials,
-  TestimonialTranslation,
-} from "./types/testimonials";
-import type { Global, GlobalTranslation } from "@/api/types/global.ts";
-import type { Faqs, FaqTranslation } from "./types/faq";
 
 export type Error = {
   message: string;
@@ -24,22 +12,13 @@ export type Error = {
   };
 };
 
+/** Directus keeps the dogs and the events; the rest of the content is in src/content */
 export interface Schema {
   animals: Dogs;
   animals_translations: Array<DogTranslation>;
   animals_files: Array<DogsFile>;
-  pages: Pages;
-  positions: Position;
-  pages_positions: Array<PagesPositions>;
-  pages_translations: Array<PagesTranslation>;
   events: Events;
   events_translations: Array<EventsTranslation>;
-  testimonials: Testimonials;
-  testimonials_translations: Array<TestimonialTranslation>;
-  global: Global;
-  global_translations: Array<GlobalTranslation>;
-  faq: Faqs;
-  faq_translations: Array<FaqTranslation>;
   directus_files: Array<Image>;
 }
 

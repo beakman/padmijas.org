@@ -1,42 +1,86 @@
 ---
+/**
+ * Changes the page to another language. On the desktop it is a link to the
+ * other language; in the phone menu it is the phone's own picker, which grows
+ * well if more languages come. The choice is remembered in a cookie, which the
+ * server reads when somebody opens padmijas.org/
+ */
+import { Icon } from "astro-icon/components";
 import { LANG_COOKIE, LOCALES, useTranslations, type Lang } from "@/i18n";
 import { uiStrings } from "@/consts";
 import type { AlternatePaths } from "@/helpers/routes.ts";
 
 interface Props {
   alternates: AlternatePaths;
+  /** "links" next to the menu on the desktop, "picker" in the phone menu */
+  variant?: "links" | "picker";
+  class?: string;
 }
 
-const { alternates } = Astro.props;
-
-const t = useTranslations(Astro.currentLocale as Lang);
+const { alternates, variant = "links", class: className } = Astro.props;
+const current = Astro.currentLocale as Lang;
+const t = useTranslations(current);
+const langs = Object.keys(LOCALES);
+const others = langs.filter((lang) => lang !== current);
+const names: Record<string, string> = { es: "Español", en: "English" };
+const hrefOf = (lang: string) => alternates[lang] ?? `/${lang}/`;
 ---
 
-<select
-  class="focus-ring h-11 cursor-pointer rounded-md bg-transparent px-2 text-base font-medium md:text-sm"
-  aria-label={t(uiStrings.language)}
-  data-languageSelect
->
-  {Object.keys(LOCALES).map((lang) => (
-    <option
-      label={LOCALES[lang].label}
-      value={alternates[lang] ?? `/${lang}/`}
-      data-lang={lang}
-      selected={lang === Astro.currentLocale}
-      dir={LOCALES[lang].dir || null}
-    >
-      {lang}
-    </option>
-  ))}
-</select>
+{variant === "links" ? (
+  <ul class:list={["flex items-center gap-1", className]} aria-label={t(uiStrings.language)}>
+    {others.map((lang) => (
+      <li>
+        <a
+          href={hrefOf(lang)}
+          hreflang={lang}
+          lang={lang}
+          data-lang={lang}
+          class="pressable focus-ring flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold uppercase tracking-wide hover:bg-ink/10"
+        >
+          <Icon name="tabler:world" class="h-[18px] w-[18px]" aria-hidden="true" />
+          <span aria-hidden="true">{LOCALES[lang].label}</span>
+          <span class="sr-only">{names[lang] ?? lang}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+) : (
+  <label
+    class:list={[
+      "pressable relative flex h-11 items-center gap-1.5 rounded-full px-3 text-sm font-bold uppercase tracking-wide hover:bg-ink/10 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-purple-700",
+      className,
+    ]}
+  >
+    <Icon name="tabler:world" class="h-[18px] w-[18px]" aria-hidden="true" />
+    <span aria-hidden="true">{LOCALES[current].label}</span>
+    <Icon name="tabler:chevron-down" class="h-4 w-4" aria-hidden="true" />
+    <span class="sr-only">{t(uiStrings.language)}</span>
+    {/* The picker covers the whole pill, so a tap anywhere opens it */}
+    <select class="absolute inset-0 cursor-pointer opacity-0" data-lang-picker>
+      {langs.map((lang) => (
+        <option value={hrefOf(lang)} data-lang={lang} selected={lang === current} lang={lang}>
+          {names[lang] ?? lang}
+        </option>
+      ))}
+    </select>
+  </label>
+)}
 
 <script is:inline define:vars={{ LANG_COOKIE }}>
-  document.querySelectorAll("[data-languageSelect]").forEach((select) => {
-    select.addEventListener("change", (event) => {
-      const { lang } = event.target.selectedOptions[0].dataset;
-      // The server reads it when somebody opens padmijas.org/
-      document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
-      location.href = event.target.value;
+  // The selector is on the page twice (desktop and phone menu), and so is this
+  // script: each control is wired once
+  const remember = (lang) => {
+    document.cookie = `${LANG_COOKIE}=${lang}; path=/; max-age=31536000; samesite=lax`;
+  };
+  document.querySelectorAll("a[data-lang]:not([data-wired])").forEach((link) => {
+    link.dataset.wired = "";
+    link.addEventListener("click", () => remember(link.dataset.lang));
+  });
+  document.querySelectorAll("select[data-lang-picker]:not([data-wired])").forEach((picker) => {
+    picker.dataset.wired = "";
+    picker.addEventListener("change", () => {
+      remember(picker.selectedOptions[0].dataset.lang);
+      location.href = picker.value;
     });
   });
 </script>
