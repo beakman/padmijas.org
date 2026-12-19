@@ -63,21 +63,25 @@ const fill = (text: string) => text.replace("{name}", dog.name);
     /* Leaves the way it came, a little faster */
     opacity: 0;
     transform: translateY(12px) scale(0.97);
+    filter: blur(4px);
     transition:
       opacity 150ms var(--ease-out),
       transform 150ms var(--ease-out),
+      filter 150ms var(--ease-out),
       overlay 150ms allow-discrete,
       display 150ms allow-discrete;
   }
   .reserved-note:popover-open {
     opacity: 1;
     transform: none;
+    filter: none;
     transition-duration: 250ms;
   }
   @starting-style {
     .reserved-note:popover-open {
       opacity: 0;
       transform: translateY(12px) scale(0.97);
+      filter: blur(4px);
     }
   }
   .reserved-note::backdrop {
@@ -99,10 +103,12 @@ const fill = (text: string) => text.replace("{name}", dog.name);
     .reserved-note,
     .reserved-note:popover-open {
       transform: none;
+      filter: none;
     }
     @starting-style {
       .reserved-note:popover-open {
         transform: none;
+        filter: none;
       }
     }
   }

@@ -536,12 +536,14 @@ const contactPath = t(uiStrings.contactHref);
     from {
       opacity: 0;
       transform: translateY(28px);
+      filter: blur(8px);
     }
   }
   @keyframes appear {
     from {
       opacity: 0;
       transform: translateY(12px);
+      filter: blur(4px);
     }
   }
 
@@ -1199,6 +1201,10 @@ const contactPath = t(uiStrings.contactHref);
       const span = document.createElement("span");
       span.setAttribute("aria-hidden", "true");
       span.textContent = String(Math.floor(Math.random() * 10));
+      // Blurred while it spins, sharp once it lands
+      span.style.display = "inline-block";
+      span.style.filter = "blur(2px)";
+      span.style.transition = "filter 200ms ease-out";
       return span;
     });
     b.replaceChildren(...digits);
@@ -1210,7 +1216,10 @@ const contactPath = t(uiStrings.contactHref);
         count += 1;
         span.textContent =
           count >= flips ? target[index] : String(Math.floor(Math.random() * 10));
-        if (count >= flips) clearInterval(timer);
+        if (count >= flips) {
+          clearInterval(timer);
+          span.style.filter = "none";
+        }
       }, STEP_MS);
     });
   };

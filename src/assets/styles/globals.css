@@ -274,6 +274,7 @@
 @keyframes page-in {
   from {
     opacity: 0;
+    filter: blur(3px);
   }
 }
 /* The header is not sticky: after scrolling, it would slide in from above */
@@ -350,16 +351,20 @@
 [data-appear-group][data-appear-state] > * {
   transition:
     opacity 500ms var(--ease-out),
-    transform 600ms var(--ease-out);
+    transform 600ms var(--ease-out),
+    filter 600ms var(--ease-out);
   transition-delay: var(--appear-delay, 0ms);
 }
+/* A little blur that clears as it arrives, as if coming into focus */
 [data-appear][data-appear-state="waiting"] {
   opacity: 0;
   transform: translateY(16px);
+  filter: blur(6px);
 }
 [data-appear-group][data-appear-state="waiting"] > * {
   opacity: 0;
   transform: translateY(12px);
+  filter: blur(4px);
 }
 @media (prefers-reduced-motion: reduce) {
   [data-appear][data-appear-state],
@@ -370,6 +375,7 @@
   [data-appear][data-appear-state="waiting"],
   [data-appear-group][data-appear-state="waiting"] > * {
     transform: none;
+    filter: none;
   }
 }
 

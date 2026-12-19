@@ -168,9 +168,11 @@ const isCurrent = (href: string) => current.startsWith(href);
   .mobile-menu li {
     opacity: 0;
     transform: translateY(10px);
+    filter: blur(4px);
     transition:
       opacity 0s linear 180ms,
-      transform 0s linear 180ms;
+      transform 0s linear 180ms,
+      filter 0s linear 180ms;
   }
   /* Open: 250 ms for the sheet, and the links in a wave of shrinking gaps */
   .mobile-menu[data-open] {
@@ -185,9 +187,11 @@ const isCurrent = (href: string) => current.startsWith(href);
   .mobile-menu[data-open] li {
     opacity: 1;
     transform: none;
+    filter: none;
     transition:
       opacity 300ms var(--ease-out) var(--wave, 0ms),
-      transform 400ms var(--ease-out) var(--wave, 0ms);
+      transform 400ms var(--ease-out) var(--wave, 0ms),
+      filter 400ms var(--ease-out) var(--wave, 0ms);
   }
   .mobile-menu[data-open] ul:first-child li:nth-child(1) { --wave: 40ms; }
   .mobile-menu[data-open] ul:first-child li:nth-child(2) { --wave: 80ms; }
@@ -218,6 +222,7 @@ const isCurrent = (href: string) => current.startsWith(href);
     .mobile-menu li,
     .mobile-menu[data-open] li {
       transform: none;
+      filter: none;
     }
     .mobile-menu[data-open] li {
       transition: none;
