@@ -226,17 +226,23 @@ const structuredData = getPageGraph(
     <div class="safari-tint safari-tint-bottom" aria-hidden="true"></div>
     <script is:inline>
       // Past the first screen, a stretch can only happen at the bottom, so the
-      // colour behind the page becomes the footer's
+      // colour behind the page becomes the footer's. So it is on a page shorter
+      // than the window, where that colour shows under the footer.
       (() => {
         const root = document.documentElement;
         let queued = false;
         const update = () => {
           queued = false;
-          root.toggleAttribute("data-past-top", scrollY > innerHeight / 2);
+          root.toggleAttribute(
+            "data-past-top",
+            scrollY > innerHeight / 2 || root.scrollHeight <= innerHeight,
+          );
         };
         addEventListener("scroll", () => {
           if (!queued) (queued = true), requestAnimationFrame(update);
         }, { passive: true });
+        addEventListener("resize", update, { passive: true });
+        addEventListener("load", update);
         update();
       })();
     </script>
