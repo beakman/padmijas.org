@@ -37,8 +37,7 @@ export const moreMenu: MenuItemProps[] = [
   },
   {
     name: { es: "Eventos", en: "Events" },
-    // There is no English page of events
-    href: { es: "/eventos/", en: "" },
+    href: { es: "/eventos/", en: "/events/" },
   },
   {
     name: { es: "Donar", en: "Donate" },
@@ -94,8 +93,8 @@ export const footerLinks: FooterItemsProps[] = [
         type: "link",
       },
       {
-        text: { es: "Eventos", en: "" },
-        href: { es: "/eventos/", en: "" },
+        text: { es: "Eventos", en: "Events" },
+        href: { es: "/eventos/", en: "/events/" },
         type: "link",
       },
       {

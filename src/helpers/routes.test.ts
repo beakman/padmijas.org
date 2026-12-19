@@ -24,8 +24,11 @@ describe("getAlternatePaths", () => {
     assert.deepEqual(getAlternatePaths("/en/our-dogs/amanda/"), amanda);
   });
 
+  it("knows the events page in both languages", () => {
+    assert.deepEqual(getAlternatePaths("/es/eventos/"), { es: "/es/eventos/", en: "/en/events/" });
+  });
+
   it("does not make up translations", () => {
-    assert.deepEqual(getAlternatePaths("/es/eventos/"), { es: "/es/eventos/" });
     assert.deepEqual(getAlternatePaths("/es/otra/"), {});
   });
 });

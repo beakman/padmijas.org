@@ -1,7 +1,8 @@
 ---
 /**
  * The server has one error page for every address, so it speaks both
- * languages: Spanish first, then a short note in English.
+ * languages: the one of the address first (Spanish unless it starts with
+ * /en/), then a short note in the other.
  */
 import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
@@ -20,6 +21,8 @@ interface Props {
 }
 
 const { status } = Astro.props;
+const lang = /^\/en(\/|$)/.test(Astro.url.pathname) ? "en" : "es";
+const other = lang === "en" ? "es" : "en";
 const copy = errorPage[status];
 const isNotFound = status === 404;
 // Written here, not read from Directus, for the same reason as below
@@ -38,52 +41,52 @@ if (isNotFound) {
 }
 ---
 
-<Layout title={`${copy.title.es} | PAD`} noindex>
+<Layout title={`${copy.title[lang]} | PAD`} noindex>
   <main class="page error">
     <section class="container-wide grid-two" aria-labelledby="error-title">
       <div class="text">
-        <p class="eyebrow">{copy.eyebrow.es}</p>
-        <h1 id="error-title">{copy.title.es}</h1>
+        <p class="eyebrow">{copy.eyebrow[lang]}</p>
+        <h1 id="error-title">{copy.title[lang]}</h1>
         <p class="lead-text">
-          {copy.description.es}
+          {copy.description[lang]}
           {!isNotFound && (
             <>
-              {errorPage.writeToUs.es} <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+              {errorPage.writeToUs[lang]} <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
             </>
           )}
         </p>
         <div class="buttons">
           {isNotFound ? (
-            <Button href={getDogsPath("es")} size="lg">
-              {errorPage.dogs.es}
+            <Button href={getDogsPath(lang)} size="lg">
+              {errorPage.dogs[lang]}
               <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
             </Button>
           ) : (
             <Button href="" size="lg" data-reload>
               <Icon name="tabler:refresh" class="h-5 w-5" aria-hidden="true" />
-              {errorPage.retry.es}
+              {errorPage.retry[lang]}
             </Button>
           )}
-          <Button href="/es/" variant="outline" size="lg">
-            {errorPage.home.es}
+          <Button href={`/${lang}/`} variant="outline" size="lg">
+            {errorPage.home[lang]}
           </Button>
         </div>
-        <div class="english" lang="en">
-          <p><b>{copy.title.en}.</b> {copy.description.en}</p>
+        <div class="english" lang={other}>
+          <p><b>{copy.title[other]}.</b> {copy.description[other]}</p>
           <p class="links">
             {isNotFound ? (
-              <a href={getDogsPath("en")}>
-                {errorPage.dogs.en}
+              <a href={getDogsPath(other)}>
+                {errorPage.dogs[other]}
                 <Icon name="tabler:arrow-right" class="h-4 w-4" aria-hidden="true" />
               </a>
             ) : (
               <a href="" data-reload>
-                {errorPage.retry.en}
+                {errorPage.retry[other]}
                 <Icon name="tabler:refresh" class="h-4 w-4" aria-hidden="true" />
               </a>
             )}
-            <a href="/en/">
-              {errorPage.home.en}
+            <a href={`/${other}/`}>
+              {errorPage.home[other]}
               <Icon name="tabler:arrow-right" class="h-4 w-4" aria-hidden="true" />
             </a>
           </p>
@@ -98,15 +101,15 @@ if (isNotFound) {
     {dogs.length > 0 && (
       <section class="container-wide waiting" aria-labelledby="waiting-title">
         <div class="waiting-head">
-          <h2 id="waiting-title">{errorPage.waiting.es}</h2>
-          <a href={getDogsPath("es")}>
-            {errorPage.allDogs.es}
+          <h2 id="waiting-title">{errorPage.waiting[lang]}</h2>
+          <a href={getDogsPath(lang)}>
+            {errorPage.allDogs[lang]}
             <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
           </a>
         </div>
         <ul>
           {dogs.map((dog) => (
-            <li><DogCard dog={dog} locale="es" /></li>
+            <li><DogCard dog={dog} locale={lang} /></li>
           ))}
         </ul>
       </section>

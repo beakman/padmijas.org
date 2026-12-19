@@ -546,7 +546,7 @@ export const genericPage = {
   updated: { es: "Actualizado el", en: "Updated on" },
 };
 
-/** /es/eventos/: there is no English page of events */
+/** /es/eventos/ and /en/events/ */
 export const eventsPage = {
   metaTitle: {
     es: "Eventos solidarios en Mijas Costa (Málaga) | PAD",
