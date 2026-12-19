@@ -10,6 +10,15 @@ export const OPENING_HOURS: OpeningSchedule = DEFAULT_OPENING_HOURS;
 /** What adopting costs, in euros: the home page, the profiles and the FAQ */
 export const ADOPTION_FEE = 250;
 
+/**
+ * Adoptions that happened before the website could count them. Until December
+ * 2026 an adopted dog was deleted from Directus; 45 dogs were deleted by the
+ * PAD Mijas account in 2026 up to 19 December (from the activity log). From
+ * `countedFrom` on, an adopted dog is kept with the status "adopted", and the
+ * website counts those itself.
+ */
+export const ADOPTIONS_BEFORE_COUNTING = { year: 2026, count: 45, countedFrom: "2026-12-19" };
+
 export const EMAIL = "padmijas@gmail.com";
 
 export const TEAMING_URL = "https://www.teaming.net/pad-protectoradeanimalesdomesticos";

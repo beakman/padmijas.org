@@ -2,9 +2,9 @@
 import MapEmbed from "@/components/ui/MapEmbed.astro";
 import { Icon } from "astro-icon/components";
 import { getAssetURL } from "@/api/client";
-import { getDogs } from "@/api/dogs";
+import { countAdoptedBetween, getDogs } from "@/api/dogs";
 import { getPagePath } from "@/content/pages";
-import { OPENING_HOURS } from "@/content/settings";
+import { ADOPTIONS_BEFORE_COUNTING, OPENING_HOURS } from "@/content/settings";
 import { getTestimonials } from "@/content/testimonials";
 import type { Dog } from "@/api/types/dog";
 import dogBone from "@/assets/images/drawings/dog-bone.webp";
@@ -17,7 +17,6 @@ import DogsBox from "@/components/dogs/DogsBox.astro";
 import AdoptSteps from "@/components/ui/AdoptSteps.astro";
 import Button from "@/components/forms/Button.astro";
 import {
-  ADOPTION_FEE,
   GOOGLE_MAPS_URL,
   GOOGLE_RATING,
   helpCards,
@@ -68,38 +67,17 @@ const photoURL = (dog: Dog, width: number) =>
   `${getAssetURL(dog.profile_picture!.id)}?width=${width}&quality=72&format=webp&withoutEnlargement=true`;
 const altOf = (dog: Dog) => dog.name;
 
-// The numbers
+// The numbers: adoptions this year (last year in January and February, when
+// this year's count is still small) and the dogs waiting now
 const now = new Date();
-const twoYearsAgo = new Date(now);
-twoYearsAgo.setFullYear(now.getFullYear() - 2);
-const longWaiting = dogs
-  .filter(
-    (dog) =>
-      dog.status === "published" &&
-      dog.date_created &&
-      new Date(dog.date_created) <= twoYearsAgo,
-  )
-  .sort((a, b) => +new Date(a.date_created) - +new Date(b.date_created));
-const longest = longWaiting[0];
-const longestText =
-  longest &&
-  fill(t(copy.waitingText), {
-    name: longest.name,
-    one: t(
-      longest.gender === "male"
-        ? copy.oneOfThemMale
-        : longWaiting.every((dog) => dog.gender !== "male")
-          ? copy.oneOfThemAllFemale
-          : copy.oneOfThemFemale,
-    ),
-    month: new Intl.DateTimeFormat(locale, {
-      month: "long",
-      year: "numeric",
-    }).format(new Date(longest.date_created)),
-    days: number(
-      Math.floor((+now - +new Date(longest.date_created)) / 86_400_000),
-    ),
-  });
+const B = ADOPTIONS_BEFORE_COUNTING;
+const adoptionsYear = Math.max(B.year, now.getMonth() < 2 ? now.getFullYear() - 1 : now.getFullYear());
+const adoptions =
+  (adoptionsYear === B.year ? B.count : 0) +
+  (await countAdoptedBetween(
+    adoptionsYear === B.year ? new Date(B.countedFrom) : new Date(adoptionsYear, 0, 1),
+    new Date(adoptionsYear + 1, 0, 1),
+  ));
 const hours = openingHours[getSeason()];
 const hourRows = formatOpeningRows(locale, hours);
 
@@ -187,25 +165,17 @@ const contactPath = t(uiStrings.contactHref);
   <!-- The shelter in numbers -->
   <section class="stats" aria-label={t(copy.statsLabel)}>
     <ul class="container-wide" data-appear-group>
+      {/* The numbers flip into place like an airport board (see the script) */}
       <li class="stat purple">
-        {/* English writes €250, Spanish 250 € */}
-        <b>{locale === "en" && <span class="unit before">€</span>}{ADOPTION_FEE}{locale !== "en" && <span class="unit">€</span>}</b>
-        <h2>{t(copy.feeTitle)}</h2>
-        <p>{t(copy.feeText)}</p>
+        <b data-flap>{adoptions}</b>
+        <h2>{fill(t(copy.adoptedTitle), { year: String(adoptionsYear) })}</h2>
+        <p>{t(copy.adoptedText)}</p>
       </li>
-      {longest ? (
-        <li class="stat yellow">
-          <b>{longWaiting.length}</b>
-          <h2>{t(copy.waitingTitle)}</h2>
-          <p>{longestText}</p>
-        </li>
-      ) : (
-        <li class="stat yellow">
-          <b>{dogs.length}</b>
-          <h2>{t(copy.inAdoptionTitle)}</h2>
-          <p>{t(copy.inAdoptionText)}</p>
-        </li>
-      )}
+      <li class="stat yellow">
+        <b data-flap>{dogs.length}</b>
+        <h2>{t(copy.inAdoptionTitle)}</h2>
+        <p>{t(copy.inAdoptionText)}</p>
+      </li>
       <li class="stat white">
         <b>{countOpenDays(hours)}</b>
         <h2>{t(copy.openDaysTitle)}</h2>
@@ -554,6 +524,8 @@ const contactPath = t(uiStrings.contactHref);
   }
   .stat b {
     display: block;
+    /* Every digit as wide as the others, so the number keeps its width as it flips */
+    font-variant-numeric: tabular-nums;
     margin-bottom: 22px;
     font-weight: 800;
     font-size: 104px;
@@ -1174,3 +1146,48 @@ const contactPath = t(uiStrings.contactHref);
     }
   }
 </style>
+
+<script>
+  // The numbers flip into place like an airport board: each digit runs through
+  // random digits and stops, from left to right. The real number is in the
+  // page from the start, for screen readers, search engines and no JavaScript.
+  const STEP_MS = 45;
+  const settle = (b: HTMLElement) => {
+    const target = b.textContent?.trim() ?? "";
+    if (!/^\d+$/.test(target)) return;
+    b.setAttribute("aria-label", target);
+    const digits = [...target].map(() => {
+      const span = document.createElement("span");
+      span.setAttribute("aria-hidden", "true");
+      span.textContent = String(Math.floor(Math.random() * 10));
+      return span;
+    });
+    b.replaceChildren(...digits);
+    digits.forEach((span, index) => {
+      // Each digit flips a little longer than the one before it
+      const flips = 8 + index * 4;
+      let count = 0;
+      const timer = setInterval(() => {
+        count += 1;
+        span.textContent =
+          count >= flips ? target[index] : String(Math.floor(Math.random() * 10));
+        if (count >= flips) clearInterval(timer);
+      }, STEP_MS);
+    });
+  };
+
+  const numbers = document.querySelectorAll<HTMLElement>("[data-flap]");
+  if (numbers.length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          settle(entry.target as HTMLElement);
+        });
+      },
+      { rootMargin: "0px 0px -15% 0px" },
+    );
+    numbers.forEach((b) => observer.observe(b));
+  }
+</script>

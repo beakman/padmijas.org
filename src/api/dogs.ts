@@ -50,6 +50,30 @@ export async function getDogs(
   }
 }
 
+/**
+ * Dogs marked "adopted" between two dates. An adopted dog is no longer deleted
+ * but kept with that status, and the change of status is its last update.
+ */
+export async function countAdoptedBetween(from: Date, to: Date): Promise<number> {
+  try {
+    const response = await client.request(
+      readItems("animals", {
+        fields: ["id"],
+        // The SDK types dates as values that cannot be compared; Directus can
+        filter: {
+          status: { _eq: "adopted" },
+          date_updated: { _gte: from.toISOString(), _lt: to.toISOString() },
+        } as never,
+        limit: -1,
+      }),
+    );
+    return response.length;
+  } catch (error) {
+    console.error("Error counting adoptions", error);
+    return 0;
+  }
+}
+
 export async function getDogsCounts(): Promise<DogStatusCount> {
   const response = await client.request(
     readItems("animals", {
