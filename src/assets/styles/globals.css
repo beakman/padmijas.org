@@ -412,3 +412,12 @@ button[aria-disabled="true"]:hover {
 html[data-past-top] {
   background-color: theme("colors.ink");
 }
+
+/* On a phone, a dog's profile has a bar fixed at the bottom. The footer grows
+   under it, so the room it needs is dark like the footer and not white. */
+@media (max-width: 767px) {
+  body:has(adopt-bar) > footer,
+  body:has(adopt-bar) footer.bg-ink {
+    padding-bottom: 6rem;
+  }
+}
