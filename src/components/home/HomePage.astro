@@ -292,7 +292,7 @@ const contactPath = t(uiStrings.contactHref);
           {helpCardsWithPaths.map(({ title, text, href, drawing }, index) => (
             <li class={`way w${index}`}>
               <a href={href}>
-                <img src={drawing.src} alt="" width={drawing.width} height={drawing.height} loading="lazy" />
+                <img src={drawing.src} alt="" width={drawing.width} height={drawing.height} loading="lazy" data-drawing-of={href} />
                 <h3>{title}</h3>
                 {text && <p>{text}</p>}
                 <span class="go" aria-hidden="true">

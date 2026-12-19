@@ -1,9 +1,13 @@
 ---
 /**
- * The photo of a dog travels between its card and its profile. Only that photo
- * is named, and any other navigation stays instant. It runs inline in the head
- * because `pagereveal` fires before deferred scripts. Browsers without support
- * just change the page. When the photo arrives on a page, <html> gets
+ * Transitions between pages. Every navigation crossfades softly (see
+ * globals.css), and two things travel to their place:
+ * - the photo of a dog, between its card and its profile;
+ * - the drawing of a way to help, between its card and its page. Both ends
+ *   are marked with data-drawing-of, set to the address of the page.
+ * It runs inline in the head because `pagereveal` fires before deferred
+ * scripts. Browsers without support just change the page, and with reduced
+ * motion nothing moves. When the photo arrives on a page, <html> gets
  * `data-photo-arrival`, so that page can keep its own entrances still.
  */
 ---
@@ -39,22 +43,45 @@
           ),
         ].find(isOnScreen);
 
-      if (reduceMotion || !photo) {
+      if (reduceMotion) {
         transition.skipTransition();
         return false;
       }
+      if (!photo) return false;
       const clear = () => (photo.style.viewTransitionName = "");
       photo.style.viewTransitionName = "dog-photo";
       transition.finished.then(clear, clear);
       return true;
     };
 
+    // The drawing that belongs to a page, on whichever side is on screen
+    const DRAWING_KEY = "drawing-transition";
+    const nameDrawing = (transition, path) => {
+      const drawing =
+        path &&
+        [...document.querySelectorAll(`[data-drawing-of="${CSS.escape(path)}"]`)].find(isOnScreen);
+      if (!transition || !drawing) return false;
+      const clear = () => (drawing.style.viewTransitionName = "");
+      drawing.style.viewTransitionName = "page-drawing";
+      transition.finished.then(clear, clear);
+      return true;
+    };
+    const pathOf = (url) => url && new URL(url).pathname;
+
     window.addEventListener("pageswap", (event) => {
-      animatePhoto(
-        event.viewTransition,
-        location.href,
-        event.activation?.entry?.url,
+      const to = event.activation?.entry?.url;
+      if (animatePhoto(event.viewTransition, location.href, to)) return;
+      // Leaving for a page whose drawing is here, or leaving that page
+      const target = [pathOf(to), location.pathname].find((path) =>
+        document.querySelector(`[data-drawing-of="${CSS.escape(path ?? "")}"]`),
       );
+      try {
+        if (target && nameDrawing(event.viewTransition, target)) {
+          sessionStorage.setItem(DRAWING_KEY, target);
+        } else {
+          sessionStorage.removeItem(DRAWING_KEY);
+        }
+      } catch {}
     });
     window.addEventListener("pagereveal", (event) => {
       const arrives = animatePhoto(
@@ -63,6 +90,13 @@
         location.href,
       );
       document.documentElement.toggleAttribute("data-photo-arrival", arrives);
+      // The other end of a drawing that left the previous page
+      let target = null;
+      try {
+        target = sessionStorage.getItem(DRAWING_KEY);
+        sessionStorage.removeItem(DRAWING_KEY);
+      } catch {}
+      if (!arrives && target) nameDrawing(event.viewTransition, target);
     });
   })();
 </script>

@@ -249,14 +249,47 @@
   }
 }
 
-/* From the dog list to the profile and back, the photo travels to its place.
-   DogPhotoTransition.astro decides which navigations animate. */
+/* Between pages, the old one fades out quickly and the new one fades in; the
+   header stays still. The photo of a dog and the drawing of a way to help
+   travel to their place (DogPhotoTransition.astro decides when). */
 @view-transition {
   navigation: auto;
 }
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: 120ms var(--ease-out) both page-out;
+}
 ::view-transition-new(root) {
-  animation-duration: 200ms;
+  animation: 220ms var(--ease-out) both page-in;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
+}
+/* The header is not sticky: after scrolling, it would slide in from above */
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(page-drawing) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-in-out);
+}
+/* Same picture on both ends: only the new one is shown, and it scales */
+::view-transition-old(page-drawing) {
+  display: none;
+}
+::view-transition-new(page-drawing) {
+  animation: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 ::view-transition-group(dog-photo) {
   animation-duration: 300ms;

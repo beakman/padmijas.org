@@ -84,7 +84,7 @@ const updated = data.updated
       </div>
       {drawing && (
         <div class="picture" aria-hidden="true">
-          <Image src={drawing} alt="" loading="eager" />
+          <Image src={drawing} alt="" loading="eager" data-drawing-of={page.path} />
         </div>
       )}
     </section>
@@ -327,13 +327,13 @@ const updated = data.updated
   .prose-pad :global(ul > li)::before {
     content: "";
     position: absolute;
-    left: 2px;
+    left: 4px;
     top: 0.62em;
-    width: 12px;
-    height: 12px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
-    background: var(--y);
-    box-shadow: 0 0 0 2px var(--ink);
+    /* The same purple as the numbers of ordered lists and the links */
+    background: var(--pu);
   }
   .prose-pad :global(ol) {
     padding-left: 1.4em;
@@ -483,9 +483,9 @@ const updated = data.updated
       padding-left: 26px;
     }
     .prose-pad :global(ul > li)::before {
-      top: 0.6em;
-      width: 10px;
-      height: 10px;
+      top: 0.62em;
+      width: 7px;
+      height: 7px;
     }
     .cta-phone {
       margin-top: 44px;
