@@ -1,3 +1,83 @@
+/*
+ * While Figtree downloads, the text shows in a system font with Figtree's
+ * measurements, so nothing moves when Figtree arrives. The numbers come from
+ * the font files, measured over the Spanish text of the site; regenerate
+ * them if the font changes. Arial covers desktops and iPhones, Roboto
+ * covers Android.
+ */
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 100 549;
+  size-adjust: 99.45%;
+  ascent-override: 95.52%;
+  descent-override: 25.14%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 550 649;
+  size-adjust: 94.39%;
+  ascent-override: 100.65%;
+  descent-override: 26.49%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 650 749;
+  size-adjust: 95.33%;
+  ascent-override: 99.65%;
+  descent-override: 26.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 750 900;
+  size-adjust: 96.6%;
+  ascent-override: 98.35%;
+  descent-override: 25.88%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 549;
+  size-adjust: 100.18%;
+  ascent-override: 94.83%;
+  descent-override: 24.95%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 550 649;
+  size-adjust: 100.59%;
+  ascent-override: 94.44%;
+  descent-override: 24.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 650 749;
+  size-adjust: 101.6%;
+  ascent-override: 93.51%;
+  descent-override: 24.61%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 750 900;
+  size-adjust: 102.95%;
+  ascent-override: 92.28%;
+  descent-override: 24.28%;
+  line-gap-override: 0%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -86,6 +166,10 @@
   }
   html {
     @apply scroll-smooth;
+    /* The space for the scrollbar is kept from the start, so the page does not
+       move sideways when it grows long enough to scroll (Windows, and Macs
+       with scrollbars always shown) */
+    scrollbar-gutter: stable;
   }
   body {
     @apply bg-background text-foreground antialiased;

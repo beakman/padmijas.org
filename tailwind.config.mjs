@@ -6,11 +6,11 @@ export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     fontFamily: {
-      'sans': ['Figtree', 'system-ui', 'sans-serif'],
+      'sans': ['Figtree', '"Figtree Fallback"', '"Figtree Fallback Roboto"', 'system-ui', 'sans-serif'],
       'serif': ['serif'],
       'mono': ['ui-monospace'],
-      'heading': ['Figtree', 'system-ui', 'sans-serif'],
-      'body': ['Figtree', 'system-ui', 'sans-serif'],
+      'heading': ['Figtree', '"Figtree Fallback"', '"Figtree Fallback Roboto"', 'system-ui', 'sans-serif'],
+      'body': ['Figtree', '"Figtree Fallback"', '"Figtree Fallback Roboto"', 'system-ui', 'sans-serif'],
     },
     extend: {
       animation: {
