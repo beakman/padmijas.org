@@ -13,7 +13,7 @@ export const MAP_EMBED_URL =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3205.9646757118107!2d-4.644343826634623!3d36.53084658284082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd72e21cc7b12561%3A0x1b6458cf08dfe4b!2sP.A.D%20-%20Proteccion%20de%20Animales%20Domesticos!5e0!3m2!1ses!2ses!4v1694367259717!5m2!1ses!2ses";
 
 export const homeCopy = {
-  welcome: { es: "Bienvenido al PAD", en: "Welcome to PAD" },
+  welcome: { es: "Te damos la bienvenida a PAD", en: "Welcome to PAD" },
   // The words between the stars go in purple
   title: { es: "Adopta *un perro*", en: "Adopt *a dog*" },
   dogsToday: {
@@ -57,11 +57,11 @@ export const homeCopy = {
   },
   openDaysTitle: {
     es: "Días a la semana que abrimos",
-    en: "Days a week we are open",
+    en: "Days a week we're open",
   },
 
   dogsEyebrow: { es: "Nuestros perros", en: "Our dogs" },
-  dogsTitle: { es: "Te están esperando", en: "They are waiting for you" },
+  dogsTitle: { es: "Te están esperando", en: "They're waiting for you" },
   allDogs: { es: "Ver todos los perros", en: "See all the dogs" },
 
   stepsEyebrow: { es: "Adoptar", en: "Adopt" },
@@ -77,14 +77,14 @@ export const homeCopy = {
       title: { es: "Conócelo", en: "Meet them" },
       text: {
         es: "Mira quién está en adopción y ven a verlo. Abrimos todos los días de la semana.",
-        en: "See who is up for adoption and come and see them. We are open every day of the week.",
+        en: "See who is up for adoption and come and see them. We're open every day of the week.",
       },
     },
     {
       title: { es: "Piénsalo bien", en: "Think it over" },
       text: {
         es: "Es un acto de amor, pero sobre todo de responsabilidad: son 10 o 15 años juntos.",
-        en: "It is an act of love, but above all of responsibility: 10 or 15 years together.",
+        en: "It's an act of love, but above all of responsibility: 10 or 15 years together.",
       },
     },
     {

@@ -83,12 +83,12 @@ export const uiStrings = {
 
 export const contactForm = {
   successMessage: {
-    en: "Thank you for your message. We will get back to you soon.",
-    es: "Gracias por tu mensaje. Te contactaremos pronto.",
+    en: "Message sent. We'll reply by email as soon as we can.",
+    es: "Mensaje enviado. Te contestaremos por correo lo antes posible.",
   },
   errorMessage: {
-    en: "Something went wrong. Please try again or write to us at padmijas@gmail.com.",
-    es: "Algo salió mal. Por favor, inténtalo de nuevo o escríbenos a padmijas@gmail.com.",
+    en: "We couldn't send your message. Try again in a few minutes, or email us at padmijas@gmail.com.",
+    es: "No hemos podido enviar tu mensaje. Inténtalo de nuevo en unos minutos o escríbenos a padmijas@gmail.com.",
   },
   nameLabel: {
     en: "Name",
@@ -111,24 +111,24 @@ export const contactForm = {
     es: "Enviar mensaje",
   },
   errorInvalidName: {
-    en: "Please enter your name.",
-    es: "Por favor, introduce tu nombre.",
+    en: "Enter your name.",
+    es: "Escribe tu nombre.",
   },
   errorInvalidEmail: {
-    en: "Email is not valid.",
-    es: "El correo electrónico no es válido.",
+    en: "Check your email address: it should look like name@example.com.",
+    es: "Revisa el correo: debe ser como nombre@ejemplo.com.",
   },
   errorInvalidMessage: {
-    en: "Your message is too short or too long.",
-    es: "Tu mensaje es demasiado corto o demasiado largo.",
+    en: "Write a message of at least 3 characters.",
+    es: "Escribe un mensaje de al menos 3 caracteres.",
   },
   errorInvalidCaptcha: {
-    en: "We could not verify that you are not a robot. Please try again or write to us at padmijas@gmail.com.",
+    en: "We couldn't check that you're not a robot. Try again, or email us at padmijas@gmail.com.",
     es: "No hemos podido verificar que no eres un robot. Inténtalo de nuevo o escríbenos a padmijas@gmail.com.",
   },
   errorInvalidDisclaimer: {
-    en: "Please accept to continue.",
-    es: "Debes aceptarlo para continuar.",
+    en: "Accept the privacy policy to send your message.",
+    es: "Acepta la política de privacidad para enviar el mensaje.",
   },
   disclaimer: {
     en: "I have read and accept the {link}privacy policy{/link}.",
@@ -177,7 +177,7 @@ export const contactPage = {
   title: { es: "Escríbenos", en: "Write to us" },
   lead: {
     es: "Para adoptar, ser casa de acogida, colaborar o resolver cualquier duda. Te contestamos por correo.",
-    en: "To adopt, foster, help or ask anything. We will answer by email.",
+    en: "To adopt, foster, help or ask anything. We'll reply by email.",
   },
   formLabel: { es: "Formulario de contacto", en: "Contact form" },
   otherWays: { es: "Otras formas de contactar", en: "Other ways to reach us" },
@@ -204,7 +204,7 @@ export const petCard = {
 export const dogCard = {
   noPhoto: {
     en: "Photo coming soon",
-    es: "Pronto, su foto",
+    es: "Foto muy pronto",
   },
   reservedFemale: {
     en: "Reserved",
@@ -330,7 +330,7 @@ export const dogProfile = {
   meetMale: { es: "Ven a conocerlo", en: "Come and meet him" },
   fee: {
     es: "Adoptar cuesta {fee} € e incluye vacunas, desparasitación, castración, microchip y pasaporte.",
-    en: "Adopting costs {fee} € and includes vaccines, deworming, neutering, microchip and passport.",
+    en: "Adopting costs €{fee} and includes vaccines, deworming, neutering, microchip and passport.",
   },
   adoptedNote: {
     es: "{name} ya tiene familia. Mira quién sigue esperando.",
@@ -355,14 +355,14 @@ export const dogProfile = {
   meetStepMale: { es: "Conócelo", en: "Meet him" },
   meetStepTextFemale: {
     es: "Ven a verla al refugio y sal a pasear con ella. Abrimos todos los días de la semana.",
-    en: "Come to the shelter and go for a walk with her. We are open every day of the week.",
+    en: "Come to the shelter and go for a walk with her. We're open every day of the week.",
   },
   meetStepTextMale: {
     es: "Ven a verlo al refugio y sal a pasear con él. Abrimos todos los días de la semana.",
-    en: "Come to the shelter and go for a walk with him. We are open every day of the week.",
+    en: "Come to the shelter and go for a walk with him. We're open every day of the week.",
   },
   moreEyebrow: { es: "Nuestros perros", en: "Our dogs" },
-  moreTitle: { es: "También te esperan", en: "They are waiting too" },
+  moreTitle: { es: "También te esperan", en: "They're waiting too" },
   allDogs: { es: "Ver todos los perros", en: "See all the dogs" },
   adoptShort: { es: "Adoptar", en: "Adopt" },
 };
@@ -401,7 +401,7 @@ export const dogList = {
     es: "Perros en adopción",
   },
   description: {
-    en: "They all live at our shelter, and you can come and meet them any day. Tell us about your home and your routine, and we will help you find the one that fits you best.",
+    en: "They all live at our shelter, and you can come and meet them any day. Tell us about your home and your routine, and we'll help you find the one that fits you best.",
     es: "Todos viven en nuestro refugio y puedes venir a conocerlos cualquier día. Cuéntanos cómo es tu casa y tu día a día, y te ayudamos a encontrar el que mejor encaja contigo.",
   },
   searchLabel: {
@@ -437,7 +437,7 @@ export const dogList = {
     es: "¿No sabes cuál?",
   },
   notSureText: {
-    en: "Come to the shelter and we will help you find the one that fits your home and your pace.",
+    en: "Come to the shelter and we'll help you find the one that fits your home and your pace.",
     es: "Ven al refugio y te ayudamos a encontrar el que encaja con tu casa y tu ritmo.",
   },
   notSureLink: {
@@ -449,12 +449,12 @@ export const dogList = {
     es: "¿No puedes adoptar?",
   },
   cantAdoptText: {
-    en: "Become a foster home. Some time in your home changes everything.",
-    es: "Hazte casa de acogida. Un tiempo en tu casa le cambia todo.",
+    en: "Become a foster home. A few weeks in a home change a dog's life.",
+    es: "Hazte casa de acogida. Unas semanas en una casa le cambian la vida a un perro.",
   },
   cantAdoptLink: {
-    en: "Learn more",
-    es: "Saber más",
+    en: "Become a foster home",
+    es: "Ser casa de acogida",
   },
 };
 
@@ -473,11 +473,11 @@ export const errorPage = {
     eyebrow: { es: "Error 404", en: "Error 404" },
     title: {
       es: "No encontramos esta página",
-      en: "We cannot find this page",
+      en: "We can't find this page",
     },
     description: {
       es: "Puede que la dirección haya cambiado o que el perro que buscas ya tenga un hogar.",
-      en: "The address may have changed, or the dog you are looking for may already have a home.",
+      en: "The address may have changed, or the dog you're looking for may already have a home.",
     },
   },
   500: {
@@ -485,14 +485,14 @@ export const errorPage = {
     title: { es: "Algo no ha ido bien", en: "Something went wrong" },
     description: {
       es: "Inténtalo de nuevo en unos minutos.",
-      en: "Please try again in a few minutes.",
+      en: "Try again in a few minutes.",
     },
   },
-  dogs: { es: "Nuestros perros", en: "Our dogs" },
+  dogs: { es: "Ver los perros", en: "See the dogs" },
   home: { es: "Ir a la portada", en: "Go to the home page" },
   retry: { es: "Volver a intentarlo", en: "Try again" },
   writeToUs: { es: "Si sigue pasando, escríbenos a", en: "If it keeps happening, write to us at" },
-  waiting: { es: "Te están esperando", en: "They are waiting for you" },
+  waiting: { es: "Te están esperando", en: "They're waiting for you" },
   allDogs: { es: "Ver todos los perros", en: "See all the dogs" },
 };
 
@@ -506,16 +506,16 @@ export const faqPage = {
     en: "Answers to your questions about adoption, volunteering and how to support PAD, the animal shelter of Mijas Costa.",
   },
   eyebrow: { es: "Preguntas frecuentes", en: "Frequently asked questions" },
-  title: { es: "Despeja tus dudas", en: "Clear up your doubts" },
+  title: { es: "Despeja tus dudas", en: "Got questions?" },
   lead: {
-    es: "Lo que más nos preguntáis sobre adoptar y ayudar. Si tu duda no está aquí, escríbenos y te contestamos.",
-    en: "What you ask us most about adopting and helping. If your question is not here, write to us and we will answer.",
+    es: "Las dudas más habituales sobre adoptar y ayudar. Si la tuya no está aquí, escríbenos.",
+    en: "The most common questions about adopting and helping. If yours isn't here, write to us.",
   },
   asideLabel: { es: "Si te queda alguna duda", en: "If you still have a question" },
-  notHereTitle: { es: "¿No está tu pregunta?", en: "Is your question not here?" },
+  notHereTitle: { es: "¿No está tu pregunta?", en: "Can't find your question?" },
   notHereText: {
     es: "Escríbenos por correo o por mensaje privado en Instagram o Facebook, y te contestamos.",
-    en: "Write to us by email or with a private message on Instagram or Facebook, and we will answer.",
+    en: "Write to us by email or send a private message on Instagram or Facebook, and we'll reply.",
   },
   writeToUs: { es: "Escríbenos", en: "Write to us" },
   visitTitle: { es: "Pásate por el refugio", en: "Drop by the shelter" },
@@ -544,17 +544,17 @@ export const eventsPage = {
   },
   metaDescription: {
     es: "Eventos solidarios de PAD, la protectora de animales de Mijas Costa: conciertos, mercadillos y jornadas para ayudar a nuestros perros a encontrar un hogar.",
-    en: "Charity events of PAD, the animal shelter of Mijas Costa: concerts, markets and days out to help our dogs find a home.",
+    en: "Charity events of PAD, the animal shelter of Mijas Costa: concerts, charity markets and open days to help our dogs find a home.",
   },
   eyebrow: { es: "Eventos", en: "Events" },
   title: { es: "Eventos solidarios", en: "Charity events" },
   lead: {
     es: "Conciertos, mercadillos y jornadas para ayudar a nuestros perros. Ven, pásalo bien y échales una mano.",
-    en: "Concerts, markets and days out to help our dogs. Come, have a good time and lend them a hand.",
+    en: "Concerts, charity markets and open days to help our dogs. Come, have a good time and lend them a hand.",
   },
   upcoming: { es: "Próximos eventos", en: "Upcoming events" },
   past: { es: "Eventos anteriores", en: "Past events" },
-  directions: { es: "Cómo llegar", en: "Directions" },
+  directions: { es: "Cómo llegar", en: "Get directions" },
   addToCalendar: { es: "Añadir al calendario", en: "Add to calendar" },
   emptyTitle: {
     es: "Ahora no hay ningún evento a la vista",

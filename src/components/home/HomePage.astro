@@ -197,7 +197,8 @@ const contactPath = t(uiStrings.contactHref);
   <section class="stats" aria-label={t(copy.statsLabel)}>
     <ul class="container-wide">
       <li class="stat purple">
-        <b>{ADOPTION_FEE}<span class="unit">€</span></b>
+        {/* English writes €250, Spanish 250 € */}
+        <b>{locale === "en" && <span class="unit before">€</span>}{ADOPTION_FEE}{locale !== "en" && <span class="unit">€</span>}</b>
         <h2>{t(copy.feeTitle)}</h2>
         <p>{t(copy.feeText)}</p>
       </li>
@@ -577,6 +578,9 @@ const contactPath = t(uiStrings.contactHref);
     line-height: 0.8;
     letter-spacing: -0.06em;
     color: var(--pu);
+  }
+  .stat .unit.before {
+    margin: 0 0.05em 0 0;
   }
   .stat .unit {
     margin-left: 0.1em;
