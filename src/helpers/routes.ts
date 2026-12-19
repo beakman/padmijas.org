@@ -8,7 +8,7 @@ export const PAGES: AlternatePaths[] = [
   { es: "/es/voluntariado/", en: "/en/volunteer/" },
   { es: "/es/contacto/", en: "/en/contact/" },
   { es: "/es/preguntas-frecuentes/", en: "/en/faq/" },
-  { es: "/es/eventos/" },
+  { es: "/es/eventos/", en: "/en/events/" },
 ];
 /** How the menu and the breadcrumbs call them, in the order of PAGES */
 export const PAGE_NAMES: AlternatePaths[] = [
@@ -17,7 +17,7 @@ export const PAGE_NAMES: AlternatePaths[] = [
   { es: "Voluntariado", en: "Volunteer" },
   { es: "Contacto", en: "Contact" },
   { es: "Preguntas frecuentes", en: "FAQ" },
-  { es: "Eventos solidarios" },
+  { es: "Eventos solidarios", en: "Charity events" },
 ];
 
 const DOG_PROFILE = /^\/(?:es\/nuestros-perros|en\/our-dogs)\/([^/]+)\/$/;
@@ -35,17 +35,6 @@ export function getAlternatePaths(pathname: string): AlternatePaths {
   return PAGES.find((page) => Object.values(page).includes(path)) ?? {};
 }
 
-/** The addresses of a page from Directus */
-export const getPageAlternates = (
-  translations: Array<{ languages_code: string; slug: string }>,
-): AlternatePaths =>
-  Object.fromEntries(
-    translations.map(({ languages_code, slug }) => [
-      languages_code,
-      `/${languages_code}/${slug}/`,
-    ]),
-  );
-
 /** Home > section > page. The last one only when `name` is given. */
 export function getBreadcrumbs(pathname: string, lang: string, name?: string) {
   const path = normalizePath(pathname);
@@ -59,3 +48,6 @@ export function getBreadcrumbs(pathname: string, lang: string, name?: string) {
   const isSection = sections.some((section) => section.path === path);
   return isSection || !name ? sections : [...sections, { name, path }];
 }
+
+/** Where the events are listed, in each language */
+export const getEventsPath = (lang: string) => (lang === "en" ? "/en/events/" : "/es/eventos/");

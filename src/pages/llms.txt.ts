@@ -4,15 +4,15 @@
  * */
 import type { APIRoute } from "astro";
 import { getDogs } from "@/api/dogs";
-import { getFaqs } from "@/api/faq";
-import { getOpeningHours } from "@/api/globals";
-import { getPages } from "@/api/pages";
+import { getFaqs } from "@/content/faq";
+import { getContentPages } from "@/content/pages";
+import { OPENING_HOURS } from "@/content/settings";
 import { homeCopy } from "@/components/home/copy";
 import { SITE_DESCRIPTION } from "@/consts";
 import { formatDogFacts } from "@/helpers/dog-facts.ts";
 import { getDogPath } from "@/helpers/dog.ts";
 import { formatOpeningSchedule } from "@/helpers/opening-hours.ts";
-import { getPageAlternates, PAGE_NAMES, PAGES } from "@/helpers/routes.ts";
+import { PAGE_NAMES, PAGES } from "@/helpers/routes.ts";
 import { useTranslations } from "@/i18n";
 
 export const prerender = false;
@@ -21,12 +21,12 @@ const t = useTranslations("es");
 const toLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 export const GET: APIRoute = async ({ site }) => {
-  const [pages, faqs, openingHours, dogs] = await Promise.all([
-    getPages().catch(() => []),
-    getFaqs("es").catch(() => []),
-    getOpeningHours("es"),
+  const [pages, dogs] = await Promise.all([
+    getContentPages(),
     getDogs({ status: { _in: ["published", "reserved"] } }),
   ]);
+  const faqs = getFaqs("es");
+  const openingHours = OPENING_HOURS;
   const toLink = (name: string, path: string, text?: string) =>
     `- [${toLine(name)}](${new URL(path, site).href})${text ? `: ${toLine(text)}` : ""}`;
 
@@ -36,15 +36,9 @@ export const GET: APIRoute = async ({ site }) => {
       const name = PAGE_NAMES[index][lang];
       return path && name ? [toLink(name, path)] : [];
     }),
-    ...pages.flatMap((page) => {
-      const translation = page.translations.find(
-        ({ languages_code }) => languages_code === lang,
-      );
-      const path = getPageAlternates(page.translations)[lang];
-      return translation && path
-        ? [toLink(translation.title, path, translation.description)]
-        : [];
-    }),
+    ...pages
+      .filter((page) => page.lang === lang)
+      .map(({ data, path }) => toLink(data.title, path, data.description)),
   ];
 
   const sections = [
@@ -63,8 +57,8 @@ export const GET: APIRoute = async ({ site }) => {
     faqs.length > 0 &&
       [
         "## Preguntas frecuentes",
-        ...faqs.flatMap(({ translations: [faq] }) =>
-          faq ? [`### ${toLine(faq.question)}`, toLine(faq.answer)] : [],
+        ...faqs.flatMap((faq) =>
+          [`### ${toLine(faq.question)}`, toLine(faq.answer)],
         ),
       ].join("\n\n"),
     dogs.length > 0 &&

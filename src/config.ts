@@ -9,54 +9,47 @@ export const siteMeta = {
   twitterAccount: "@protectora_pad",
 };
 
+/** The menu of the header. The button "Adoptar" goes apart, see Navbar.astro */
 export const mainMenu: MenuItemProps[] = [
   {
-    name: {
-      en: "Home",
-      es: "Inicio",
-    },
-    href: {
-      es: "/",
-      en: "/",
-    },
+    name: { es: "Nuestros perros", en: "Our dogs" },
+    href: { es: "/nuestros-perros/", en: "/our-dogs/" },
   },
   {
-    name: {
-      en: "Our dogs",
-      es: "Nuestros perros",
-    },
-    href: {
-      en: "/our-dogs/",
-      es: "/nuestros-perros/",
-    },
+    name: { es: "Ayudar", en: "Help" },
+    href: { es: "/voluntariado/", en: "/volunteer/" },
   },
   {
-    name: {
-      es: "Voluntariado",
-      en: "Volunteer",
-    },
-    href: {
-      es: "/voluntariado/",
-      en: "/volunteer/",
-    },
+    name: { es: "Visítanos", en: "Visit us" },
+    href: { es: "/contacto/", en: "/contact/" },
+  },
+];
+
+/** Only in the menu of phones, under the main one */
+export const moreMenu: MenuItemProps[] = [
+  {
+    name: { es: "Cómo adoptar", en: "How to adopt" },
+    href: { es: "/quiero-adoptar/", en: "/i-want-to-adopt/" },
   },
   {
-    name: {
-      es: "Contacto",
-      en: "Contact",
-    },
-    href: {
-      es: "/contacto/",
-      en: "/contact/",
-    },
+    name: { es: "Preguntas frecuentes", en: "FAQ" },
+    href: { es: "/preguntas-frecuentes/", en: "/faq/" },
+  },
+  {
+    name: { es: "Eventos", en: "Events" },
+    href: { es: "/eventos/", en: "/events/" },
+  },
+  {
+    name: { es: "Donar", en: "Donate" },
+    href: { es: "/donaciones/", en: "/donations/" },
   },
 ];
 
 export const socialLinks = [
   {
-    name: "X",
-    href: "https://x.com/protectora_pad",
-    icon: "tabler:brand-x",
+    name: "Instagram",
+    href: "https://www.instagram.com/protectora_pad_mijascosta/",
+    icon: "tabler:brand-instagram",
   },
   {
     name: "Facebook",
@@ -64,146 +57,83 @@ export const socialLinks = [
     icon: "tabler:brand-facebook",
   },
   {
-    name: "Instagram",
-    href: "https://www.instagram.com/protectora_pad_mijascosta/",
-    icon: "tabler:brand-instagram",
+    name: "X",
+    href: "https://x.com/protectora_pad",
+    icon: "tabler:brand-x",
   },
 ];
 
 export const footerLinks: FooterItemsProps[] = [
   {
-    section: {
-      en: "Links of interest",
-      es: "Enlaces de interés",
-    },
+    section: { es: "Adoptar", en: "Adopt" },
     items: [
       {
-        text: {
-          en: "Sitemap",
-          es: "Mapa del sitio",
-        },
-        href: {
-          en: "https://padmijas.org/sitemap.xml",
-          es: "https://padmijas.org/sitemap.xml",
-        },
+        text: { es: "Nuestros perros", en: "Our dogs" },
+        href: { es: "/nuestros-perros/", en: "/our-dogs/" },
         type: "link",
-        target: "_self",
       },
       {
-        text: {
-          en: "FAQ",
-          es: "Preguntas frecuentes",
-        },
-        href: {
-          en: "/faq/",
-          es: "/preguntas-frecuentes/",
-        },
+        text: { es: "Cómo adoptar", en: "How to adopt" },
+        href: { es: "/quiero-adoptar/", en: "/i-want-to-adopt/" },
         type: "link",
-        target: "_self",
       },
       {
-        text: {
-          en: "Donations",
-          es: "Donaciones",
-        },
-        href: {
-          en: "/donations/",
-          es: "/donaciones/",
-        },
+        text: { es: "Visítanos", en: "Visit us" },
+        href: { es: "/contacto/", en: "/contact/" },
         type: "link",
-        target: "_self",
       },
     ],
   },
   {
-    section: {
-      en: "Legal",
-      es: "Legal",
-    },
+    section: { es: "Enlaces de interés", en: "Links of interest" },
     items: [
       {
-        text: {
-          en: "Privacy Policy",
-          es: "Política de privacidad",
-        },
-        href: {
-          en: "/privacy-policy/",
-          es: "/politica-de-privacidad/",
-        },
+        text: { es: "Preguntas frecuentes", en: "FAQ" },
+        href: { es: "/preguntas-frecuentes/", en: "/faq/" },
         type: "link",
-        target: "_self",
       },
       {
-        text: {
-          en: "Accesibility",
-          es: "Accesibilidad",
-        },
-        href: {
-          en: "/accesibility/",
-          es: "/accesibilidad/",
-        },
+        text: { es: "Eventos", en: "Events" },
+        href: { es: "/eventos/", en: "/events/" },
         type: "link",
-        target: "_self",
+      },
+      {
+        text: { es: "Donaciones", en: "Donations" },
+        href: { es: "/donaciones/", en: "/donations/" },
+        type: "link",
+      },
+      {
+        text: { es: "Mapa del sitio", en: "Sitemap" },
+        href: { es: "/sitemap.xml", en: "/sitemap.xml" },
+        type: "link",
       },
     ],
   },
   {
-    section: {
-      en: "Social",
-      es: "Social",
-    },
+    section: { es: "Legal", en: "Legal" },
     items: [
       {
-        text: {
-          en: "Instagram",
-          es: "Instagram",
-        },
-        href: {
-          en: "https://www.instagram.com/protectora_pad_mijascosta/",
-          es: "https://www.instagram.com/protectora_pad_mijascosta/",
-        },
-        icon: "tabler:brand-instagram",
-        type: "icon",
-        target: "_blank",
+        text: { es: "Política de privacidad", en: "Privacy Policy" },
+        href: { es: "/politica-de-privacidad/", en: "/privacy-policy/" },
+        type: "link",
       },
       {
-        text: {
-          en: "Facebook",
-          es: "Facebook",
-        },
-        href: {
-          en: "https://www.facebook.com/PADmijas",
-          es: "https://www.facebook.com/PADmijas",
-        },
-        icon: "tabler:brand-facebook",
-        type: "icon",
-        target: "_blank",
+        text: { es: "Accesibilidad", en: "Accessibility" },
+        href: { es: "/accesibilidad/", en: "/accesibility/" },
+        type: "link",
       },
     ],
   },
   {
-    section: {
-      en: "Contact",
-      es: "Contacto",
-    },
+    section: { es: "Contacto", en: "Contact" },
     items: [
       {
-        text: {
-          en: "padmijas@gmail.com",
-          es: "padmijas@gmail.com",
-        },
-        href: {
-          en: "mailto:padmijas@gmail.com",
-          es: "mailto:padmijas@gmail.com",
-        },
+        text: { es: "padmijas@gmail.com", en: "padmijas@gmail.com" },
+        href: { es: "mailto:padmijas@gmail.com", en: "mailto:padmijas@gmail.com" },
         type: "link",
-        target: "_self",
       },
       {
-        text: {
-          en: `${ADDRESS_LINE} (Behind the RoyalVet Veterinary Hospital)`,
-          es: `${ADDRESS_LINE} (Detrás del Hospital Veterinario RoyalVet)`,
-        },
+        text: { es: ADDRESS_LINE, en: ADDRESS_LINE },
         type: "text",
       },
     ],

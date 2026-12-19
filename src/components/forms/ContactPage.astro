@@ -1,0 +1,309 @@
+---
+/** The form, and around it the other ways to reach the shelter */
+import { Icon } from "astro-icon/components";
+import { getFaqs } from "@/content/faq";
+import { OPENING_HOURS } from "@/content/settings";
+import ContactForm from "@/components/forms/ContactForm.astro";
+import Button from "@/components/forms/Button.astro";
+import { GOOGLE_MAPS_URL, homeCopy } from "@/components/home/copy";
+import MapEmbed from "@/components/ui/MapEmbed.astro";
+import PageHeader from "@/components/ui/PageHeader.astro";
+import { socialLinks } from "@/config";
+import { contactPage as copy } from "@/consts";
+import type { ContactResult } from "@/helpers/contact.ts";
+import {
+  formatOpeningRows,
+  formatOtherSeason,
+  getSeason,
+} from "@/helpers/opening-hours.ts";
+import { useTranslations, type Lang } from "@/i18n";
+
+interface Props {
+  action: string;
+  result: ContactResult | null;
+  sent: boolean;
+}
+
+const { action, result, sent } = Astro.props;
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+
+const openingHours = OPENING_HOURS;
+const faqs = getFaqs(locale);
+const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
+const otherSeason = formatOtherSeason(locale, openingHours);
+const HANDLES: Record<string, string> = {
+  Instagram: "@protectora_pad_mijascosta",
+  Facebook: "PADmijas",
+  X: "@protectora_pad",
+};
+---
+
+<main class="page contact">
+  <div class="container-wide">
+    <PageHeader eyebrow={t(copy.eyebrow)} title={t(copy.title)} lead={t(copy.lead)} />
+
+    <div class="layout">
+      <ContactForm action={action} result={result} sent={sent} />
+
+      <aside aria-label={t(copy.otherWays)} data-appear-group>
+        <section class="box purple" aria-labelledby="come-title">
+          <h2 id="come-title"><Icon name="tabler:map-pin" class="h-[22px] w-[22px]" aria-hidden="true" />{t(copy.comeTitle)}</h2>
+          <p>{t(homeCopy.visitAddress)}</p>
+          <MapEmbed title={t(homeCopy.mapTitle)} class="contact-map" />
+          <Button href={GOOGLE_MAPS_URL} variant="yellow" size="lg">
+            <Icon name="tabler:route" class="h-5 w-5" aria-hidden="true" />
+            {t(homeCopy.directions)}
+          </Button>
+        </section>
+
+        <section class="box white" aria-labelledby="hours-title">
+          <h2 id="hours-title"><Icon name="tabler:clock" class="h-[22px] w-[22px]" aria-hidden="true" />{t(copy.hoursTitle)}</h2>
+          <dl>
+            {hourRows.map(({ days, times }) => (
+              <div><dt>{days}</dt><dd>{times}</dd></div>
+            ))}
+          </dl>
+          {otherSeason && <p class="note">{otherSeason}.</p>}
+        </section>
+
+        <section class="box lilac" aria-labelledby="find-title">
+          <h2 id="find-title"><Icon name="tabler:message-circle" class="h-[22px] w-[22px]" aria-hidden="true" />{t(copy.findUsTitle)}</h2>
+          <ul class="social">
+            <li>
+              <a href="mailto:padmijas@gmail.com">
+                <Icon name="tabler:mail" class="h-5 w-5" aria-hidden="true" />
+                padmijas@gmail.com
+              </a>
+            </li>
+            {socialLinks.map(({ name, href, icon }) => (
+              <li>
+                <a href={href} target="_blank" rel="noopener">
+                  <Icon name={icon} class="h-5 w-5" aria-hidden="true" />
+                  <span class="sr-only">{name}: </span>{HANDLES[name] ?? name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  {faqs.length > 0 && (
+    <section class="container-wide faq" aria-labelledby="faq-title" data-appear>
+      <div class="faq-head">
+        <h2 id="faq-title">{t(copy.faqTitle)}</h2>
+        <a class="all" href={t(copy.faqHref)}>
+          {t(copy.faqAll)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+        </a>
+      </div>
+      <ul>
+        {faqs.slice(0, 3).map((faq) => (
+          <li>
+            <a href={`${t(copy.faqHref)}#pregunta-${faq.id}`}>
+              <span>{faq.question}</span>
+              <Icon name="tabler:plus" class="h-[22px] w-[22px]" aria-hidden="true" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</main>
+
+<style>
+  .contact {
+    padding-top: 72px;
+    color: var(--ink);
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: 24px;
+    margin-top: 48px;
+    padding-bottom: 64px;
+  }
+  aside {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .box {
+    padding: 30px 30px 32px;
+    border-radius: 32px;
+  }
+  .box h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-weight: 800;
+    font-size: 26px;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+  .box p {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .purple {
+    background: var(--pu);
+    color: #fff;
+  }
+  .purple h2 :global(svg) {
+    color: var(--y);
+  }
+  .purple p {
+    color: rgba(255, 255, 255, 0.9);
+  }
+  :global(.contact-map) {
+    height: 190px;
+    margin: 20px 0;
+    border-radius: 20px;
+  }
+  .white {
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  .white h2 :global(svg),
+  .lilac h2 :global(svg) {
+    color: var(--pu);
+  }
+  dl {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  dt {
+    font-size: 15px;
+    color: var(--mute);
+  }
+  dd {
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .note {
+    margin-top: 14px;
+    font-size: 15px !important;
+    color: var(--mute);
+  }
+  .lilac {
+    background: var(--lil);
+  }
+  .social {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .social a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 16px;
+    overflow-wrap: anywhere;
+  }
+  .social :global(svg) {
+    flex: none;
+    box-sizing: content-box;
+    padding: 10px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--pu2);
+  }
+  .faq {
+    padding-block: 40px 112px;
+  }
+  .faq-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .faq h2 {
+    font-weight: 800;
+    font-size: 48px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 18px;
+    white-space: nowrap;
+  }
+  .faq ul {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .faq li a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px 28px;
+    border-radius: 22px;
+    background: var(--ys);
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .faq li a:hover {
+    background: var(--y);
+  }
+  .faq li :global(svg) {
+    flex: none;
+    color: var(--pu);
+  }
+  @container (max-width: 1000px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @container (max-width: 760px) {
+    .contact {
+      padding-top: 40px;
+    }
+    .layout {
+      gap: 14px;
+      margin-top: 28px;
+      padding-bottom: 40px;
+    }
+    .box {
+      padding: 24px 22px;
+      border-radius: 24px;
+    }
+    .box h2 {
+      font-size: 22px;
+    }
+    :global(.contact-map) {
+      height: 190px;
+    }
+    .faq {
+      padding-block: 24px 72px;
+    }
+    .faq-head {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .faq h2 {
+      font-size: 32px;
+    }
+    .faq li a {
+      padding: 18px;
+      border-radius: 18px;
+      font-size: 18px;
+    }
+  }
+</style>

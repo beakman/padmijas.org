@@ -1,24 +1,40 @@
 ---
+/**
+ * The purple line over the header. Its text and link are BANNER in
+ * src/content/settings.ts.
+ */
+import { Icon } from "astro-icon/components";
+import { BANNER } from "@/content/settings";
 import { type Lang } from "@/i18n";
-import { useTranslations } from "@/i18n";
-import { getGlobal } from "@/api/globals";
-import { uiStrings } from "@/consts";
 
 const locale = Astro.currentLocale as Lang;
-const t = useTranslations(locale);
-
-const globalInfo = await getGlobal(locale); // Added 'await' to resolve the Promise
+const lang = locale === "en" ? "en" : "es";
+const message = BANNER.message[lang];
+const href = BANNER.href?.[lang];
+const Tag = href ? "a" : "p";
 ---
 
-{globalInfo &&
-  globalInfo.translations[0] &&
-  globalInfo.translations[0].global_message && (
-    <div class="z-50 mx-auto flex h-10 w-full items-center justify-center overflow-hidden text-ellipsis whitespace-nowrap bg-purple-700 px-3 py-2 text-center text-sm text-white dark:bg-pad dark:text-gray-900 md:block">
-      <span class="dark:bg-page mr-2 inline-block bg-white/20 px-1 py-0.5 text-xs font-semibold uppercase dark:text-white rtl:ml-0.5 rtl:mr-0">
-        {t(uiStrings.warning)}
+{message && (
+  <div class="bg-purple-700 text-center text-[13px] font-bold leading-snug text-white md:text-[15px]">
+    <Tag
+      href={href}
+      class="container-wide group flex min-h-[46px] items-center justify-center gap-2 py-2.5 focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-white"
+    >
+      <Icon
+        name="tabler:home-heart"
+        class="hidden h-[18px] w-[18px] shrink-0 sm:block"
+        aria-hidden="true"
+      />
+      <span class={href ? "group-hover:underline group-hover:underline-offset-4" : ""}>
+        {message}
       </span>
-      <span class="font-medium">
-        {globalInfo.translations[0].global_message}
-      </span>
-    </div>
-  )}
+      {href && (
+        <Icon
+          name="tabler:arrow-right"
+          class="h-4 w-4 shrink-0 transition-transform duration-200 ease-strong-out group-hover:translate-x-0.5"
+          aria-hidden="true"
+        />
+      )}
+    </Tag>
+  </div>
+)}

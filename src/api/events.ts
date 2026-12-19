@@ -15,6 +15,9 @@ const eventFields = [
 ] as const;
 const client = getDirectusClient();
 
+/** The text in Spanish stands in where an event has none in the language asked */
+const FALLBACK = "es";
+
 /** Throws when Directus fails and there is no copy */
 export const getEvents = withCache(async (lang: string): Promise<Events> => {
   const items = await client.request<Events>(
@@ -30,7 +33,7 @@ export const getEvents = withCache(async (lang: string): Promise<Events> => {
           _filter: {
             _and: [
               {
-                languages_code: { _eq: lang },
+                languages_code: { _in: [...new Set([lang, FALLBACK])] },
               },
             ],
           },
@@ -38,5 +41,14 @@ export const getEvents = withCache(async (lang: string): Promise<Events> => {
       },
     }),
   );
-  return items.filter(({ translations }) => translations.length > 0);
+  const rank = (code: unknown) => (code === lang ? 0 : 1);
+  return items
+    .filter(({ translations }) => translations.length > 0)
+    .map((item) => ({
+      ...item,
+      // The one in the language asked comes first, which is the one shown
+      translations: [...item.translations].sort(
+        (a, b) => rank(a.languages_code) - rank(b.languages_code),
+      ),
+    }));
 });

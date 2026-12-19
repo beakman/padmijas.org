@@ -1,0 +1,125 @@
+---
+import { Icon } from "astro-icon/components";
+import { MAP_EMBED_URL } from "@/components/home/copy";
+import { mapEmbed as copy } from "@/consts";
+import { useTranslations, type Lang } from "@/i18n";
+
+/**
+ * The Google map loads only when the visitor asks for it. Until then nothing
+ * reaches Google and no cookie is set, so the site needs no cookie banner.
+ * The root fills the size that the page gives to `.map-frame`.
+ */
+interface Props {
+  title: string;
+  class?: string;
+}
+
+const { title, class: className } = Astro.props;
+const t = useTranslations(Astro.currentLocale as Lang);
+---
+
+<map-embed class:list={["map-frame", className]} data-src={MAP_EMBED_URL} data-title={title}>
+  <div class="placeholder">
+    <span class="pin" aria-hidden="true">
+      <Icon name="tabler:map-pin-filled" class="h-7 w-7" />
+    </span>
+    <button type="button" class="pressable focus-ring show">
+      <Icon name="tabler:map" class="h-5 w-5" aria-hidden="true" />
+      {t(copy.show)}
+    </button>
+    <p class="note">{t(copy.note)}</p>
+  </div>
+</map-embed>
+
+<script>
+  class MapEmbed extends HTMLElement {
+    connectedCallback() {
+      this.querySelector("button")?.addEventListener(
+        "click",
+        () => {
+          const frame = document.createElement("iframe");
+          frame.src = this.dataset.src ?? "";
+          frame.title = this.dataset.title ?? "";
+          frame.referrerPolicy = "no-referrer-when-downgrade";
+          frame.allowFullscreen = true;
+          this.replaceChildren(frame);
+          this.toggleAttribute("data-loaded", true);
+          // The button is gone, so the focus moves to what replaced it
+          frame.focus();
+        },
+        { once: true },
+      );
+    }
+  }
+  customElements.define("map-embed", MapEmbed);
+</script>
+
+<style>
+  map-embed {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    /* A few streets, so that it reads as a map before it is one */
+    background-color: var(--lil);
+    background-image:
+      linear-gradient(115deg, transparent 46%, #fff 46%, #fff 49%, transparent 49%),
+      linear-gradient(25deg, transparent 62%, #fff 62%, #fff 64%, transparent 64%),
+      linear-gradient(160deg, transparent 30%, rgba(255, 255, 255, 0.7) 30%, rgba(255, 255, 255, 0.7) 31.5%, transparent 31.5%),
+      linear-gradient(70deg, transparent 78%, rgba(255, 255, 255, 0.7) 78%, rgba(255, 255, 255, 0.7) 79.5%, transparent 79.5%);
+  }
+  map-embed :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    animation: map-in 300ms var(--ease-out) both;
+  }
+  @keyframes map-in {
+    from {
+      opacity: 0;
+    }
+  }
+  .placeholder {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .pin {
+    display: inline-flex;
+    width: 52px;
+    height: 52px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--pu);
+    color: #fff;
+    box-shadow: 0 0 0 8px rgba(43, 42, 39, 0.15);
+  }
+  .show {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 44px;
+    padding: 0 18px;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--ink);
+    font-weight: 700;
+    font-size: 15px;
+    box-shadow: 0 4px 14px rgba(43, 42, 39, 0.12);
+  }
+  .show:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .note {
+    font-size: 13px;
+    color: var(--mute);
+  }
+</style>

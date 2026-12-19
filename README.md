@@ -42,8 +42,6 @@ RECIPIENT_EMAIL=shelter@example.com
 BCC_EMAIL=yourpersonal@example.com
 
 # Google reCAPTCHA v3
-RECAPTCHA_SITE_KEY=your-site-key
-RECAPTCHA_SECRET_KEY=your-secret-key
 ```
 
 | Variable | Description |
@@ -54,8 +52,6 @@ RECAPTCHA_SECRET_KEY=your-secret-key
 | `BREVO_API_KEY` | Brevo API key |
 | `RECIPIENT_EMAIL` | Email address that receives contact form submissions |
 | `BCC_EMAIL` | Email address added as BCC on every contact form submission |
-| `RECAPTCHA_SITE_KEY` | Google reCAPTCHA v3 public site key (used in the browser) |
-| `RECAPTCHA_SECRET_KEY` | Google reCAPTCHA v3 secret key (used server-side) |
 
 ---
 
@@ -203,7 +199,7 @@ The originals are in `assets/images`. Run `pnpm images` after changing one to ma
 
 ## Contact form
 
-The contact form uses [Brevo](https://brevo.com) to send emails and [Google reCAPTCHA v3](https://www.google.com/recaptcha) to filter spam. Messages with a reCAPTCHA score below 0.5 are rejected. The logic is in `src/helpers/contact.ts`, and failures are written to the server log with the prefix `Contact form:`.
+The contact form uses [Brevo](https://brevo.com) to send emails. Spam is filtered without third parties or cookies: a hidden field that only bots fill in, and a time stamp signed with `BREVO_API_KEY` that says when the form was shown. A message sent less than 3 seconds after that, or more than a day later, gets a "press Send again" message. The logic is in `src/helpers/contact.ts`, and failures are written to the server log with the prefix `Contact form:`.
 
 Form submissions are only accepted from the domains in `security.allowedDomains` (`astro.config.mjs`). Update that list if the domain changes, or every submission will return a 403.
 
@@ -213,7 +209,7 @@ If the contact form stops working, check these common causes:
 
 1. **Brevo IP whitelist** — Brevo requires the server's outbound IP to be on the authorized list. If the server IP changes (e.g. after a redeploy), add the new IP at [app.brevo.com/security/authorised\_ips](https://app.brevo.com/security/authorised_ips).
 2. **API key inactive** — Check that the Brevo API key is active in the Brevo dashboard.
-3. **Missing env vars** — Confirm `BREVO_API_KEY`, `RECIPIENT_EMAIL`, and `RECAPTCHA_SECRET_KEY` are set in the production environment.
+3. **Missing env vars** — Confirm `BREVO_API_KEY`, `BREVO_API_URL` and `RECIPIENT_EMAIL` are set in the production environment.
 
 ---
 

@@ -12,21 +12,23 @@ export interface Props {
 const { label, text, url } = Astro.props;
 ---
 
-<div class="flex flex-wrap items-center gap-x-2 text-muted">
-  <span class="font-medium">{label}</span>
-  <ul class="flex">
-    {getShareLinks(text, url).map(({ id, name, icon, href }) => (
-      <li>
-        <a
-          href={href}
-          target={id === "email" ? undefined : "_blank"}
-          rel="noopener"
-          aria-label={`${label}: ${name}`}
-          class="pressable focus-ring flex h-11 w-11 items-center justify-center rounded-full hover:bg-foreground/5 hover:text-foreground"
-        >
-          <Icon name={icon} class="h-6 w-6" aria-hidden="true" />
-        </a>
-      </li>
-    ))}
+<div class="flex flex-wrap items-center gap-x-2 text-purple-800">
+  <span class="sr-only">{label}</span>
+  <ul class="flex gap-2">
+    {getShareLinks(text, url)
+      .filter(({ id }) => id !== "linkedin")
+      .map(({ id, name, icon, href }) => (
+        <li>
+          <a
+            href={href}
+            target={id === "email" ? undefined : "_blank"}
+            rel="noopener"
+            aria-label={`${label}: ${name}`}
+            class="pressable focus-ring flex h-11 w-11 items-center justify-center rounded-full bg-purple-100 hover:bg-purple-700 hover:text-white"
+          >
+            <Icon name={icon} class="h-5 w-5" aria-hidden="true" />
+          </a>
+        </li>
+      ))}
   </ul>
 </div>

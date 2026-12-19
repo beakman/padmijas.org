@@ -1,57 +1,7 @@
 ---
-import { getEvents } from "@/api/events";
-import type { Event } from "@/api/types/events";
-import SectionHeading from "@/components/ui/SectionHeading.astro";
-import Layout from "@/layouts/Layout.astro";
-
-import type { Lang } from "@/i18n";
-import EventCard from "@/components/ui/EventCard.astro";
+import EventsPage from "@/components/events/EventsPage.astro";
 
 export const prerender = false;
-
-const locale = Astro.currentLocale as Lang;
-
-const events = await getEvents(locale);
-
-const title = "Eventos solidarios en Mijas Costa (Málaga) | PAD";
-const description =
-  "Eventos solidarios de PAD, la protectora de animales de Mijas Costa: actividades benéficas y jornadas para ayudar a nuestros perros a encontrar un hogar.";
 ---
 
-<Layout title={title} description={description}>
-  <main>
-    <!-- Heading -->
-    <SectionHeading
-      as="h1"
-      class="container-content py-12 md:py-16"
-      eyebrow="Participa y ayuda a mejorar la vida de nuestros animales"
-      title="Eventos Solidarios y Actividades"
-    />
-
-    <!-- Content -->
-    <section class="w-full">
-      <div class="container-content mb-20">
-        <div class="grid grid-cols-1 items-start gap-8 sm:grid-cols-2 md:gap-6">
-          {events ? (
-            events.map((event: Event) => (
-              <EventCard
-                title={event.translations[0].title}
-                description={event.translations[0].description}
-                category={event.category}
-                cover={event.cover}
-                address={event.address}
-                location={event.location}
-                price={event.price}
-                datetime={event.datetime}
-              />
-            ))
-          ) : (
-            <div class="mx-auto text-center sm:col-span-2">
-              No hay eventos proximamente
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  </main>
-</Layout>
+<EventsPage />

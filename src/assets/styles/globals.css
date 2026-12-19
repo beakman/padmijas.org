@@ -1,3 +1,83 @@
+/*
+ * While Figtree downloads, the text shows in a system font with Figtree's
+ * measurements, so nothing moves when Figtree arrives. The numbers come from
+ * the font files, measured over the Spanish text of the site; regenerate
+ * them if the font changes. Arial covers desktops and iPhones, Roboto
+ * covers Android.
+ */
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 100 549;
+  size-adjust: 99.45%;
+  ascent-override: 95.52%;
+  descent-override: 25.14%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 550 649;
+  size-adjust: 94.39%;
+  ascent-override: 100.65%;
+  descent-override: 26.49%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 650 749;
+  size-adjust: 95.33%;
+  ascent-override: 99.65%;
+  descent-override: 26.22%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 750 900;
+  size-adjust: 96.6%;
+  ascent-override: 98.35%;
+  descent-override: 25.88%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  font-weight: 100 549;
+  size-adjust: 100.18%;
+  ascent-override: 94.83%;
+  descent-override: 24.95%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 550 649;
+  size-adjust: 100.59%;
+  ascent-override: 94.44%;
+  descent-override: 24.85%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 650 749;
+  size-adjust: 101.6%;
+  ascent-override: 93.51%;
+  descent-override: 24.61%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Figtree Fallback Roboto";
+  src: local("Roboto Bold"), local("Roboto-Bold");
+  font-weight: 750 900;
+  size-adjust: 102.95%;
+  ascent-override: 92.28%;
+  descent-override: 24.28%;
+  line-gap-override: 0%;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -5,27 +85,40 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 248 40% 15%; /* #2b2a27, the ink of the redesign */
     --card: 0 1% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 248 40% 15%;
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 3.9%;
     --pad: 55.85 96.44% 55.88%; /* hsl(55.85, 96.44%, 55.88%) */
     --announcement: 251 236% 34%;
     --primary: 251 236% 34%; /* hsl(225.93, 70.73, 40.2) */
     --primary-foreground: 0 0% 98%;
-    --secondary: 224 64% 33%; /* hsl(224, 64, 33) */
+    --secondary: 40 5% 16%; /* #7E22CE, purple-700 */
     --secondary-foreground: 240 5.9% 10%;
-    --muted: 214 23% 42%; /* 5.7:1 on white */
+    --muted: 0 0% 36%; /* #5C5C5C, 7.6:1 on white */
     --muted-foreground: 219 37% 17%;
-    --accent: 263.39 69.96% 50.39%;
+    --accent: 40 5% 16%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 72.22% 50.59%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
+    --border: 0 0% 93%; /* #ECECEC */
+    --input: 0 0% 84%;
     --ring: 240 5% 64.9%;
     --radius: 0.5rem;
+
+    /* The colours of the redesign, for the styles of the components */
+    --y: hsl(var(--pad));
+    --y2: #fcf050;
+    --ys: #fefac3;
+    --pu: #2b2a27;
+    --pu2: #1e1d1b;
+    --lil: #fefac3;
+    --ink: #2b2a27;
+    --cream: #fbf6ec;
+    --mute: #5c5c5c;
+    --line: #ececec;
+    --field: #f5f5f5;
 
     /* Motion, see https://animations.dev */
     --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
@@ -71,11 +164,34 @@
   * {
     @apply border-border;
   }
+  /* A quick second tap on a button or link no longer zooms the page on
+     phones (iOS zooms on double tap). Pinch to zoom still works. */
+  a,
+  button,
+  input,
+  label,
+  select,
+  summary,
+  textarea,
+  [role="button"] {
+    touch-action: manipulation;
+  }
   html {
     @apply scroll-smooth;
+    /* The space for the scrollbar is kept from the start, so the page does not
+       move sideways when it grows long enough to scroll (Windows, and Macs
+       with scrollbars always shown) */
+    scrollbar-gutter: stable;
+    /* When iOS stretches the page past its ends it paints this colour, not a
+       gradient: the top bar's near the top, the footer's further down (the
+       script at the end of Layout.astro switches it). The body keeps its own
+       white background, so this is only seen past the ends. */
+    background-color: var(--overscroll-top, hsl(var(--primary)));
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    /* A long word or address breaks before it pushes the page wider */
+    overflow-wrap: break-word;
     /* font-feature-settings: "rlig" 1, "calt" 1; */
     font-synthesis-weight: none;
     text-rendering: optimizeLegibility;
@@ -83,6 +199,11 @@
 }
 
 @layer components {
+  /* Pages measure themselves, so their parts adapt to the space they have */
+  .page {
+    container-type: inline-size;
+  }
+
   /* The three widths of the site: reading, content and grid */
   .container-prose {
     @apply mx-auto w-full max-w-2xl px-4;
@@ -91,7 +212,20 @@
     @apply mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8;
   }
   .container-wide {
-    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-[1312px] px-5 md:px-8;
+  }
+
+  /* The small purple line over the titles */
+  .eyebrow {
+    @apply mb-4 text-sm font-bold uppercase tracking-[0.08em] text-purple-700;
+  }
+  /* Big, tight titles: the voice of the redesign */
+  .display {
+    @apply text-balance font-extrabold leading-[1.02] tracking-[-0.035em];
+  }
+  /* The text that opens a page or a section */
+  .lead {
+    @apply text-pretty text-lg leading-normal text-muted md:text-xl;
   }
 
   /* Anything that can be pressed confirms that it heard the user */
@@ -107,7 +241,7 @@
   }
 
   .focus-ring {
-    @apply focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary;
+    @apply focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-[3px] focus-visible:outline-purple-700;
   }
 }
 
@@ -120,14 +254,48 @@
   }
 }
 
-/* From the dog list to the profile and back, the photo travels to its place.
-   DogPhotoTransition.astro decides which navigations animate. */
+/* Between pages, the old one fades out quickly and the new one fades in; the
+   header stays still. The photo of a dog and the drawing of a way to help
+   travel to their place (DogPhotoTransition.astro decides when). */
 @view-transition {
   navigation: auto;
 }
-::view-transition-old(root),
+::view-transition-old(root) {
+  animation: 120ms var(--ease-out) both page-out;
+}
 ::view-transition-new(root) {
-  animation-duration: 200ms;
+  animation: 220ms var(--ease-out) both page-in;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    filter: blur(3px);
+  }
+}
+/* The header is not sticky: after scrolling, it would slide in from above */
+::view-transition-group(site-header),
+::view-transition-old(site-header),
+::view-transition-new(site-header) {
+  animation: none;
+}
+::view-transition-group(page-drawing) {
+  animation-duration: 400ms;
+  animation-timing-function: var(--ease-in-out);
+}
+/* Same picture on both ends: only the new one is shown, and it scales */
+::view-transition-old(page-drawing) {
+  display: none;
+}
+::view-transition-new(page-drawing) {
+  animation: none;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 ::view-transition-group(dog-photo) {
   animation-duration: 300ms;
@@ -171,5 +339,85 @@
 @media (max-width: 640px) {
   .container {
     @apply px-4;
+  }
+}
+
+/*
+ * Scroll reveal (see the script at the end of Layout.astro). A block rises
+ * 16px as it fades in; in a group, each child does it a little after the one
+ * before. Once, never again on the way back.
+ */
+[data-appear][data-appear-state],
+[data-appear-group][data-appear-state] > * {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 600ms var(--ease-out),
+    filter 600ms var(--ease-out);
+  transition-delay: var(--appear-delay, 0ms);
+}
+/* A little blur that clears as it arrives, as if coming into focus */
+[data-appear][data-appear-state="waiting"] {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(6px);
+}
+[data-appear-group][data-appear-state="waiting"] > * {
+  opacity: 0;
+  transform: translateY(12px);
+  filter: blur(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-appear][data-appear-state],
+  [data-appear-group][data-appear-state] > * {
+    transition: opacity 250ms ease;
+    transition-delay: 0ms;
+  }
+  [data-appear][data-appear-state="waiting"],
+  [data-appear-group][data-appear-state="waiting"] > * {
+    transform: none;
+    filter: none;
+  }
+}
+
+/* A button that cannot do its job but still explains why when pressed */
+button[aria-disabled="true"] {
+  background: #ececec;
+  color: #8a8a8a;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+button[aria-disabled="true"]:hover {
+  background: #e2e2e2;
+}
+
+/* See the end of Layout.astro */
+.safari-tint {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  /* Hidden from people, still seen by Safari */
+  -webkit-mask-image: linear-gradient(transparent, transparent);
+  mask-image: linear-gradient(transparent, transparent);
+}
+.safari-tint-top {
+  top: 0;
+  background: var(--overscroll-top, hsl(var(--primary)));
+}
+.safari-tint-bottom {
+  bottom: 0;
+  background: theme("colors.ink");
+}
+html[data-past-top] {
+  background-color: theme("colors.ink");
+}
+
+/* On a phone, a dog's profile has a bar fixed at the bottom. The footer grows
+   under it, so the room it needs is dark like the footer and not white. */
+@media (max-width: 767px) {
+  body:has(adopt-bar) > footer,
+  body:has(adopt-bar) footer.bg-ink {
+    padding-bottom: 6rem;
   }
 }

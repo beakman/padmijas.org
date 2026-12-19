@@ -10,12 +10,10 @@ interface Props {
 const { alternates } = Astro.props;
 ---
 
-<header class="sticky top-0 z-30 mx-auto w-full flex-none border-slate-800 bg-primary py-3 drop-shadow-md [view-transition-name:site-header] dark:border-b dark:bg-transparent">
+<header class="relative z-30 bg-primary text-ink [view-transition-name:site-header]">
   <Navbar
     mainMenuItems={mainMenu}
     socialLinks={socialLinks}
-    showThemeSwitcher={false}
-    showLanguageSelector={true}
     alternates={alternates}
   />
 </header>

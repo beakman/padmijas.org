@@ -3,11 +3,13 @@ import { describe, it } from "node:test";
 import {
   DEFAULT_OPENING_HOURS,
   fillOpeningHours,
+  countOpenDays,
   formatOpeningHours,
+  formatOpeningRows,
   formatOpeningSchedule,
+  formatOtherSeason,
   getOpeningHoursData,
   getSeason,
-  parseOpeningHours,
   type OpeningHours,
 } from "./opening-hours.ts";
 
@@ -91,64 +93,6 @@ describe("fillOpeningHours", () => {
   });
 });
 
-describe("parseOpeningHours", () => {
-  const row = (from: string, to: string, opens: string, closes: string) => ({
-    from,
-    to,
-    opens,
-    closes,
-  });
-
-  it("joins the periods of the same days and puts them in order", () => {
-    const rows = [
-      row("Saturday", "Sunday", "09:00:00", "13:30:00"),
-      row("Monday", "Friday", "15:00:00", "18:00:00"),
-      row("Monday", "Friday", "09:00", "14:00"),
-    ];
-    assert.deepEqual(parseOpeningHours(rows), ALL_YEAR);
-  });
-
-  it("uses the default hours without a good row", () => {
-    for (const rows of [undefined, null, [], "Monday", [null], [{}]]) {
-      assert.deepEqual(parseOpeningHours(rows), DEFAULT_OPENING_HOURS);
-    }
-  });
-
-  it("leaves out the wrong rows", () => {
-    const good = row("Monday", "Monday", "09:00", "14:00");
-    const rows = [
-      good,
-      row("Lunes", "Friday", "09:00", "14:00"),
-      row("Friday", "Monday", "09:00", "14:00"),
-      row("Monday", "Friday", "14:00", "09:00"),
-      row("Monday", "Friday", "9", "14:00"),
-      row("Monday", "Friday", "25:00", "26:00"),
-    ];
-    assert.deepEqual(parseOpeningHours(rows).winter, [
-      { from: "Monday", to: "Monday", times: [["09:00", "14:00"]] },
-    ]);
-  });
-
-  it("separates the hours of winter and summer", () => {
-    const rows = [
-      row("Monday", "Friday", "09:00", "14:00"),
-      { ...row("Monday", "Friday", "15:00", "18:00"), season: "winter" },
-      { ...row("Monday", "Friday", "16:00", "19:00"), season: "summer" },
-      { ...row("Monday", "Friday", "20:00", "21:00"), season: "verano" },
-      row("Saturday", "Sunday", "09:00", "14:00"),
-    ];
-    assert.deepEqual(parseOpeningHours(rows), DEFAULT_OPENING_HOURS);
-  });
-
-  it("uses the hours of the other season when one has none", () => {
-    const rows = [
-      { ...row("Monday", "Friday", "09:00", "14:00"), season: "summer" },
-    ];
-    const { winter, summer } = parseOpeningHours(rows);
-    assert.deepEqual(winter, summer);
-  });
-});
-
 describe("seasons", () => {
   const at = (date: string) => new Date(date);
 
@@ -193,5 +137,40 @@ describe("seasons", () => {
       winter: "2027-09-16 2028-06-14",
       summer: YEAR_2027.summer,
     });
+  });
+});
+
+describe("formatOpeningRows", () => {
+  it("separates the days from the times", () => {
+    assert.deepEqual(formatOpeningRows("es", HOURS), [
+      { days: "Lunes a viernes", times: "9:00 a 14:00 y 15:00 a 18:00" },
+      { days: "Sábado y domingo", times: "9:00 a 13:30" },
+    ]);
+  });
+});
+
+describe("countOpenDays", () => {
+  it("counts each day once", () => {
+    assert.equal(countOpenDays(HOURS), 7);
+    assert.equal(countOpenDays(WEEKDAYS), 5);
+  });
+});
+
+describe("formatOtherSeason", () => {
+  it("tells the summer hours in winter, and the rest in summer", () => {
+    const winterDay = new Date("2026-12-18T12:00:00Z");
+    const summerDay = new Date("2026-07-18T12:00:00Z");
+    assert.equal(
+      formatOtherSeason("es", DEFAULT_OPENING_HOURS, winterDay),
+      "Horario de verano (15 de junio a 15 de septiembre): lunes a viernes de 9:00 a 14:00 y de 16:00 a 19:00. Sábado y domingo de 9:00 a 14:00",
+    );
+    assert.match(
+      formatOtherSeason("es", DEFAULT_OPENING_HOURS, summerDay) ?? "",
+      /^El resto del año: lunes a viernes de 9:00 a 14:00 y de 15:00 a 18:00/,
+    );
+  });
+
+  it("says nothing when the hours do not change", () => {
+    assert.equal(formatOtherSeason("es", ALL_YEAR), null);
   });
 });

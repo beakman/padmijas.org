@@ -1,0 +1,250 @@
+---
+/**
+ * The whole photo of the dog, and a white box at the bottom with its name, sex
+ * and age. Nothing else: how long a dog has waited, its breed or its health
+ * are not things to choose or rule out a dog by.
+ */
+import { Icon } from "astro-icon/components";
+import { getAssetURL } from "@/api/client";
+import type { Dog } from "@/api/types/dog";
+import noPhoto from "@/assets/images/drawings/dog-looking.webp";
+import { dogCard, singleDog } from "@/consts";
+import { formatAge, getDogPath } from "@/helpers/dog.ts";
+import { useTranslations, type Lang } from "@/i18n";
+
+interface Props {
+  dog: Dog;
+  /** Server islands do not know the language of the page, they have to pass it */
+  locale?: Lang;
+  as?: "h2" | "h3";
+  /** The first cards of a page are on the first screen */
+  eager?: boolean;
+}
+
+const {
+  dog,
+  locale = Astro.currentLocale as Lang,
+  as: Heading = "h3",
+  eager = false,
+} = Astro.props;
+const t = useTranslations(locale);
+
+const isFemale = dog.gender !== "male";
+const age = dog.birth_date ? formatAge(dog.birth_date, locale) : "";
+const photo = dog.profile_picture;
+const WIDTHS = [360, 540, 720];
+const photoURL = (width: number) =>
+  photo &&
+  `${getAssetURL(photo.id)}?width=${width}&quality=72&format=webp&withoutEnlargement=true`;
+const srcset = photo && WIDTHS.map((width) => `${photoURL(width)} ${width}w`).join(", ");
+const status =
+  dog.status === "reserved"
+    ? t(isFemale ? dogCard.reservedFemale : dogCard.reservedMale)
+    : dog.status === "adopted"
+      ? t(isFemale ? dogCard.adoptedFemale : dogCard.adoptedMale)
+      : null;
+---
+
+<a href={getDogPath(dog.slug, locale)} class:list={["card", { "no-photo": !photo }]}>
+  <span class="photo" data-dog-photo={dog.slug}>
+    {photo ? (
+      <img
+        src={photoURL(540)}
+        srcset={srcset}
+        sizes="(min-width: 1200px) 300px, (min-width: 760px) 33vw, 50vw"
+        alt=""
+        width={photo.width ?? 720}
+        height={photo.height ?? 840}
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+      />
+    ) : (
+      <>
+        <img src={noPhoto.src} alt="" width={noPhoto.width} height={noPhoto.height} loading="lazy" />
+        <small>{t(dogCard.noPhoto)}</small>
+      </>
+    )}
+  </span>
+  {status && (
+    <span class="status">
+      <Icon name={dog.status === "adopted" ? "tabler:heart" : "tabler:bookmark"} aria-hidden="true" />
+      {status}
+    </span>
+  )}
+  <span class="info">
+    <Heading class="name">{dog.name}</Heading>
+    <span class="facts">
+      <span>
+        <Icon name={isFemale ? "tabler:gender-female" : "tabler:gender-male"} aria-hidden="true" />
+        {t(isFemale ? singleDog.female : singleDog.male)}
+      </span>
+      {age && (
+        <span>
+          <Icon name="tabler:calendar" aria-hidden="true" />
+          {age}
+        </span>
+      )}
+    </span>
+  </span>
+</a>
+
+<style>
+  .card {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 5;
+    border-radius: 24px;
+    overflow: hidden;
+    color: var(--ink);
+    background: var(--field);
+    transition: transform 240ms var(--ease-out);
+  }
+  .card:focus-visible {
+    outline: 3px solid var(--y);
+    outline-offset: 3px;
+  }
+  .card:active {
+    transform: scale(0.98);
+  }
+  .photo {
+    position: absolute;
+    inset: 0;
+  }
+  .photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 28%;
+    transition: transform 400ms var(--ease-out);
+  }
+  .no-photo {
+    background: var(--lil);
+  }
+  .no-photo .photo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 18% 30%;
+  }
+  .no-photo .photo img {
+    height: auto;
+    object-fit: contain;
+  }
+  .no-photo small {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--pu);
+  }
+  .status {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 30px;
+    padding: 0 11px 0 9px;
+    border-radius: 99px;
+    background: var(--pu);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .status :global(svg) {
+    width: 14px;
+    height: 14px;
+  }
+  .info {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px 16px 15px;
+    border-radius: 16px;
+    background: #fff;
+  }
+  .name {
+    font-weight: 800;
+    font-size: 24px;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+  }
+  .facts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 600;
+    color: var(--mute);
+    white-space: nowrap;
+  }
+  .facts :global(svg) {
+    width: 16px;
+    height: 16px;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover {
+      transform: translateY(-6px);
+    }
+    .card:hover .photo img {
+      transform: scale(1.045);
+    }
+  }
+  @container (max-width: 760px) {
+    .card {
+      aspect-ratio: 3 / 4;
+      border-radius: 18px;
+    }
+    .info {
+      left: 6px;
+      right: 6px;
+      bottom: 6px;
+      gap: 4px;
+      padding: 9px 10px 10px;
+      border-radius: 12px;
+    }
+    .name {
+      font-size: 17px;
+    }
+    .facts {
+      gap: 2px 10px;
+    }
+    .facts span {
+      font-size: 12px;
+      gap: 3px;
+    }
+    .facts :global(svg) {
+      width: 13px;
+      height: 13px;
+    }
+    .status {
+      left: 6px;
+      top: 6px;
+      height: 24px;
+      padding: 0 8px 0 6px;
+      gap: 4px;
+      font-size: 11px;
+    }
+    .no-photo small {
+      font-size: 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card,
+    .photo img {
+      transition: none;
+    }
+  }
+</style>

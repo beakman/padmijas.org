@@ -3,7 +3,8 @@ import { test } from "node:test";
 import {
   buildEmail,
   escapeHtml,
-  isHumanCaptcha,
+  checkFormToken,
+  issueFormToken,
   submitContact,
   validateContact,
   type ContactConfig,
@@ -14,15 +15,19 @@ const config: ContactConfig = {
   brevoApiKey: "brevo-key",
   recipientEmail: "shelter@example.com",
   bccEmail: "copy@example.com",
-  recaptchaSecretKey: "captcha-key",
+  formSecret: "form-secret",
 };
+
+const NOW = 1_766_000_000_000;
+/** A form shown a minute before it is sent */
+const STARTED = issueFormToken("form-secret", NOW - 60_000);
 
 const valid = {
   name: "Ana",
   email: "ana@example.com",
   message: "Quiero adoptar a Chica",
   disclaimer: "on",
-  "g-recaptcha-response": "token",
+  started: STARTED,
 };
 
 function form(overrides: Record<string, string | undefined> = {}) {
@@ -33,18 +38,18 @@ function form(overrides: Record<string, string | undefined> = {}) {
   return data;
 }
 
-/** Fake fetch that answers the captcha and Brevo calls and records them. */
-function fakeFetch(
-  captcha: unknown = { success: true, score: 0.9, action: "submit" },
-  brevo: () => Response = () => new Response("{}", { status: 201 }),
-) {
+/** Fake fetch that answers the Brevo call and records it. */
+function fakeFetch(brevo: () => Response = () => new Response("{}", { status: 201 })) {
   const calls: { url: string; init: RequestInit }[] = [];
   const fetchFn = (async (url: string, init: RequestInit) => {
     calls.push({ url, init });
-    return url.includes("siteverify") ? Response.json(captcha) : brevo();
+    return brevo();
   }) as unknown as typeof fetch;
   return { calls, fetchFn };
 }
+
+const send = (data: FormData, fetchFn: typeof fetch, cfg = config, now = NOW) =>
+  submitContact(data, cfg, fetchFn, now);
 
 test("escapeHtml neutralises markup and keeps plain text", () => {
   assert.equal(
@@ -56,7 +61,7 @@ test("escapeHtml neutralises markup and keeps plain text", () => {
 
 test("buildEmail escapes the body, keeps line breaks and sets replyTo", () => {
   const email = buildEmail(
-    { name: "<b>Ana</b>", email: "ana@example.com", message: "uno\r\n<img src=x>" },
+    { name: "<b>Ana</b>", email: "ana@example.com", message: "uno\r\n<img src=x>", topic: "", started: "" },
     config,
   );
   assert.ok(!email.htmlContent.includes("<b>"));
@@ -68,7 +73,7 @@ test("buildEmail escapes the body, keeps line breaks and sets replyTo", () => {
 
 test("buildEmail omits bcc when it is not configured", () => {
   const email = buildEmail(
-    { name: "Ana", email: "ana@example.com", message: "Hola" },
+    { name: "Ana", email: "ana@example.com", message: "Hola", topic: "", started: "" },
     { ...config, bccEmail: undefined },
   );
   assert.ok(!("bcc" in email));
@@ -94,61 +99,72 @@ test("validateContact rejects values that are too long", () => {
   assert.deepEqual(errors, ["name", "message"]);
 });
 
-test("isHumanCaptcha checks success, action and score", () => {
-  assert.equal(isHumanCaptcha({ success: true, score: 0.9, action: "submit" }), true);
-  assert.equal(isHumanCaptcha({ success: true, score: 0.5, action: "submit" }), true);
-  assert.equal(isHumanCaptcha({ success: true, score: 0.1, action: "submit" }), false);
-  assert.equal(isHumanCaptcha({ success: true, score: 0.9, action: "login" }), false);
-  // Keys without scoring only report success
-  assert.equal(isHumanCaptcha({ success: true }), true);
-  assert.equal(isHumanCaptcha({ success: false, score: 0.9, action: "submit" }), false);
-  assert.equal(isHumanCaptcha(null), false);
+test("the time stamp of the form must be real, not too quick and not too old", () => {
+  const token = issueFormToken("form-secret", NOW);
+  assert.equal(checkFormToken(token, "form-secret", NOW + 60_000), "ok");
+  assert.equal(checkFormToken(token, "form-secret", NOW + 1_000), "too-fast");
+  assert.equal(checkFormToken(token, "form-secret", NOW + 25 * 3_600_000), "expired");
+  assert.equal(checkFormToken(token, "other-secret", NOW + 60_000), "forged");
+  assert.equal(checkFormToken(`${NOW - 600_000}.${token.split(".")[1]}`, "form-secret", NOW), "forged");
+  assert.equal(checkFormToken("", "form-secret", NOW), "forged");
+  assert.equal(checkFormToken("garbage", "form-secret", NOW), "forged");
 });
 
 test("submitContact sends the email", async () => {
   const { calls, fetchFn } = fakeFetch();
-  assert.deepEqual(await submitContact(form(), config, fetchFn), { status: "success" });
-  assert.equal(calls.length, 2);
-  assert.equal(calls[1].url, config.brevoApiUrl);
-  assert.equal(new Headers(calls[1].init.headers).get("api-key"), "brevo-key");
+  assert.deepEqual(await send(form(), fetchFn), { status: "success" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, config.brevoApiUrl);
+  assert.equal(new Headers(calls[0].init.headers).get("api-key"), "brevo-key");
 });
 
 test("submitContact pretends success for bots without calling anything", async () => {
   const { calls, fetchFn } = fakeFetch();
-  const result = await submitContact(form({ emai: "bot@spam.test" }), config, fetchFn);
+  const result = await send(form({ emai: "bot@spam.test" }), fetchFn);
   assert.equal(result.status, "success");
   assert.equal(calls.length, 0);
 });
 
-test("submitContact keeps what the visitor wrote when something fails", async () => {
-  const values = { name: valid.name, email: valid.email, message: valid.message };
+test("submitContact asks to send again when the time stamp is wrong", async () => {
   const log = console.error;
   console.error = () => {};
   try {
-    const lowScore = fakeFetch({ success: true, score: 0.1, action: "submit" });
-    assert.deepEqual(await submitContact(form(), config, lowScore.fetchFn), {
-      status: "captcha",
-      values,
-    });
-    assert.equal(lowScore.calls.length, 1);
+    const quick = fakeFetch();
+    const tooFast = await send(form({ started: issueFormToken("form-secret", NOW - 1_000) }), quick.fetchFn);
+    assert.equal(tooFast.status, "timing");
+    // The real stamp stays, so the next try counts from the first showing
+    assert.equal("values" in tooFast && tooFast.values.started.split(".")[0], String(NOW - 1_000));
+    assert.equal(quick.calls.length, 0);
 
-    const brevoDown = fakeFetch(undefined, () => new Response("no", { status: 401 }));
-    assert.deepEqual(await submitContact(form(), config, brevoDown.fetchFn), {
-      status: "error",
-      values,
-    });
+    for (const started of [undefined, "made-up", issueFormToken("form-secret", NOW - 2 * 86_400_000)]) {
+      const { calls, fetchFn } = fakeFetch();
+      const result = await send(form({ started }), fetchFn);
+      assert.equal(result.status, "timing");
+      // A new stamp, so pressing Send again works
+      assert.equal("values" in result && checkFormToken(result.values.started, "form-secret", NOW + 5_000), "ok");
+      assert.equal(calls.length, 0);
+    }
+  } finally {
+    console.error = log;
+  }
+});
+
+test("submitContact keeps what the visitor wrote when something fails", async () => {
+  const values = { name: valid.name, email: valid.email, message: valid.message, topic: "", started: STARTED };
+  const log = console.error;
+  console.error = () => {};
+  try {
+    const brevoDown = fakeFetch(() => new Response("no", { status: 401 }));
+    assert.deepEqual(await send(form(), brevoDown.fetchFn), { status: "error", values });
 
     const offline = (async () => {
       throw new Error("offline");
     }) as unknown as typeof fetch;
-    assert.deepEqual(await submitContact(form(), config, offline), {
-      status: "error",
-      values,
-    });
+    assert.deepEqual(await send(form(), offline), { status: "error", values });
 
     const unconfigured = fakeFetch();
     assert.equal(
-      (await submitContact(form(), { ...config, brevoApiKey: undefined }, unconfigured.fetchFn)).status,
+      (await send(form(), unconfigured.fetchFn, { ...config, brevoApiKey: undefined })).status,
       "error",
     );
     assert.equal(unconfigured.calls.length, 0);
@@ -157,13 +173,21 @@ test("submitContact keeps what the visitor wrote when something fails", async ()
   }
 });
 
-test("submitContact returns field errors without spending the captcha", async () => {
+test("submitContact returns field errors without sending anything", async () => {
   const { calls, fetchFn } = fakeFetch();
-  const result = await submitContact(form({ email: "x" }), config, fetchFn);
+  const result = await send(form({ email: "x" }), fetchFn);
   assert.deepEqual(result, {
     status: "invalid",
     errors: ["email"],
-    values: { name: valid.name, email: "x", message: valid.message },
+    values: { name: valid.name, email: "x", message: valid.message, topic: "", started: STARTED },
   });
   assert.equal(calls.length, 0);
+});
+test("the topic goes in the subject, and only a known one", () => {
+  const known = validateContact(form({ topic: "acogida" })).values;
+  assert.equal(known.topic, "acogida");
+  const email = buildEmail(known, config);
+  assert.ok(email.subject.includes("Casa de acogida"));
+  assert.ok(email.htmlContent.includes("<strong>Tema:</strong> Casa de acogida"));
+  assert.equal(validateContact(form({ topic: "<script>" })).values.topic, "");
 });

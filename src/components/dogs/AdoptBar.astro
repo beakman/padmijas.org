@@ -1,7 +1,8 @@
 ---
 import type { Dog } from "@/api/types/dog";
 import Button from "@/components/forms/Button.astro";
-import { singleDog } from "@/consts";
+import { getAssetURL } from "@/api/client";
+import { dogProfile, singleDog } from "@/consts";
 import { formatAge } from "@/helpers/dog.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
@@ -14,23 +15,47 @@ import { useTranslations, type Lang } from "@/i18n";
 interface Props {
   dog: Dog;
   href: string;
+  /** The button opens the note that explains it instead */
+  reserved?: boolean;
 }
 
-const { dog, href } = Astro.props;
+const { dog, href, reserved = false } = Astro.props;
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 ---
 
-<adopt-bar class="invisible fixed inset-x-0 bottom-0 z-20 flex translate-y-full items-center justify-between gap-4 border-t border-border bg-background px-4 py-3 transition-[transform,visibility] duration-150 ease-strong-out data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:duration-[250ms] motion-reduce:transition-none sm:px-6 md:hidden">
-  <div class="min-w-0">
-    <p class="truncate font-medium">{dog.name}</p>
-    {dog.birth_date && (
-      <p class="text-sm text-muted">{formatAge(dog.birth_date, locale)}</p>
-    )}
+<adopt-bar class="invisible fixed inset-x-3 bottom-3 z-20 flex translate-y-[calc(100%+1rem)] items-center gap-3 rounded-[22px] bg-white p-2 text-ink shadow-[0_10px_30px_rgba(43,42,39,.18)] transition-[transform,visibility] duration-150 ease-strong-out data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:duration-[250ms] motion-reduce:transition-none md:hidden">
+  {dog.profile_picture && (
+    <img
+      src={`${getAssetURL(dog.profile_picture.id)}?width=96&height=96&fit=cover&quality=70&format=webp`}
+      alt=""
+      width="48"
+      height="48"
+      class="h-12 w-12 shrink-0 rounded-[14px] object-cover"
+      loading="lazy"
+    />
+  )}
+  <div class="min-w-0 flex-1 leading-tight">
+    <p class="truncate text-[19px] font-extrabold tracking-tight">{dog.name}</p>
+    <p class="truncate text-[13px] font-semibold text-mute">
+      {t(dog.gender === "male" ? singleDog.male : singleDog.female)}
+      {dog.birth_date && ` · ${formatAge(dog.birth_date, locale)}`}
+    </p>
   </div>
-  <Button href={href} size="lg" class="shrink-0">
-    {t(singleDog.adoptmeButton)}
-  </Button>
+  {reserved ? (
+    <Button
+      type="button"
+      aria-disabled="true"
+      popovertarget="reserved-note"
+      class="h-12 shrink-0 px-[22px] text-base"
+    >
+      {t(dogProfile.adoptShort)}
+    </Button>
+  ) : (
+    <Button href={href} class="h-12 shrink-0 px-[22px] text-base">
+      {t(dogProfile.adoptShort)}
+    </Button>
+  )}
 </adopt-bar>
 
 <script>
@@ -44,8 +69,11 @@ const t = useTranslations(locale);
       const button = document.querySelector("[data-adopt-button]");
       if (!button) return;
       // Behind the sticky header the button cannot be seen either
+      const header = document.querySelector<HTMLElement>("body > header");
       const headerHeight =
-        document.querySelector<HTMLElement>("body > header")?.offsetHeight ?? 0;
+        header && getComputedStyle(header).position === "sticky"
+          ? header.offsetHeight
+          : 0;
       this.observer = new IntersectionObserver(
         ([entry]) =>
           this.toggleAttribute(
