@@ -24,7 +24,7 @@ const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 ---
 
-<adopt-bar class="invisible fixed inset-x-3 bottom-3 z-20 flex translate-y-[calc(100%+1rem)] items-center gap-3 rounded-[22px] bg-white p-2 text-ink shadow-[0_10px_30px_rgba(20,20,20,.18)] transition-[transform,visibility] duration-150 ease-strong-out data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:duration-[250ms] motion-reduce:transition-none md:hidden">
+<adopt-bar class="invisible fixed inset-x-3 bottom-3 z-20 flex translate-y-[calc(100%+1rem)] items-center gap-3 rounded-[22px] bg-white p-2 text-ink shadow-[0_10px_30px_rgba(43,42,39,.18)] transition-[transform,visibility] duration-150 ease-strong-out data-[visible]:visible data-[visible]:translate-y-0 data-[visible]:duration-[250ms] motion-reduce:transition-none md:hidden">
   {dog.profile_picture && (
     <img
       src={`${getAssetURL(dog.profile_picture.id)}?width=96&height=96&fit=cover&quality=70&format=webp`}

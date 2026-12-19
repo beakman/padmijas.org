@@ -85,7 +85,7 @@
 @layer base {
   :root {
     --background: 0 0% 100%;
-    --foreground: 248 40% 15%; /* #141414, the ink of the redesign */
+    --foreground: 248 40% 15%; /* #2b2a27, the ink of the redesign */
     --card: 0 1% 100%;
     --card-foreground: 248 40% 15%;
     --popover: 0 0% 100%;
@@ -94,11 +94,11 @@
     --announcement: 251 236% 34%;
     --primary: 251 236% 34%; /* hsl(225.93, 70.73, 40.2) */
     --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 8%; /* #7E22CE, purple-700 */
+    --secondary: 40 5% 16%; /* #7E22CE, purple-700 */
     --secondary-foreground: 240 5.9% 10%;
     --muted: 0 0% 36%; /* #5C5C5C, 7.6:1 on white */
     --muted-foreground: 219 37% 17%;
-    --accent: 0 0% 8%;
+    --accent: 40 5% 16%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 72.22% 50.59%;
     --destructive-foreground: 0 0% 98%;
@@ -111,10 +111,10 @@
     --y: hsl(var(--pad));
     --y2: #fcf050;
     --ys: #fefac3;
-    --pu: #141414;
-    --pu2: #000000;
+    --pu: #2b2a27;
+    --pu2: #1e1d1b;
     --lil: #fefac3;
-    --ink: #141414;
+    --ink: #2b2a27;
     --cream: #fbf6ec;
     --mute: #5c5c5c;
     --line: #ececec;

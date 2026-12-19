@@ -17,7 +17,7 @@ export const INK = "#09090b";
 export const MUTED = "#526884";
 export const PAPER = "#ffffff";
 export const YELLOW = "#fbeb21";
-export const PURPLE = "#141414";
+export const PURPLE = "#2B2A27";
 
 export interface Element {
   type: string;
