@@ -7,13 +7,13 @@ updated: 2026-12-19
 ---
 
 <!--
-  BORRADOR pendiente de revisión legal. Rellenar lo que va entre corchetes
-  y confirmar que el resto describe lo que hace la web hoy.
+  BORRADOR pendiente de revisión legal: confirmar que describe lo que hace
+  la web hoy, y el plazo de conservación de los mensajes.
 -->
 
 ## Quién es el responsable
 
-Protectora de Animales Domésticos (PAD), [CIF], Camino el Acebedo 5B, Vía Sup-R1, 29649 Mijas Costa (Málaga). Correo: padmijas@gmail.com.
+Protectora de Animales Domésticos (PAD), CIF G-93147429, Camino el Acebedo 5B, Vía Sup-R1, 29649 Mijas Costa (Málaga). Correo: padmijas@gmail.com.
 
 ## Qué datos recogemos y para qué
 
@@ -21,7 +21,7 @@ Protectora de Animales Domésticos (PAD), [CIF], Camino el Acebedo 5B, Vía Sup-
 
 Si nos escribes desde el [formulario de contacto](/es/contacto/), recogemos tu nombre, tu correo, el tema y tu mensaje. Los usamos solo para contestarte. La base legal es tu consentimiento, que das al marcar la casilla de privacidad.
 
-El mensaje nos llega por correo a través de Brevo, un servicio de envío de correo con sede en la Unión Europea. Guardamos los mensajes [durante el tiempo necesario para atender tu consulta y, como máximo, X meses].
+El mensaje nos llega a través de Brevo, un servicio de envío de correo con sede en la Unión Europea, y lo guardamos en el correo de la protectora, alojado en Gmail (Google). Conservamos los mensajes mientras no nos pidas que los borremos.
 
 ### Protección contra el spam
 

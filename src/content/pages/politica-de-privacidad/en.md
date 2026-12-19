@@ -7,13 +7,13 @@ updated: 2026-12-19
 ---
 
 <!--
-  DRAFT pending legal review. Fill in what is in brackets and check that the
-  rest describes what the website does today.
+  DRAFT pending legal review: check that it describes what the website does
+  today, and the retention period of messages.
 -->
 
 ## Who is responsible
 
-Protectora de Animales Domésticos (PAD), [tax ID], Camino el Acebedo 5B, Vía Sup-R1, 29649 Mijas Costa (Málaga), Spain. Email: padmijas@gmail.com.
+Protectora de Animales Domésticos (PAD), tax ID G-93147429, Camino el Acebedo 5B, Vía Sup-R1, 29649 Mijas Costa (Málaga), Spain. Email: padmijas@gmail.com.
 
 ## What data we collect and why
 
@@ -21,7 +21,7 @@ Protectora de Animales Domésticos (PAD), [tax ID], Camino el Acebedo 5B, Vía S
 
 If you write to us through the [contact form](/en/contact/), we collect your name, your email address, the topic and your message. We only use them to reply to you. The legal basis is your consent, which you give by ticking the privacy box.
 
-The message reaches us by email through Brevo, an email service based in the European Union. We keep messages [for as long as we need to handle your request, and for X months at most].
+The message reaches us through Brevo, an email service based in the European Union, and we keep it in the shelter's mailbox, hosted on Gmail (Google). We keep messages until you ask us to delete them.
 
 ### Spam protection
 
