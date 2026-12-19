@@ -88,9 +88,10 @@ export const contactForm = {
     es: "Te contestaremos por correo lo antes posible.",
   },
   successDogs: { en: "Meanwhile, see the dogs", es: "Mientras, mira los perros" },
+  errorTitle: { en: "We couldn't send your message", es: "No hemos podido enviar tu mensaje" },
   errorMessage: {
-    en: "We couldn't send your message. Try again in a few minutes, or email us at padmijas@gmail.com.",
-    es: "No hemos podido enviar tu mensaje. Inténtalo de nuevo en unos minutos o escríbenos a padmijas@gmail.com.",
+    en: "Try again in a few minutes, or email us at padmijas@gmail.com.",
+    es: "Inténtalo de nuevo en unos minutos o escríbenos a padmijas@gmail.com.",
   },
   nameLabel: {
     en: "Name",
@@ -125,8 +126,8 @@ export const contactForm = {
     es: "Escribe un mensaje de al menos 3 caracteres.",
   },
   errorTiming: {
-    en: "We couldn't send it. Wait a few seconds and press Send again. If it keeps failing, email us at padmijas@gmail.com.",
-    es: "No hemos podido enviarlo. Espera unos segundos y pulsa Enviar otra vez. Si sigue fallando, escríbenos a padmijas@gmail.com.",
+    en: "Wait a few seconds and press Send again. If it keeps failing, email us at padmijas@gmail.com.",
+    es: "Espera unos segundos y pulsa Enviar otra vez. Si sigue fallando, escríbenos a padmijas@gmail.com.",
   },
   errorInvalidDisclaimer: {
     en: "Accept the privacy policy to send your message.",

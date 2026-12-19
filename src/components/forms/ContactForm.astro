@@ -1,7 +1,7 @@
 ---
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import dogLetter from "@/assets/images/drawings/dog-letter.webp";
+import dogLetter from "@/assets/images/drawings/dog-letter-filled.webp";
 import dogLooking from "@/assets/images/drawings/dog-looking.webp";
 import { newFormToken } from "@/api/contact.ts";
 import { contactForm, contactPage } from "@/consts";
@@ -50,7 +50,7 @@ const linked = (text: string, links: Record<string, string>) =>
   {sent ? (
     <div role="status" class="state sent">
       <span class="picture" aria-hidden="true">
-        <Image src={dogLetter} alt="" width={140} />
+        <Image src={dogLetter} alt="" width={210} />
       </span>
       <h2>{t(contactForm.successTitle)}</h2>
       <p>{t(contactForm.successMessage)}</p>
@@ -65,14 +65,17 @@ const linked = (text: string, links: Record<string, string>) =>
         <div role="alert" class="state">
           {result.status === "error" && (
             <span class="picture small" aria-hidden="true">
-              <Image src={dogLooking} alt="" width={100} />
+              <Image src={dogLooking} alt="" width={140} />
             </span>
           )}
-          {t(
-            result.status === "timing"
-              ? contactForm.errorTiming
-              : contactForm.errorMessage,
-          )}
+          <h2>{t(contactForm.errorTitle)}</h2>
+          <p>
+            {t(
+              result.status === "timing"
+                ? contactForm.errorTiming
+                : contactForm.errorMessage,
+            )}
+          </p>
         </div>
       )}
       <form method="POST" action={action} id="contact-form">
@@ -188,28 +191,43 @@ const linked = (text: string, links: Record<string, string>) =>
     gap: 22px;
   }
   /* The site's own drawings, on the lilac panel the text pages use */
+  /* The panel spans the card and the drawing sits in the middle */
   .picture {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 148px;
-    height: 124px;
-    margin-bottom: 4px;
+    align-self: stretch;
+    height: 200px;
+    margin-bottom: 8px;
     border-radius: 22px;
     background: var(--lil);
   }
   .picture :global(img) {
-    width: 60%;
-    height: auto;
+    width: auto;
+    height: 150px;
   }
   .picture.small {
-    width: 112px;
-    height: 92px;
+    height: 132px;
     border-radius: 18px;
+  }
+  .picture.small :global(img) {
+    height: 96px;
+  }
+  .state h2 {
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .state p {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--mute);
   }
   .sent {
     gap: 10px;
-    margin-block: 8px;
+    margin-block: 0 8px;
   }
   .sent h2 {
     font-weight: 800;
@@ -243,12 +261,12 @@ const linked = (text: string, links: Record<string, string>) =>
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 16px;
-    max-width: 28rem;
-    margin: 0 auto 24px;
+    gap: 8px;
+    margin: 0 0 28px;
     text-align: center;
-    font-weight: 700;
-    font-size: 18px;
+  }
+  .state p {
+    max-width: 28rem;
   }
   /* Sending it is worth a small moment: the message rises into place and the
      picture follows */
