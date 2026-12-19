@@ -65,6 +65,19 @@ export const homeCopy = {
     es: "Cada uno ya vive con su familia. El siguiente puede irse contigo.",
     en: "Every one of them lives with a family now. The next one could go home with you.",
   },
+  waitingTitle: {
+    es: "Llevan más de dos años esperando",
+    en: "Have been waiting for more than two years",
+  },
+  // {one}: "una de ellas", "uno de ellos"
+  waitingText: {
+    es: "{name} es {one}: llegó en {month}, hace {days} días.",
+    en: "{name} is one of them: arrived in {month}, {days} days ago.",
+  },
+  // Spanish needs the sex of the dog and of the group
+  oneOfThemAllFemale: { es: "una de ellas", en: "one of them" },
+  oneOfThemFemale: { es: "una de ellos", en: "one of them" },
+  oneOfThemMale: { es: "uno de ellos", en: "one of them" },
   inAdoptionTitle: { es: "Perros en adopción", en: "Dogs up for adoption" },
   inAdoptionText: {
     es: "Todos viven en nuestro refugio y puedes venir a conocerlos.",

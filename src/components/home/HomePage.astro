@@ -78,6 +78,37 @@ const adoptions =
     adoptionsYear === B.year ? new Date(B.countedFrom) : new Date(adoptionsYear, 0, 1),
     new Date(adoptionsYear + 1, 0, 1),
   ));
+// Those who have waited more than two years, the longest first
+const twoYearsAgo = new Date(now);
+twoYearsAgo.setFullYear(now.getFullYear() - 2);
+const longWaiting = dogs
+  .filter(
+    (dog) =>
+      dog.status === "published" &&
+      dog.date_created &&
+      new Date(dog.date_created) <= twoYearsAgo,
+  )
+  .sort((a, b) => +new Date(a.date_created) - +new Date(b.date_created));
+const longest = longWaiting[0];
+const longestText =
+  longest &&
+  fill(t(copy.waitingText), {
+    name: longest.name,
+    one: t(
+      longest.gender === "male"
+        ? copy.oneOfThemMale
+        : longWaiting.every((dog) => dog.gender !== "male")
+          ? copy.oneOfThemAllFemale
+          : copy.oneOfThemFemale,
+    ),
+    month: new Intl.DateTimeFormat(locale, {
+      month: "long",
+      year: "numeric",
+    }).format(new Date(longest.date_created)),
+    days: number(
+      Math.floor((+now - +new Date(longest.date_created)) / 86_400_000),
+    ),
+  });
 const hours = openingHours[getSeason()];
 const hourRows = formatOpeningRows(locale, hours);
 
@@ -176,11 +207,19 @@ const contactPath = t(uiStrings.contactHref);
         <h2>{t(copy.inAdoptionTitle)}</h2>
         <p>{t(copy.inAdoptionText)}</p>
       </li>
-      <li class="stat white">
-        <b>{countOpenDays(hours)}</b>
-        <h2>{t(copy.openDaysTitle)}</h2>
-        <p>{formatOpeningHours(locale, "long", hours)}.</p>
-      </li>
+      {longest ? (
+        <li class="stat white">
+          <b data-flap>{longWaiting.length}</b>
+          <h2>{t(copy.waitingTitle)}</h2>
+          <p>{longestText}</p>
+        </li>
+      ) : (
+        <li class="stat white">
+          <b>{countOpenDays(hours)}</b>
+          <h2>{t(copy.openDaysTitle)}</h2>
+          <p>{formatOpeningHours(locale, "long", hours)}.</p>
+        </li>
+      )}
     </ul>
   </section>
 
