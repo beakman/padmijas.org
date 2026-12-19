@@ -338,6 +338,7 @@ export const dogProfile = {
   },
   about: { es: "Así es {name}", en: "Meet {name}" },
   born: { es: "Nació", en: "Born" },
+  atShelterSince: { es: "En el refugio desde", en: "At the shelter since" },
   shareFemale: {
     es: "Compártela, puede que alguien la esté buscando",
     en: "Share her, someone may be looking for her",

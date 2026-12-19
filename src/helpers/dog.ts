@@ -37,12 +37,12 @@ export function formatAge(
 }
 
 /** "octubre de 2017" */
-export function formatBirthMonth(birthDate: string | Date, lang: string) {
+export function formatMonth(date: string | Date, lang: string) {
   return new Intl.DateTimeFormat(lang, {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(birthDate));
+  }).format(new Date(date));
 }
 
 export interface ShareLink {

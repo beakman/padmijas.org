@@ -14,7 +14,7 @@ import SocialShare from "@/components/ui/SocialShare.astro";
 import { dogCard, dogProfile as copy, singleDog, uiStrings } from "@/consts";
 import { getBirthdayAge } from "@/helpers/birthday.ts";
 import { getDogFacts } from "@/helpers/dog-facts.ts";
-import { formatBirthMonth, getDogPath, getDogsPath, pickRandom } from "@/helpers/dog.ts";
+import { formatMonth, getDogPath, getDogsPath, pickRandom } from "@/helpers/dog.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
@@ -56,16 +56,19 @@ const FACT_ICONS: Record<string, string> = {
   [t(singleDog.sizeLabel)]: "tabler:arrows-horizontal",
 };
 const size = singleDog.sizes[dog.size as keyof typeof singleDog.sizes];
+const capitalize = (text: string) => text[0].toUpperCase() + text.slice(1);
 const details = [
   {
     icon: "tabler:cake",
     label: t(copy.born),
-    value:
-      dog.birth_date &&
-      (() => {
-        const month = formatBirthMonth(dog.birth_date, locale);
-        return month[0].toUpperCase() + month.slice(1);
-      })(),
+    value: dog.birth_date && capitalize(formatMonth(dog.birth_date, locale)),
+  },
+  // When the dog was added to the CMS, which is when it arrived. Only while
+  // it is still waiting: an adopted dog is no longer at the shelter.
+  {
+    icon: "tabler:home-heart",
+    label: t(copy.atShelterSince),
+    value: canBeAdopted && dog.date_created && capitalize(formatMonth(dog.date_created, locale)),
   },
   { icon: "tabler:ruler-measure", label: t(singleDog.sizeLabel), value: size ? t(size) : dog.size },
   {
