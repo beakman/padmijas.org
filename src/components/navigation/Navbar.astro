@@ -101,7 +101,7 @@ const isCurrent = (href: string) => current.startsWith(href);
     ))}
   </ul>
   <div class="container-wide mt-auto flex items-center justify-between gap-4 pt-8">
-    <LanguageSelector alternates={alternates} class="-ml-3" />
+    <LanguageSelector alternates={alternates} variant="picker" class="-ml-3" />
     <ul class="flex gap-2">
       {socialLinks.map(({ name, href, icon }) => (
         <li>

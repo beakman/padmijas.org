@@ -27,6 +27,7 @@
       // Skipping or aborting it is not an error, the page just changes
       transition.ready.catch(() => {});
       transition.finished.catch(() => {});
+      transition.updateCallbackDone?.catch(() => {});
 
       const { matches: reduceMotion } = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
