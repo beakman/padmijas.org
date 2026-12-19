@@ -26,6 +26,20 @@ export default {
       },
       colors: {
         // The palette of the redesign: ink for text, purple-700 for actions
+        // Test: green in place of purple, #134E44 as the 700 step
+        purple: {
+          50: "#EEF6F4",
+          100: "#DCECE7",
+          200: "#B6D8CE",
+          300: "#86BBAC",
+          400: "#559A89",
+          500: "#2E7C6B",
+          600: "#1D6457",
+          700: "#134E44",
+          800: "#0E3D35",
+          900: "#0A2E28",
+          950: "#061C18",
+        },
         ink: "#1B1736",
         mute: "#55516B",
         line: "#EEEAF5",

@@ -94,11 +94,11 @@
     --announcement: 251 236% 34%;
     --primary: 251 236% 34%; /* hsl(225.93, 70.73, 40.2) */
     --primary-foreground: 0 0% 98%;
-    --secondary: 272 72% 47%; /* #7E22CE, purple-700 */
+    --secondary: 170 61% 19%; /* #134E44, green test */
     --secondary-foreground: 240 5.9% 10%;
     --muted: 249 14% 37%; /* #55516B, 7.6:1 on white */
     --muted-foreground: 219 37% 17%;
-    --accent: 263.39 69.96% 50.39%;
+    --accent: 170 61% 19%;
     --accent-foreground: 240 5.9% 10%;
     --destructive: 0 72.22% 50.59%;
     --destructive-foreground: 0 0% 98%;
@@ -111,9 +111,9 @@
     --y: hsl(var(--pad));
     --y2: #fcf050;
     --ys: #fefac3;
-    --pu: #7e22ce;
-    --pu2: #6b21a8;
-    --lil: #f3e8ff;
+    --pu: #134e44;
+    --pu2: #0e3d35;
+    --lil: #dcece7;
     --ink: #1b1736;
     --cream: #fbf6ec;
     --mute: #55516b;
