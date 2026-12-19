@@ -1,8 +1,8 @@
 ---
 /** The form, and around it the other ways to reach the shelter */
 import { Icon } from "astro-icon/components";
-import { getFaqs } from "@/api/faq";
-import { getOpeningHours } from "@/api/globals";
+import { getFaqs } from "@/content/faq";
+import { OPENING_HOURS } from "@/content/settings";
 import ContactForm from "@/components/forms/ContactForm.astro";
 import Button from "@/components/forms/Button.astro";
 import { GOOGLE_MAPS_URL, homeCopy, MAP_EMBED_URL } from "@/components/home/copy";
@@ -27,11 +27,8 @@ const { action, result, sent } = Astro.props;
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 
-const [openingHours, faqs] = await Promise.all([
-  getOpeningHours(locale),
-  // The page works without the questions
-  getFaqs(locale).catch(() => []),
-]);
+const openingHours = OPENING_HOURS;
+const faqs = getFaqs(locale);
 const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
 const otherSeason = formatOtherSeason(locale, openingHours);
 const HANDLES: Record<string, string> = {
@@ -109,7 +106,7 @@ const HANDLES: Record<string, string> = {
         {faqs.slice(0, 3).map((faq) => (
           <li>
             <a href={`${t(copy.faqHref)}#pregunta-${faq.id}`}>
-              <span>{faq.translations[0].question}</span>
+              <span>{faq.question}</span>
               <Icon name="tabler:plus" class="h-[22px] w-[22px]" aria-hidden="true" />
             </a>
           </li>

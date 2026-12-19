@@ -1,7 +1,6 @@
 /*
- * The opening hours come from the field "opening_hours" of the global settings
- * of Directus, see getOpeningHours in api/globals.ts. The home page, the
- * structured data, /llms.txt and the marker {{horario}} use them.
+ * The opening hours are OPENING_HOURS in src/content/settings.ts. The home
+ * page, the structured data, /llms.txt and the marker {{horario}} use them.
  * */
 const DAYS = [
   "Monday",
@@ -24,16 +23,6 @@ export interface OpeningHours {
 export type Season = "winter" | "summer";
 export type OpeningSchedule = Record<Season, OpeningHours[]>;
 
-/** A row of the field of Directus: one period of a group of days */
-export interface OpeningHoursRow {
-  /** Empty when the period is the same all year */
-  season?: Season | "" | null;
-  from: string;
-  to: string;
-  opens: string;
-  closes: string;
-}
-
 /** First and last day of the summer hours, as month and day */
 export const SUMMER = { from: "06-15", to: "09-15" };
 
@@ -42,14 +31,12 @@ const getDefaultHours = (afternoon: [string, string]): OpeningHours[] => [
   { from: "Saturday", to: "Sunday", times: [["09:00", "14:00"]] },
 ];
 
-/** Used while the field of Directus is missing, empty or wrong */
+/** The hours of the shelter: OPENING_HOURS in src/content/settings.ts uses them */
 export const DEFAULT_OPENING_HOURS: OpeningSchedule = {
   winter: getDefaultHours(["15:00", "18:00"]),
   summer: getDefaultHours(["16:00", "19:00"]),
 };
 
-// Directus adds the seconds
-const TIME = /^([01]\d|2[0-3]):[0-5]\d(:\d\d)?$/;
 const MARKER = /\{\{\s*horario\s*\}\}/g;
 
 const WORDS: Record<
@@ -98,62 +85,6 @@ function formatTime(time: string, lang: string) {
       // Intl puts a narrow space before AM and PM
       .replace(/\s/g, " ")
   );
-}
-
-const isDay = (day: unknown): day is Day => DAYS.includes(day as Day);
-const isSeason = (season: unknown) =>
-  !season || season === "winter" || season === "summer";
-const isTime = (time: unknown) => typeof time === "string" && TIME.test(time);
-
-function isValidRow(row: OpeningHoursRow) {
-  return (
-    isDay(row?.from) &&
-    isSeason(row.season) &&
-    isDay(row.to) &&
-    DAYS.indexOf(row.from) <= DAYS.indexOf(row.to) &&
-    isTime(row.opens) &&
-    isTime(row.closes) &&
-    row.opens < row.closes
-  );
-}
-
-/** Joins the rows of the same days, in the order of the week */
-function groupRows(rows: OpeningHoursRow[]): OpeningHours[] {
-  const groups = Map.groupBy(rows, ({ from, to }) => `${from} ${to}`);
-  return [...groups.values()]
-    .map((group) => ({
-      from: group[0].from as Day,
-      to: group[0].to as Day,
-      times: group
-        .map(({ opens, closes }): [string, string] => [
-          opens.slice(0, 5),
-          closes.slice(0, 5),
-        ])
-        .sort(([a], [b]) => a.localeCompare(b)),
-    }))
-    .sort((a, b) => DAYS.indexOf(a.from) - DAYS.indexOf(b.from));
-}
-
-/**
- * Wrong rows are left out, and without any good row the default hours are used.
- * A season without rows has the hours of the other one.
- * */
-export function parseOpeningHours(rows: unknown): OpeningSchedule {
-  const all: OpeningHoursRow[] = Array.isArray(rows) ? rows : [];
-  const valid = all.filter(isValidRow);
-  if (valid.length < all.length) {
-    console.warn("Wrong rows in the opening hours of Directus", all);
-  }
-  if (valid.length === 0) return DEFAULT_OPENING_HOURS;
-
-  const getHours = (season: Season) =>
-    groupRows(valid.filter((row) => !row.season || row.season === season));
-  const winter = getHours("winter");
-  const summer = getHours("summer");
-  return {
-    winter: winter.length > 0 ? winter : summer,
-    summer: summer.length > 0 ? summer : winter,
-  };
 }
 
 /** "2026-12-13", the date in Mijas whatever the time zone of the server is */

@@ -1,19 +1,18 @@
 ---
 /**
  * How to help: fostering first, which is what the shelter needs most, then
- * time and money. The links go to the pages of Directus of each way to help,
- * found by their icon, so they work in every language.
+ * time and money. The links go to the text pages of src/content/pages,
+ * found by their folder, so they work in every language.
  */
 import { Icon } from "astro-icon/components";
-import { getRelativeLocaleUrl } from "astro:i18n";
-import { getOpeningHours } from "@/api/globals";
-import { getPages } from "@/api/pages";
+import { getPagePath } from "@/content/pages";
+import { OPENING_HOURS, TEAMING_URL } from "@/content/settings";
 import dogBone from "@/assets/images/drawings/dog-bone.webp";
 import dogBowl from "@/assets/images/drawings/dog-bowl.webp";
 import dogHappy from "@/assets/images/drawings/dog-happy.webp";
 import doghouse from "@/assets/images/drawings/doghouse.webp";
 import Button from "@/components/forms/Button.astro";
-import { helpCopy as copy, TEAMING_URL } from "@/components/help/copy";
+import { helpCopy as copy } from "@/components/help/copy";
 import EndRow from "@/components/ui/EndRow.astro";
 import PageHeader from "@/components/ui/PageHeader.astro";
 import { uiStrings } from "@/consts";
@@ -25,16 +24,11 @@ const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 const contactHref = t(uiStrings.contactHref);
 
-const [pages, openingHours] = await Promise.all([
-  // The page works without the pages of Directus
-  getPages(["volunteer-page"], locale).catch(() => []),
-  getOpeningHours(locale),
-]);
-const pageHref = (icon: string, fallback = contactHref) => {
-  const slug = pages.find((page) => page.icon === icon)?.translations[0]?.slug;
-  return slug ? getRelativeLocaleUrl(locale, slug) : fallback;
-};
-const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
+// The text pages of src/content/pages, by their folder
+const [fosterPath, hoursPath, membersPath] = await Promise.all(
+  ["casa-de-acogida", "horarios", "socios"].map((key) => getPagePath(key, locale)),
+);
+const hourRows = formatOpeningRows(locale, OPENING_HOURS[getSeason()]);
 ---
 
 <main class="page help">
@@ -64,7 +58,7 @@ const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
             {t(copy.fosterButton)}
             <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
           </Button>
-          <Button href={pageHref("home")} size="lg" variant="outline-light">{t(copy.fosterQuestions)}</Button>
+          <Button href={fosterPath ?? contactHref} size="lg" variant="outline-light">{t(copy.fosterQuestions)}</Button>
         </div>
       </div>
       <div class="foster-drawing">
@@ -88,7 +82,7 @@ const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
             <div><dt>{days}</dt><dd>{times}</dd></div>
           ))}
         </dl>
-        <a class="more" href={pageHref("av_timer")}>
+        <a class="more" href={hoursPath ?? contactHref}>
           {t(copy.walkHours)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
         </a>
       </article>
@@ -118,7 +112,7 @@ const hourRows = formatOpeningRows(locale, openingHours[getSeason()]);
         <b>{locale === "en" && <span class="unit">€</span>}5{locale !== "en" && <span class="unit">€</span>}<small>{t(copy.perMonth)}</small></b>
         <h3>{t(copy.memberTitle)}</h3>
         <p>{t(copy.memberText)}</p>
-        <Button href={pageHref("supervised_user_circle")} variant="yellow">
+        <Button href={membersPath ?? contactHref} variant="yellow">
           {t(copy.memberButton)}<Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
         </Button>
       </li>

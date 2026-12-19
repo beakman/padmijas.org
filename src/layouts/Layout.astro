@@ -9,7 +9,7 @@ import figtreeRegular from "@fontsource/figtree/files/figtree-latin-400-normal.w
 import figtreeHeavy from "@fontsource/figtree/files/figtree-latin-800-normal.woff2?url";
 import { siteMeta, socialLinks } from "@/config";
 import { OG_LOCALES, SITE_DESCRIPTION } from "@/consts";
-import { getOpeningHours } from "@/api/globals";
+import { OPENING_HOURS } from "@/content/settings";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getPageGraph } from "@/helpers/structured-data.ts";
 import Footer from "@/components/layout/Footer.astro";
@@ -82,7 +82,7 @@ const structuredData = getPageGraph(
   },
   {
     socialLinks: socialLinks.map(({ href }) => href),
-    openingHours: await getOpeningHours(locale),
+    openingHours: OPENING_HOURS,
   },
 );
 ---

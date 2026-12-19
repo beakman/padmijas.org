@@ -1,89 +1,80 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
-import { getAssetURL } from "@/api/client";
-import { getOpeningHours } from "@/api/globals";
-import { getPageBySlug } from "@/api/pages";
-import type { Block, ListItem } from "@/api/types/block";
 import Button from "@/components/forms/Button.astro";
-import { genericPage, TITLE_SUFFIX, uiStrings } from "@/consts";
-import { getHeadingTag } from "@/helpers/headings.ts";
-import { fillOpeningHours } from "@/helpers/opening-hours.ts";
-import { getPageAlternates } from "@/helpers/routes.ts";
+import { genericPage, TITLE_SUFFIX } from "@/consts";
+import { getAlternates, getContentPages, renderPage, type ContentPage } from "@/content/pages";
 import { useTranslations, type Lang } from "@/i18n";
 import Layout from "@/layouts/Layout.astro";
 
-export const prerender = false;
+import dogBone from "@/assets/images/drawings/dog-bone.webp";
+import dogBowl from "@/assets/images/drawings/dog-bowl.webp";
+import dogFrame from "@/assets/images/drawings/dog-frame.webp";
+import dogHappy from "@/assets/images/drawings/dog-happy.webp";
+import dogLetter from "@/assets/images/drawings/dog-letter.webp";
+import dogLooking from "@/assets/images/drawings/dog-looking.webp";
+import dogSittingBone from "@/assets/images/drawings/dog-sitting-bone.webp";
+import doghouse from "@/assets/images/drawings/doghouse.webp";
+import formPencil from "@/assets/images/drawings/form-pencil.webp";
 
-const { lang = "", slug = "" } = Astro.params;
-const result = await getPageBySlug(slug, lang);
-// Astro shows 404.astro for an empty response
-if (!result) return new Response(null, { status: 404 });
+// The text pages live in src/content/pages and are built ahead of time
+export const prerender = true;
 
-const { page, translation } = result;
-const alternates = getPageAlternates(page.translations);
-const openingHours = await getOpeningHours(lang);
+export async function getStaticPaths() {
+  const pages = await getContentPages();
+  return pages.map((page) => ({
+    params: { lang: page.lang, slug: page.data.slug },
+    props: { page, alternates: getAlternates(pages, page.key) },
+  }));
+}
+
+interface Props {
+  page: ContentPage;
+  alternates: Record<string, string>;
+}
+
+const { page, alternates } = Astro.props;
+const { data, lang } = page;
 const t = useTranslations(lang as Lang);
-const fill = (text: string) => fillOpeningHours(text, lang, openingHours);
+const { html, sections } = renderPage(page);
 
-// The one that the editor of Directus gives to a new heading
-const DEFAULT_LEVEL = 2;
-const blocks: Block[] = translation.content?.blocks ?? [];
-const headingLevels = blocks
-  .filter((block) => block.type === "header" && block.data.text)
-  .map((block) => block.data.level ?? DEFAULT_LEVEL);
-
-// Headings can hold tags and entities, like &nbsp;
-const plainText = (html: string) =>
-  html
-    .replace(/<[^>]+>/g, "")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
-    .trim();
-
-// The table of contents: the biggest headings, when there are enough of them
-const MIN_SECTIONS = 3;
-const sections = blocks.flatMap((block) =>
-  block.type === "header" &&
-  block.data.text &&
-  getHeadingTag(block.data.level ?? DEFAULT_LEVEL, headingLevels) === "h2"
-    ? [{ id: `seccion-${block.id}`, text: plainText(block.data.text) }]
-    : [],
-);
-const showContents = sections.length >= MIN_SECTIONS;
-const cta = translation.cta && {
-  text: translation.cta,
-  href: translation.cta_href || t(uiStrings.contactHref),
+const DRAWINGS: Record<string, ImageMetadata> = {
+  "dog-bone": dogBone,
+  "dog-bowl": dogBowl,
+  "dog-frame": dogFrame,
+  "dog-happy": dogHappy,
+  "dog-letter": dogLetter,
+  "dog-looking": dogLooking,
+  "dog-sitting-bone": dogSittingBone,
+  doghouse,
+  "form-pencil": formPencil,
 };
-// Pages of text, like the legal ones, say when they changed
-const updated =
-  !page.cover && !cta && page.date_updated
-    ? new Intl.DateTimeFormat(lang, { dateStyle: "long" }).format(
-        new Date(page.date_updated),
-      )
-    : null;
+const drawing = data.drawing && DRAWINGS[data.drawing];
 
-const listItems = (items: ListItem[] = []): ListItem[] => items;
+// The table of contents, when there are enough sections
+const MIN_SECTIONS = 3;
+const showContents = sections.length >= MIN_SECTIONS;
+const cta = data.cta;
+const updated = data.updated
+  ? new Intl.DateTimeFormat(lang, { dateStyle: "long" }).format(data.updated)
+  : null;
 ---
 
 <Layout
-  title={`${translation.title}${TITLE_SUFFIX}`}
-  description={translation.description}
+  title={`${data.title}${TITLE_SUFFIX}`}
+  description={data.description}
   alternates={alternates}
-  name={translation.title}
+  name={data.title}
 >
   <main class="page generic">
-    <section class:list={["container-wide hero", { "with-cover": page.cover }]}>
+    <section class:list={["container-wide hero", { "with-cover": drawing }]}>
       <div class="hero-text">
         <h1>
-          {translation.subtitle && <span class="eyebrow block">{translation.subtitle}</span>}
-          <span class="title">{translation.title}</span>
+          {data.eyebrow && <span class="eyebrow block">{data.eyebrow}</span>}
+          <span class="title">{data.title}</span>
         </h1>
-        {updated && (
-          <p class="updated">{t(genericPage.updated)} {updated}</p>
-        )}
-        {translation.description && page.cover && (
-          <p class="lead-text">{translation.description}</p>
-        )}
+        {updated && <p class="updated">{t(genericPage.updated)} {updated}</p>}
+        {drawing && <p class="lead-text">{data.description}</p>}
         {cta && (
           <Button href={cta.href} size="lg" class="cta">
             {cta.text}
@@ -91,16 +82,10 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
           </Button>
         )}
       </div>
-      {page.cover && (
-        <img
-          class="cover"
-          src={getAssetURL(page.cover.id, "hero")}
-          alt=""
-          width={page.cover.width ?? 1188}
-          height={page.cover.height ?? 586}
-          loading="eager"
-          fetchpriority="high"
-        />
+      {drawing && (
+        <div class="picture" aria-hidden="true">
+          <Image src={drawing} alt="" loading="eager" />
+        </div>
       )}
     </section>
 
@@ -118,37 +103,7 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
         </details>
       )}
 
-      <article class="prose-pad">
-        {blocks.map((block) => {
-          const { type, data } = block;
-          if (type === "header" && data.text) {
-            const Tag = getHeadingTag(data.level ?? DEFAULT_LEVEL, headingLevels);
-            return <Tag id={`seccion-${block.id}`} set:html={data.text} />;
-          }
-          if (type === "paragraph" && data.text) {
-            return <p set:html={fill(data.text)} />;
-          }
-          if (type === "nestedlist" && data.items) {
-            const List = data.style?.includes("ordered") && !data.style.includes("unordered") ? "ol" : "ul";
-            return (
-              <List>
-                {listItems(data.items).map((item) => (
-                  <li set:html={fill(item.content ?? "")} />
-                ))}
-              </List>
-            );
-          }
-          if (type === "quote" && data.text) {
-            return (
-              <blockquote>
-                <p set:html={data.text} />
-                {data.caption && <cite set:html={data.caption} />}
-              </blockquote>
-            );
-          }
-          return null;
-        })}
-      </article>
+      <article class="prose-pad" set:html={html} />
 
       {cta && showContents && (
         <div class="cta-phone">
@@ -242,14 +197,19 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
     margin-top: 36px;
     white-space: normal;
   }
-  .cover {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 5 / 4;
-    object-fit: cover;
-    object-position: 50% 30%;
+  /* A drawing on a soft panel, in place of a photo: it accompanies the title
+     without competing with it */
+  .picture {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
     border-radius: 36px;
+    background: var(--lil);
+  }
+  .picture :global(img) {
+    width: 46%;
+    max-width: 260px;
+    height: auto;
   }
   .body {
     padding-block: 88px 120px;
@@ -421,6 +381,13 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
       grid-template-columns: minmax(0, 1fr);
       gap: 40px;
     }
+    .picture {
+      aspect-ratio: 16 / 9;
+    }
+    .picture :global(img) {
+      width: auto;
+      height: 64%;
+    }
     .with-contents {
       display: block;
     }
@@ -457,9 +424,13 @@ const listItems = (items: ListItem[] = []): ListItem[] => items;
       margin-top: 24px;
       padding-block: 14px;
     }
-    .cover {
-      aspect-ratio: 4 / 3;
+    .picture {
+      aspect-ratio: 2 / 1;
       border-radius: 24px;
+    }
+    .picture :global(img) {
+      width: auto;
+      height: 66%;
     }
     .body {
       padding-block: 32px 72px;

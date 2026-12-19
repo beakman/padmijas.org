@@ -3,7 +3,6 @@ import { describe, it } from "node:test";
 import {
   getAlternatePaths,
   getBreadcrumbs,
-  getPageAlternates,
   normalizePath,
   PAGE_NAMES,
   PAGES,
@@ -35,19 +34,6 @@ describe("normalizePath", () => {
   it("always ends with a slash", () => {
     assert.equal(normalizePath("/es/contacto"), "/es/contacto/");
     assert.equal(normalizePath("/es/contacto/"), "/es/contacto/");
-  });
-});
-
-describe("getPageAlternates", () => {
-  it("uses the slug of each language", () => {
-    const translations = [
-      { languages_code: "es", slug: "horarios" },
-      { languages_code: "en", slug: "opening-hours" },
-    ];
-    assert.deepEqual(getPageAlternates(translations), {
-      es: "/es/horarios/",
-      en: "/en/opening-hours/",
-    });
   });
 });
 

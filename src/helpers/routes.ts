@@ -35,17 +35,6 @@ export function getAlternatePaths(pathname: string): AlternatePaths {
   return PAGES.find((page) => Object.values(page).includes(path)) ?? {};
 }
 
-/** The addresses of a page from Directus */
-export const getPageAlternates = (
-  translations: Array<{ languages_code: string; slug: string }>,
-): AlternatePaths =>
-  Object.fromEntries(
-    translations.map(({ languages_code, slug }) => [
-      languages_code,
-      `/${languages_code}/${slug}/`,
-    ]),
-  );
-
 /** Home > section > page. The last one only when `name` is given. */
 export function getBreadcrumbs(pathname: string, lang: string, name?: string) {
   const path = normalizePath(pathname);

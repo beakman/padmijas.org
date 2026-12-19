@@ -1,7 +1,7 @@
 import { ADDRESS, ADDRESS_LINE } from "@/helpers/address.ts";
 
-/** What adopting a dog costs, in euros */
-export const ADOPTION_FEE = 250;
+// The adoption fee lives in src/content/settings.ts
+export { ADOPTION_FEE } from "@/content/settings";
 
 /** The rating of the shelter on Google Maps, updated by hand */
 export const GOOGLE_RATING = { score: 4.5, reviews: 240 };
@@ -11,6 +11,34 @@ export const GOOGLE_MAPS_URL =
 
 export const MAP_EMBED_URL =
   "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3205.9646757118107!2d-4.644343826634623!3d36.53084658284082!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd72e21cc7b12561%3A0x1b6458cf08dfe4b!2sP.A.D%20-%20Proteccion%20de%20Animales%20Domesticos!5e0!3m2!1ses!2ses!4v1694367259717!5m2!1ses!2ses";
+
+/** The ways to help: the text pages of src/content/pages, by their folder */
+export const helpCards = [
+  {
+    key: "casa-de-acogida",
+    drawing: "doghouse",
+    title: { es: "Casa de acogida", en: "Foster home" },
+    text: { es: "Un perro vive contigo hasta que lo adoptan.", en: "A dog lives with you until they are adopted." },
+  },
+  {
+    key: "transporte",
+    drawing: "dog-happy",
+    title: { es: "Voluntariado de transporte", en: "Transport volunteer" },
+    text: { es: "Lleva perros al veterinario o a su casa de acogida.", en: "Drive dogs to the vet or to their foster home." },
+  },
+  {
+    key: "teaming",
+    drawing: "dog-sitting-bone",
+    title: { es: "Teaming", en: "Teaming" },
+    text: { es: "1 € al mes.", en: "€1 a month." },
+  },
+  {
+    key: "donacion-de-alimentos",
+    drawing: "dog-bowl",
+    title: { es: "Donación de alimentos", en: "Food donations" },
+    text: { es: "Recogidas de comida en tiendas colaboradoras.", en: "Food collections at partner shops." },
+  },
+] as const;
 
 export const homeCopy = {
   welcome: { es: "Te damos la bienvenida a PAD", en: "Welcome to PAD" },

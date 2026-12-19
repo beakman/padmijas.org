@@ -1,16 +1,16 @@
 ---
 /**
- * The purple line over the header. The text and its link come from the global
- * settings of Directus, so the shelter can change them at any moment.
+ * The purple line over the header. Its text and link are BANNER in
+ * src/content/settings.ts.
  */
 import { Icon } from "astro-icon/components";
-import { getGlobal } from "@/api/globals";
+import { BANNER } from "@/content/settings";
 import { type Lang } from "@/i18n";
 
 const locale = Astro.currentLocale as Lang;
-const translation = (await getGlobal(locale))?.translations?.[0];
-const message = translation?.global_message;
-const href = translation?.global_message_href;
+const lang = locale === "en" ? "en" : "es";
+const message = BANNER.message[lang];
+const href = BANNER.href?.[lang];
 const Tag = href ? "a" : "p";
 ---
 

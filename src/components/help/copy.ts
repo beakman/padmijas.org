@@ -1,6 +1,3 @@
-export const TEAMING_URL =
-  "https://www.teaming.net/pad-protectoradeanimalesdomesticos";
-
 export const helpCopy = {
   metaTitle: {
     es: "Cómo ayudar: voluntariado, acogida y socios en Mijas Costa | PAD",

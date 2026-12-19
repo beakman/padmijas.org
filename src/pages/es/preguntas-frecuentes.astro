@@ -1,23 +1,23 @@
 ---
-import { getFaqs } from "@/api/faq";
+import { getFaqs } from "@/content/faq";
 import FaqPage from "@/components/faq/FaqPage.astro";
 import { faqPage } from "@/consts";
 import { getQuestions } from "@/helpers/structured-data.ts";
 import { useTranslations, type Lang } from "@/i18n";
 import Layout from "@/layouts/Layout.astro";
 
-export const prerender = false;
+export const prerender = true;
 
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
-const faqs = await getFaqs(locale);
+const faqs = getFaqs(locale);
 ---
 
 <Layout
   title={t(faqPage.metaTitle)}
   description={t(faqPage.metaDescription)}
   pageType="FAQPage"
-  mainEntity={getQuestions(faqs.flatMap(({ translations }) => translations))}
+  mainEntity={getQuestions(faqs)}
 >
   <FaqPage faqs={faqs} />
 </Layout>

@@ -1,11 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
-import { getRelativeLocaleUrl } from "astro:i18n";
 import { getAssetURL } from "@/api/client";
 import { getDogs } from "@/api/dogs";
-import { getOpeningHours } from "@/api/globals";
-import { getPages } from "@/api/pages";
-import { getTestimonials } from "@/api/testimonials";
+import { getPagePath } from "@/content/pages";
+import { OPENING_HOURS } from "@/content/settings";
+import { getTestimonials } from "@/content/testimonials";
 import type { Dog } from "@/api/types/dog";
 import dogBone from "@/assets/images/drawings/dog-bone.webp";
 import dogBowl from "@/assets/images/drawings/dog-bowl.webp";
@@ -21,6 +20,7 @@ import {
   GOOGLE_MAPS_URL,
   GOOGLE_RATING,
   MAP_EMBED_URL,
+  helpCards,
   homeCopy as copy,
 } from "@/components/home/copy";
 import { uiStrings } from "@/consts";
@@ -39,13 +39,9 @@ const fill = (text: string, values: Record<string, string | number>) =>
   text.replace(/\{(\w+)\}/g, (_, key) => String(values[key] ?? ""));
 const number = (value: number) => new Intl.NumberFormat(locale).format(value);
 
-const [dogs, testimonials, openingHours, helpPages] = await Promise.all([
-  getDogs({ status: { _in: ["published", "reserved"] } }),
-  getTestimonials(locale),
-  getOpeningHours(locale),
-  // The home page works without the pages of Directus
-  getPages(["volunteer-page"], locale).catch(() => []),
-]);
+const dogs = await getDogs({ status: { _in: ["published", "reserved"] } });
+const testimonials = getTestimonials(locale);
+const openingHours = OPENING_HOURS;
 
 // Hero: the words between stars go in purple
 const [before, highlighted, after] = t(copy.title).split("*");
@@ -107,26 +103,21 @@ const longestText =
 const hours = openingHours[getSeason()];
 const hourRows = formatOpeningRows(locale, hours);
 
-// Ways to help: the pages of Directus, in this order when they exist
-const HELP_ORDER = ["home", "fire_truck", "groups", "fastfood"];
+// Ways to help: the text pages that the cards link to
 const DRAWINGS: Record<string, ImageMetadata> = {
-  home: doghouse,
-  fire_truck: dogHappy,
-  groups: dogSittingBone,
-  fastfood: dogBowl,
+  doghouse,
+  "dog-happy": dogHappy,
+  "dog-sitting-bone": dogSittingBone,
+  "dog-bowl": dogBowl,
 };
-const helpCards = [
-  ...HELP_ORDER.map((icon) => helpPages.find((page) => page.icon === icon)),
-  ...helpPages.filter((page) => !HELP_ORDER.includes(page.icon)),
-]
-  .filter((page) => page !== undefined)
-  .slice(0, 4)
-  .map((page) => ({
-    title: page.translations[0].link,
-    text: page.translations[0].description,
-    href: getRelativeLocaleUrl(locale, page.translations[0].slug),
-    drawing: DRAWINGS[page.icon] ?? dogBone,
-  }));
+const helpCardsWithPaths = await Promise.all(
+  helpCards.map(async ({ key, drawing, title, text }) => ({
+    title: t(title),
+    text: t(text),
+    href: (await getPagePath(key, locale)) ?? t(uiStrings.contactHref),
+    drawing: DRAWINGS[drawing] ?? dogBone,
+  })),
+);
 
 const [quote, ...moreQuotes] = testimonials;
 const faces = pickRandom(withPhoto, 9);
@@ -252,14 +243,14 @@ const contactPath = t(uiStrings.contactHref);
   </section>
 
   <!-- Reviews -->
-  {quote?.translations[0] && (
+  {quote && (
     <section class="section reviews" aria-label={t(copy.reviewsLabel)}>
       <div class="container-wide">
         <figure data-appear>
           <div class="quote">
             <img class="frame" src={dogFrame.src} alt="" width={dogFrame.width} height={dogFrame.height} loading="lazy" />
-            <blockquote class:list={{ long: quote.translations[0].message.length > 140 }}>
-              {quote.translations[0].message}
+            <blockquote class:list={{ long: quote.message.length > 140 }}>
+              {quote.message}
             </blockquote>
           </div>
           <figcaption>
@@ -275,15 +266,12 @@ const contactPath = t(uiStrings.contactHref);
         </figure>
         {moreQuotes.length > 0 && (
           <ul class="more" data-appear-group>
-            {moreQuotes.slice(0, 2).map(
-              ({ name, translations }) =>
-                translations[0] && (
-                  <li>
-                    <p>“{translations[0].message}”</p>
-                    <b>{name}</b>
-                  </li>
-                ),
-            )}
+            {moreQuotes.slice(0, 2).map(({ name, message }) => (
+              <li>
+                <p>“{message}”</p>
+                <b>{name}</b>
+              </li>
+            ))}
           </ul>
         )}
       </div>
@@ -291,7 +279,7 @@ const contactPath = t(uiStrings.contactHref);
   )}
 
   <!-- Help -->
-  {helpCards.length > 0 && (
+  {helpCardsWithPaths.length > 0 && (
     <section class="section help" id="ayudar" aria-labelledby="help-title">
       <div class="container-wide">
         <div class="help-head" data-appear>
@@ -301,7 +289,7 @@ const contactPath = t(uiStrings.contactHref);
           </div>
         </div>
         <ul data-appear-group>
-          {helpCards.map(({ title, text, href, drawing }, index) => (
+          {helpCardsWithPaths.map(({ title, text, href, drawing }, index) => (
             <li class={`way w${index}`}>
               <a href={href}>
                 <img src={drawing.src} alt="" width={drawing.width} height={drawing.height} loading="lazy" />
