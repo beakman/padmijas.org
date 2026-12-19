@@ -182,6 +182,14 @@
        move sideways when it grows long enough to scroll (Windows, and Macs
        with scrollbars always shown) */
     scrollbar-gutter: stable;
+    /* When iOS stretches the page past its ends, what shows is this: the colour
+       of the top bar above and of the footer below, not a white strip. The body
+       keeps its own background, so this is only seen past the ends. */
+    background: linear-gradient(
+      to bottom,
+      var(--overscroll-top, hsl(var(--primary))) 50%,
+      theme("colors.ink") 50%
+    );
   }
   body {
     @apply bg-background text-foreground antialiased;

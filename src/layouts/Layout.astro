@@ -9,7 +9,7 @@ import figtreeRegular from "@fontsource/figtree/files/figtree-latin-400-normal.w
 import figtreeHeavy from "@fontsource/figtree/files/figtree-latin-800-normal.woff2?url";
 import { siteMeta, socialLinks } from "@/config";
 import { OG_LOCALES, SITE_DESCRIPTION } from "@/consts";
-import { OPENING_HOURS } from "@/content/settings";
+import { BANNER, OPENING_HOURS } from "@/content/settings";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getPageGraph } from "@/helpers/structured-data.ts";
 import Footer from "@/components/layout/Footer.astro";
@@ -88,7 +88,11 @@ const structuredData = getPageGraph(
 ---
 
 <!doctype html>
-<html lang={LOCALES[locale].lang || locale} dir={LOCALES[locale].dir || null}>
+<html
+  lang={LOCALES[locale].lang || locale}
+  dir={LOCALES[locale].dir || null}
+  style={BANNER.message.es ? "--overscroll-top: var(--pu)" : undefined}
+>
   <head>
     <link rel="preload" href={figtreeRegular} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={figtreeHeavy} as="font" type="font/woff2" crossorigin />
