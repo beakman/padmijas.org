@@ -13,8 +13,8 @@ export const helpCopy = {
   eyebrow: { es: "Ayudar", en: "Help" },
   title: { es: "Cómo puedes ayudar", en: "How you can help" },
   lead: {
-    es: "Con tu casa, con tu tiempo o con una aportación al mes. Elige lo que encaje contigo: todas las formas cuentan.",
-    en: "With your home, your time or a monthly gift. Choose what suits you: every way counts.",
+    es: "Con tu casa, tu tiempo o una aportación al mes.",
+    en: "With your home, your time or a monthly gift.",
   },
   waysLabel: { es: "Formas de ayudar", en: "Ways to help" },
   withHome: { es: "Con tu casa", en: "With your home" },
@@ -24,8 +24,8 @@ export const helpCopy = {
   fosterEyebrow: { es: "Lo que más necesitamos ahora", en: "What we need most right now" },
   fosterTitle: { es: "Hazte casa de acogida", en: "Become a foster home" },
   fosterText: {
-    es: "Un perro vive contigo un tiempo, hasta que encuentra familia. Descansa del refugio, aprende a vivir en una casa y eso le ayuda mucho a que lo adopten.",
-    en: "A dog lives with you until they find a family. They get a break from the shelter and learn to live in a home, which makes them much easier to adopt.",
+    es: "Un perro vive contigo hasta que lo adoptan. En una casa descansa del refugio y se adapta antes a una familia.",
+    en: "A dog lives with you until they are adopted. In a home they rest from the shelter and settle into a family sooner.",
   },
   fosterPoints: [
     {
@@ -41,8 +41,8 @@ export const helpCopy = {
   fosterQuestions: { es: "Cómo funciona la acogida", en: "How fostering works" },
 
   timeText: {
-    es: "Si tienes unas horas a la semana, los perros lo notan mucho.",
-    en: "If you have a few hours a week, it makes a real difference to the dogs.",
+    es: "Unas horas a la semana se notan mucho.",
+    en: "A few hours a week make a real difference.",
   },
   walkTitle: { es: "Sácalos a pasear", en: "Take them for a walk" },
   walkText: {
@@ -63,8 +63,8 @@ export const helpCopy = {
   transportLink: { es: "Escríbenos para apuntarte", en: "Write to us to sign up" },
 
   moneyText: {
-    es: "Cada mes hay que pagar comida, veterinario y el propio refugio. Lo que aportes va ahí.",
-    en: "Every month there is food, the vet and the shelter itself to pay for. That is where your gift goes.",
+    es: "Tu aportación paga comida, veterinario y el refugio.",
+    en: "Your gift pays for food, the vet and the shelter.",
   },
   perMonth: { es: "al mes", en: "a month" },
   memberTitle: { es: "Hazte socio o socia", en: "Become a member" },
@@ -75,8 +75,8 @@ export const helpCopy = {
   memberButton: { es: "Colaborar cada mes", en: "Become a member" },
   teamingTitle: { es: "Únete al Teaming", en: "Join our Teaming group" },
   teamingText: {
-    es: "Si la cuota de socio no te encaja, con 1 € al mes también ayudas con comida, veterinario y refugio.",
-    en: "If membership doesn't suit you, €1 a month also helps with food, the vet and the shelter.",
+    es: "1 € al mes, sin cuota de socio.",
+    en: "€1 a month, without a membership fee.",
   },
   teamingButton: { es: "Unirme al Teaming", en: "Join Teaming" },
   foodTitle: { es: "Dona comida", en: "Donate food" },

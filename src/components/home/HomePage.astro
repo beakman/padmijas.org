@@ -299,7 +299,6 @@ const contactPath = t(uiStrings.contactHref);
             <p class="eyebrow">{t(copy.helpEyebrow)}</p>
             <h2 id="help-title">{t(copy.helpTitle)}</h2>
           </div>
-          <p class="lead">{t(copy.helpLead)}</p>
         </div>
         <ul data-appear-group>
           {helpCards.map(({ title, text, href, drawing }, index) => (
@@ -712,10 +711,6 @@ const contactPath = t(uiStrings.contactHref);
   }
   .help h2 {
     max-width: 11em;
-  }
-  .help-head .lead {
-    max-width: 16em;
-    color: var(--mute);
   }
   .help ul {
     display: grid;

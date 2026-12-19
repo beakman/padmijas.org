@@ -83,8 +83,8 @@ export const homeCopy = {
     {
       title: { es: "Piénsalo bien", en: "Think it over" },
       text: {
-        es: "Es un acto de amor, pero sobre todo de responsabilidad: son 10 o 15 años juntos.",
-        en: "It's an act of love, but above all of responsibility: 10 or 15 years together.",
+        es: "Un perro vive 10 o 15 años. Adopta si puedes cuidarlo todo ese tiempo.",
+        en: "A dog lives 10 to 15 years. Adopt if you can look after them all that time.",
       },
     },
     {
@@ -106,10 +106,6 @@ export const homeCopy = {
   helpTitle: {
     es: "¿No puedes adoptar? También te necesitan",
     en: "Can't adopt? They still need you",
-  },
-  helpLead: {
-    es: "Hay muchas formas de echar una mano. Todas cuentan.",
-    en: "There are many ways to lend a hand. They all count.",
   },
 
   visitEyebrow: { es: "Visítanos", en: "Visit us" },

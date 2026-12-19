@@ -76,8 +76,8 @@ export const uiStrings = {
     es: "Cerrar el menú",
   },
   footerTagline: {
-    en: "Animal shelter in Mijas. Thank you for helping us find them a home.",
-    es: "Protectora de animales en Mijas. Gracias por ayudarnos a encontrarles casa.",
+    en: "Animal shelter in Mijas Costa.",
+    es: "Protectora de animales en Mijas Costa.",
   },
 };
 
@@ -176,15 +176,15 @@ export const contactPage = {
   eyebrow: { es: "Contacto", en: "Contact" },
   title: { es: "Escríbenos", en: "Write to us" },
   lead: {
-    es: "Para adoptar, ser casa de acogida, colaborar o resolver cualquier duda. Te contestamos por correo.",
-    en: "To adopt, foster, help or ask anything. We'll reply by email.",
+    es: "Te contestamos por correo.",
+    en: "We'll reply by email.",
   },
   formLabel: { es: "Formulario de contacto", en: "Contact form" },
   otherWays: { es: "Otras formas de contactar", en: "Other ways to reach us" },
   comeTitle: { es: "Ven al refugio", en: "Come to the shelter" },
   hoursTitle: { es: "Horario de visitas", en: "Visiting hours" },
   findUsTitle: { es: "También nos encuentras en", en: "You can also find us on" },
-  faqTitle: { es: "Antes de escribir, quizá te sirva", en: "Before you write, this may help" },
+  faqTitle: { es: "Quizá ya esté respondido", en: "It may already be answered" },
   faqAll: { es: "Ver todas las preguntas", en: "See all the questions" },
   faqHref: { es: "/es/preguntas-frecuentes/", en: "/en/faq/" },
 };
@@ -401,8 +401,8 @@ export const dogList = {
     es: "Perros en adopción",
   },
   description: {
-    en: "They all live at our shelter, and you can come and meet them any day. Tell us about your home and your routine, and we'll help you find the one that fits you best.",
-    es: "Todos viven en nuestro refugio y puedes venir a conocerlos cualquier día. Cuéntanos cómo es tu casa y tu día a día, y te ayudamos a encontrar el que mejor encaja contigo.",
+    en: "They all live at the shelter. Come and meet them, and we'll help you choose.",
+    es: "Todos viven en el refugio. Ven a conocerlos y te ayudamos a elegir.",
   },
   searchLabel: {
     en: "Search by name",
@@ -437,8 +437,8 @@ export const dogList = {
     es: "¿No sabes cuál?",
   },
   notSureText: {
-    en: "Come to the shelter and we'll help you find the one that fits your home and your pace.",
-    es: "Ven al refugio y te ayudamos a encontrar el que encaja con tu casa y tu ritmo.",
+    en: "Come to the shelter and we'll help you choose.",
+    es: "Ven al refugio y te ayudamos a elegir.",
   },
   notSureLink: {
     en: "Get directions",
@@ -449,8 +449,8 @@ export const dogList = {
     es: "¿No puedes adoptar?",
   },
   cantAdoptText: {
-    en: "Become a foster home. A few weeks in a home change a dog's life.",
-    es: "Hazte casa de acogida. Unas semanas en una casa le cambian la vida a un perro.",
+    en: "Become a foster home.",
+    es: "Hazte casa de acogida.",
   },
   cantAdoptLink: {
     en: "Become a foster home",
@@ -524,8 +524,8 @@ export const faqPage = {
     en: "Many questions are answered in person, while you meet the dogs.",
   },
   endTitle: {
-    es: "Ya sabes lo básico. Ahora, ven a conocerlos",
-    en: "You know the basics. Now come and meet them",
+    es: "Ahora, ven a conocerlos",
+    en: "Now come and meet them",
   },
   seeDogs: { es: "Ver los perros", en: "See the dogs" },
 };
@@ -549,8 +549,8 @@ export const eventsPage = {
   eyebrow: { es: "Eventos", en: "Events" },
   title: { es: "Eventos solidarios", en: "Charity events" },
   lead: {
-    es: "Conciertos, mercadillos y jornadas para ayudar a nuestros perros. Ven, pásalo bien y échales una mano.",
-    en: "Concerts, charity markets and open days to help our dogs. Come, have a good time and lend them a hand.",
+    es: "Conciertos, mercadillos y jornadas a beneficio del refugio.",
+    en: "Concerts, charity markets and open days for the shelter.",
   },
   upcoming: { es: "Próximos eventos", en: "Upcoming events" },
   past: { es: "Eventos anteriores", en: "Past events" },
