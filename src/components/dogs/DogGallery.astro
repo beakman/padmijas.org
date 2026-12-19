@@ -23,7 +23,7 @@ const getPhotoURL = (id: string, width: number) =>
 const getSrcset = (id: string, widths: number[]) =>
   widths.map((width) => `${getPhotoURL(id, width)} ${width}w`).join(", ");
 const getThumbnailURL = (id: string) =>
-  `${getAssetURL(id)}?width=160&height=160&fit=cover&quality=75&format=webp`;
+  `${getAssetURL(id)}?width=240&height=180&fit=cover&quality=75&format=webp`;
 
 const gallery = (dog.gallery ?? [])
   .map(({ directus_files_id }) => directus_files_id)
@@ -35,7 +35,7 @@ const photosLabel = `${t(singleDog.photosLabel)} ${dog.name}`;
 const zoomLabels = Object.fromEntries(
   Object.entries(photoZoom).map(([option, label]) => [option, t(label)]),
 );
-const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
+const FRAME = "aspect-square w-full object-cover object-[50%_30%] md:aspect-[5/6]";
 ---
 
 <dog-gallery
@@ -45,7 +45,7 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
 >
   {photos.length === 0 && (
     <img
-      class={`${FRAME} rounded-lg bg-foreground/5`}
+      class={`${FRAME} rounded-[24px] bg-field md:rounded-[32px]`}
       src={dogPlaceholder.src}
       alt={dog.name}
       data-dog-photo={dog.slug}
@@ -54,7 +54,7 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
   {photos.length > 0 && (
     <div class="relative">
       <ul
-        class="focus-ring flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-lg bg-foreground/5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        class="focus-ring flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain rounded-[24px] bg-field md:rounded-[32px] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         tabindex={hasSeveral ? 0 : undefined}
         aria-label={photosLabel}
         data-photos
@@ -91,7 +91,7 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
       {/* For the keyboard too, as the photos themselves cannot have the focus */}
       <button
         type="button"
-        class="pressable focus-ring absolute bottom-3 right-3 flex h-11 w-11 items-center justify-center rounded-full bg-background text-foreground shadow-md hover:bg-pad"
+        class="pressable focus-ring absolute bottom-4 right-4 flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink shadow-md hover:bg-primary"
         aria-label={t(singleDog.zoomLabel)}
         aria-haspopup="dialog"
         data-zoom
@@ -100,9 +100,9 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
       </button>
     </div>
   )}
-  {hasSeveral && (
+  {(
     <>
-      <div class="flex justify-center gap-2 md:hidden" aria-hidden="true">
+      {hasSeveral && <div class="hidden" aria-hidden="true">
         {photos.map((_, index) => (
           <span
             class="h-2 w-2 rounded-full bg-foreground/20 transition-colors duration-150 aria-[current=true]:bg-foreground"
@@ -110,30 +110,35 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
             data-marker
           />
         ))}
-      </div>
-      <ul class="hidden grid-cols-7 gap-2 md:grid">
-        {photos.map(({ id }, index) => (
-          <li>
+      </div>}
+      {/* Phone: one row that scrolls sideways, with room for the ring of the
+          current one. Desktop: a grid of three, with the visit tile after. */}
+      <ul class="-m-[5px] flex gap-2 overflow-x-auto overscroll-x-contain p-[5px] [scrollbar-width:none] md:m-0 md:grid md:grid-cols-3 md:gap-3 md:overflow-visible md:p-0 [&::-webkit-scrollbar]:hidden" data-strip>
+        {hasSeveral && photos.map(({ id }, index) => (
+          <li class="w-[76px] shrink-0 md:w-auto">
             <button
               type="button"
-              class="pressable focus-ring block w-full overflow-hidden rounded-md opacity-60 ring-foreground ring-offset-2 ring-offset-background hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-2"
+              class="pressable focus-ring block w-full overflow-hidden rounded-[12px] opacity-70 ring-purple-700 ring-offset-2 ring-offset-white hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:ring-[3px] md:rounded-[18px]"
               aria-label={`${t(singleDog.photoLabel)} ${index + 1}`}
               aria-current={index === 0 ? "true" : undefined}
               data-marker
               data-thumbnail
             >
               <img
-                class="aspect-square w-full object-cover"
+                class="aspect-[4/3] w-full object-cover"
                 src={getThumbnailURL(id)}
                 alt=""
-                width="160"
-                height="160"
+                width="240"
+                height="180"
                 loading="lazy"
                 decoding="async"
               />
             </button>
           </li>
         ))}
+        <li class:list={["hidden md:block", { "md:col-span-3": !hasSeveral }]}>
+          <slot name="after-thumbnails" />
+        </li>
       </ul>
     </>
   )}
@@ -183,6 +188,18 @@ const FRAME = "aspect-[5/4] w-full object-cover object-top md:aspect-square";
         markers.forEach((marker, index) => {
           if (index % slides.length === current) {
             marker.setAttribute("aria-current", "true");
+            // In the row of the phone, the current thumbnail stays in sight
+            const strip = marker.closest<HTMLElement>("[data-strip]");
+            if (strip && strip.scrollWidth > strip.clientWidth) {
+              const box = marker.getBoundingClientRect();
+              const view = strip.getBoundingClientRect();
+              if (box.left < view.left || box.right > view.right) {
+                strip.scrollBy({
+                  left: box.left - view.left - (view.width - box.width) / 2,
+                  behavior: "smooth",
+                });
+              }
+            }
           } else {
             marker.removeAttribute("aria-current");
           }

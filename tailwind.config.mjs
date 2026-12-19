@@ -6,12 +6,11 @@ export default {
   content: ["./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}"],
   theme: {
     fontFamily: {
-      'sans': ['Poppins', 'sans-serif'],
+      'sans': ['Figtree', '"Figtree Fallback"', '"Figtree Fallback Roboto"', 'system-ui', 'sans-serif'],
       'serif': ['serif'],
       'mono': ['ui-monospace'],
-      'handwrite': ['Caveat Variable', 'sans-serif'],
-      'heading': ['Poppins', 'sans-serif'],
-      'body': ['Poppins', 'sans-serif'],
+      'heading': ['Figtree', '"Figtree Fallback"', '"Figtree Fallback Roboto"', 'system-ui', 'sans-serif'],
+      'body': ['Figtree', '"Figtree Fallback"', '"Figtree Fallback Roboto"', 'system-ui', 'sans-serif'],
     },
     extend: {
       animation: {
@@ -26,6 +25,13 @@ export default {
         "strong-out": "var(--ease-out)",
       },
       colors: {
+        // The palette of the redesign: ink for text, purple-700 for actions
+        ink: "#1B1736",
+        mute: "#55516B",
+        line: "#EEEAF5",
+        field: "#F6F4FA",
+        cream: "#FBF6EC",
+        "pad-soft": "#FEFAC3",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

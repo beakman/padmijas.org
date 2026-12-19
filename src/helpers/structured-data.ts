@@ -31,7 +31,7 @@ export interface OrganizationData {
 
 const NAME = "Protectora de Animales Domésticos (PAD)";
 
-const getOrganizationId = (siteUrl: string) =>
+export const getOrganizationId = (siteUrl: string) =>
   new URL("/#organization", siteUrl).href;
 const getWebsiteId = (siteUrl: string) => new URL("/#website", siteUrl).href;
 
@@ -146,3 +146,46 @@ export const getItemList = (
 /** Texts come from the CMS: "</script>" inside one must not close the tag */
 export const serializeJsonLd = (data: object) =>
   JSON.stringify(data).replaceAll("<", "\\u003c");
+
+interface EventData {
+  name: string;
+  /** With its offset, "2027-01-24T10:00:00+01:00" */
+  startDate: string;
+  description?: string;
+  address?: string;
+  image?: string;
+  price?: number | null;
+  url: string;
+}
+
+/** Upcoming events, so that search engines can show their dates */
+export const getEventList = (events: EventData[], siteUrl: string) => ({
+  "@type": "ItemList",
+  numberOfItems: events.length,
+  itemListElement: events.map((event, index) => ({
+    "@type": "ListItem",
+    position: index + 1,
+    item: {
+      "@type": "Event",
+      name: event.name,
+      startDate: event.startDate,
+      ...(event.description && { description: event.description }),
+      eventStatus: "https://schema.org/EventScheduled",
+      eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+      ...(event.address && {
+        location: { "@type": "Place", name: event.address, address: event.address },
+      }),
+      ...(event.image && { image: [event.image] }),
+      ...(typeof event.price === "number" && {
+        offers: {
+          "@type": "Offer",
+          price: event.price,
+          priceCurrency: "EUR",
+          url: event.url,
+        },
+      }),
+      organizer: { "@id": getOrganizationId(siteUrl) },
+      url: event.url,
+    },
+  })),
+});

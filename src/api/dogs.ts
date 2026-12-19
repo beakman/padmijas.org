@@ -27,15 +27,19 @@ export interface DogStatusCount {
   draft: number;
 }
 
+/** In the list, those that have waited the longest come first, without saying it */
+export const LONGEST_WAITING_FIRST = ["date_created", "name"];
+
 export async function getDogs(
   filter?: QueryFilter<Schema, Dog>,
+  sort: string[] = ["name"],
 ): Promise<Dog[]> {
   try {
     const response = await client.request(
       readItems("animals", {
         fields: dogFields,
         filter,
-        sort: ["name"],
+        sort: sort as never,
       }),
     );
 
@@ -43,6 +47,30 @@ export async function getDogs(
   } catch (error) {
     console.error("Error fetching dogs", error);
     return [];
+  }
+}
+
+/**
+ * Dogs marked "adopted" between two dates. An adopted dog is no longer deleted
+ * but kept with that status, and the change of status is its last update.
+ */
+export async function countAdoptedBetween(from: Date, to: Date): Promise<number> {
+  try {
+    const response = await client.request(
+      readItems("animals", {
+        fields: ["id"],
+        // The SDK types dates as values that cannot be compared; Directus can
+        filter: {
+          status: { _eq: "adopted" },
+          date_updated: { _gte: from.toISOString(), _lt: to.toISOString() },
+        } as never,
+        limit: -1,
+      }),
+    );
+    return response.length;
+  } catch (error) {
+    console.error("Error counting adoptions", error);
+    return 0;
   }
 }
 

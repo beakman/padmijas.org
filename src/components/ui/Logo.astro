@@ -1,37 +1,21 @@
 ---
 import logo from "@/assets/images/logo.svg";
-import logoDark from "@/assets/images/logo-dark.svg";
 
-const {
-  title,
-  href = "/",
-  width = 60,
-  height = 60,
-  class: className = "",
-} = Astro.props;
+interface Props {
+  /** The name of the link, for screen readers */
+  title: string;
+  href?: string;
+  size?: number;
+  class?: string;
+}
+
+const { title, href = "/", size = 60, class: className = "" } = Astro.props;
 ---
 
 <a
   aria-label={title}
   href={href}
-  class:list={[
-    "focus-ring flex items-center gap-2 rounded-md text-3xl font-bold",
-    className,
-  ]}
+  class:list={["focus-ring flex shrink-0 items-center rounded-full", className]}
 >
-  <img
-    class="dark:hidden"
-    src={logo.src}
-    alt={title ?? ""}
-    width={width}
-    height={height}
-  />
-  <img
-    class="hidden dark:block"
-    src={logoDark.src}
-    alt={title ?? ""}
-    width={width}
-    height={height}
-  />
-  <span class="md:hidden">{title}</span>
+  <img src={logo.src} alt="" width={size} height={size} />
 </a>

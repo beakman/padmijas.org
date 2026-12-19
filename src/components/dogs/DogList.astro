@@ -1,14 +1,19 @@
 ---
+/**
+ * All the dogs that are looking for a home. There is no filter by age, size
+ * or breed on purpose: people choose by what they see, and the shelter helps
+ * them find the dog that fits. Those that have waited the longest come first,
+ * and nothing on the card says so.
+ */
 import type { QueryFilter } from "@directus/sdk";
 import { Icon } from "astro-icon/components";
 import type { Schema } from "@/api/client";
-import { getDogs, type DogStatusCount } from "@/api/dogs";
+import { getDogs, LONGEST_WAITING_FIRST, type DogStatusCount } from "@/api/dogs";
 import type { Dog } from "@/api/types/dog";
+import DogCard from "@/components/dogs/DogCard.astro";
 import JsonLd from "@/components/seo/JsonLd.astro";
-import PetCard from "@/components/ui/PetCard.astro";
-import SectionHeading from "@/components/ui/SectionHeading.astro";
-import { dogList } from "@/consts";
-import { getDogPath } from "@/helpers/dog.ts";
+import { dogList, uiStrings } from "@/consts";
+import { getDogPath, getDogsPath } from "@/helpers/dog.ts";
 import { getItemList } from "@/helpers/structured-data.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
@@ -21,103 +26,306 @@ const { counts } = Astro.props;
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 
-const search = Astro.url.searchParams.get("search") ?? "";
-const status =
-  Astro.url.searchParams.get("status") === "all" ? "all" : "published";
-
+const search = Astro.url.searchParams.get("search")?.trim() ?? "";
 const filter: QueryFilter<Schema, Dog> = {
   ...(search && { name: { _icontains: search } }),
-  status: status === "all" ? { _neq: "draft" } : { _nin: ["draft", "adopted"] },
+  status: { _nin: ["draft", "adopted"] },
 };
-
-const dogs = await getDogs(filter);
-
+const dogs = await getDogs(filter, LONGEST_WAITING_FIRST);
 const itemList = getItemList(
   dogs.map(({ name, slug }) => ({ name, path: getDogPath(slug, locale) })),
   Astro.site!.href,
 );
 const inAdoption = counts.published + counts.reserved;
-
-const statusOptions = [
-  { value: "published", label: t(dogList.inAdoption), count: inAdoption },
-  { value: "all", label: t(dogList.all), count: inAdoption + counts.adopted },
-];
 ---
 
-<main class="container-wide py-12 md:py-16">
+<main class="page list">
   {dogs.length > 0 && (
     <JsonLd data={{ "@context": "https://schema.org", ...itemList }} />
   )}
-  <SectionHeading
-    as="h1"
-    eyebrow={t(dogList.eyebrow)}
-    title={t(dogList.title)}
-    description={t(dogList.description)}
-  />
+  <div class="container-wide">
+    <div class="head">
+      <p class="eyebrow">{t(dogList.eyebrow)}</p>
+      <h1>{t(dogList.title)}</h1>
+      <p class="lead">{t(dogList.description)}</p>
+    </div>
 
-  <form
-    id="dogForm"
-    class="mx-auto mt-8 flex max-w-xl flex-col gap-4"
-    method="GET"
-    role="search"
-  >
-    <div class="relative">
-      <label for="Search" class="sr-only">
-        {t(dogList.searchLabel)}
-      </label>
-      <input
-        type="search"
-        id="Search"
-        name="search"
-        value={search}
-        autocomplete="off"
-        placeholder={t(dogList.searchPlaceholder)}
-        class="focus-ring h-12 w-full rounded-md border-2 border-input bg-background pl-4 pr-12 text-base"
-      />
-      <button
-        type="submit"
-        class="pressable focus-ring absolute inset-y-0 right-0 flex w-12 items-center justify-center rounded-md text-muted hover:text-foreground"
-      >
-        <span class="sr-only">{t(dogList.searchButton)}</span>
+    <form id="dogForm" class="tools" method="GET" role="search">
+      <label class="search">
         <Icon name="tabler:search" class="h-5 w-5" aria-hidden="true" />
-      </button>
-    </div>
-    <fieldset class="flex flex-wrap items-center justify-center gap-2">
-      <legend class="sr-only">{t(dogList.statusLabel)}</legend>
-      {statusOptions.map(({ value, label, count }) => (
-        <label class="pressable flex h-11 cursor-pointer items-center rounded-full border border-input px-4 text-sm font-medium hover:border-secondary has-[:checked]:border-secondary has-[:checked]:bg-secondary has-[:checked]:text-white has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-secondary">
-          <input
-            type="radio"
-            name="status"
-            value={value}
-            class="sr-only"
-            checked={status === value}
-          />
-          {label} ({count})
-        </label>
-      ))}
-    </fieldset>
-  </form>
+        <span class="sr-only">{t(dogList.searchLabel)}</span>
+        <input
+          type="search"
+          id="Search"
+          name="search"
+          value={search}
+          autocomplete="off"
+          placeholder={t(dogList.searchPlaceholder)}
+        />
+      </label>
+      <button type="submit" class="sr-only">{t(dogList.searchButton)}</button>
+      <p class="count">
+        {t(dogList.count)
+          .split("{n}")
+          .map((part, index) => (index === 0 ? <><b>{inAdoption}</b>{part}</> : part))}
+      </p>
+    </form>
 
-  {dogs.length > 0 ? (
-    <ul class="mt-8 grid grid-cols-2 gap-x-4 gap-y-6 md:mt-12 md:grid-cols-3 md:gap-8 lg:grid-cols-4">
-      {dogs.map((dog) => (
-        <li>
-          <PetCard dog={dog} />
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <div class="mx-auto mt-12 max-w-xl rounded-lg bg-foreground/5 p-8 text-center">
-      <p class="text-lg font-bold">{t(dogList.emptyTitle)}</p>
-      <p class="mt-2 text-muted">{t(dogList.emptyDescription)}</p>
-    </div>
-  )}
+    {dogs.length > 0 ? (
+      <ul class:list={["grid", { entrance: !search }]}>
+        {dogs.map((dog, index) => (
+          <li>
+            <DogCard dog={dog} as="h2" eager={index < 4} />
+          </li>
+        ))}
+        {!search && (
+          <>
+            <li class="tile yellow">
+              <a href={t(uiStrings.contactHref)}>
+                <b>{t(dogList.notSureTitle)}</b>
+                <p>{t(dogList.notSureText)}</p>
+                <span>
+                  {t(dogList.notSureLink)}
+                  <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+                </span>
+              </a>
+            </li>
+            <li class="tile purple">
+              <a href={t(uiStrings.fosterHref)}>
+                <b>{t(dogList.cantAdoptTitle)}</b>
+                <p>{t(dogList.cantAdoptText)}</p>
+                <span>
+                  {t(dogList.cantAdoptLink)}
+                  <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+                </span>
+              </a>
+            </li>
+          </>
+        )}
+      </ul>
+    ) : (
+      <div class="empty">
+        <p class="text-xl font-extrabold">{t(dogList.emptyTitle)}</p>
+        <p class="mt-2 text-mute">{t(dogList.emptyDescription)}</p>
+        <a href={getDogsPath(locale)} class="mt-4 inline-flex items-center gap-2 font-bold underline underline-offset-4">
+          {t(dogList.seeAll)}
+        </a>
+      </div>
+    )}
+  </div>
 </main>
+
+<style>
+  .list {
+    padding: 64px 0 112px;
+    color: var(--ink);
+  }
+  .head {
+    max-width: 52em;
+  }
+  h1 {
+    margin: 4px 0 22px;
+    font-weight: 800;
+    font-size: 104px;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    text-wrap: balance;
+  }
+  .lead {
+    max-width: 32em;
+    font-size: 20px;
+    color: var(--mute);
+  }
+  .tools {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 40px 0 32px;
+  }
+  .search {
+    position: relative;
+    display: flex;
+    flex: 0 1 420px;
+    align-items: center;
+  }
+  .search :global(svg) {
+    position: absolute;
+    left: 18px;
+    color: var(--mute);
+    pointer-events: none;
+  }
+  .search input {
+    width: 100%;
+    min-width: 0;
+    height: 52px;
+    padding: 0 20px 0 50px;
+    border: 0;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px #e4dff0;
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--ink);
+  }
+  .search input::placeholder {
+    color: #8a86a0;
+  }
+  .search input:focus {
+    outline: 3px solid var(--pu);
+    outline-offset: 2px;
+  }
+  .count {
+    margin-left: auto;
+    font-size: 16px;
+    color: var(--mute);
+  }
+  .count b {
+    color: var(--ink);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .tile a {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    aspect-ratio: 4 / 5;
+    padding: 28px 26px;
+    border-radius: 24px;
+    color: var(--ink);
+    transition: transform 240ms var(--ease-out);
+  }
+  .tile a:focus-visible {
+    outline: 3px solid var(--pu);
+    outline-offset: 3px;
+  }
+  .tile b {
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+  }
+  .tile p {
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+  .tile span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    font-weight: 700;
+    font-size: 17px;
+  }
+  .yellow a {
+    background: var(--y);
+  }
+  .purple a {
+    background: var(--pu);
+    color: #fff;
+  }
+  .empty {
+    max-width: 36rem;
+    padding: 32px;
+    border-radius: 24px;
+    box-shadow: inset 0 0 0 1.5px var(--line);
+  }
+  /* The first screen of cards arrives once, when the page loads. Further down
+     they are just there. Nothing moves while the photo of a dog travels back
+     from its profile, nor on the results of a search, which reload the page. */
+  @media (prefers-reduced-motion: no-preference) {
+    :global(:root:not([data-photo-arrival])) .entrance > li:nth-child(-n + 8) {
+      animation: card-in 300ms var(--ease-out) both;
+    }
+    .entrance > li:nth-child(2) { animation-delay: 30ms; }
+    .entrance > li:nth-child(3) { animation-delay: 55ms; }
+    .entrance > li:nth-child(4) { animation-delay: 75ms; }
+    .entrance > li:nth-child(5) { animation-delay: 90ms; }
+    .entrance > li:nth-child(6) { animation-delay: 100ms; }
+    .entrance > li:nth-child(7) { animation-delay: 110ms; }
+    .entrance > li:nth-child(8) { animation-delay: 120ms; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:root:not([data-photo-arrival])) .entrance > li:nth-child(-n + 8) {
+      animation: card-fade 200ms ease both;
+    }
+  }
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+      filter: blur(4px);
+    }
+  }
+  @keyframes card-fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .tile a:hover {
+      transform: translateY(-6px);
+    }
+  }
+  @container (max-width: 1180px) {
+    h1 {
+      font-size: 88px;
+    }
+    .grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (max-width: 760px) {
+    .list {
+      padding: 36px 0 72px;
+    }
+    h1 {
+      margin: 2px 0 14px;
+      font-size: 56px;
+    }
+    .lead {
+      font-size: 17px;
+    }
+    .tools {
+      flex-direction: column;
+      align-items: stretch;
+      margin: 28px 0 20px;
+    }
+    .search {
+      flex: none;
+      width: 100%;
+    }
+    .count {
+      margin-left: 0;
+      font-size: 15px;
+    }
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tile a {
+      aspect-ratio: 3 / 4;
+      padding: 16px 14px;
+      border-radius: 18px;
+    }
+    .tile b {
+      font-size: 21px;
+    }
+    .tile p {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    .tile span {
+      font-size: 14px;
+    }
+  }
+</style>
 
 <script>
   const SEARCH_DELAY = 800;
-
   const form = document.querySelector<HTMLFormElement>("#dogForm");
   const searchInput = form?.querySelector<HTMLInputElement>("#Search");
   let timeout: number | undefined;
@@ -126,9 +334,4 @@ const statusOptions = [
     window.clearTimeout(timeout);
     timeout = window.setTimeout(() => form?.requestSubmit(), SEARCH_DELAY);
   });
-  form
-    ?.querySelectorAll('input[name="status"]')
-    .forEach((input) =>
-      input.addEventListener("change", () => form.requestSubmit()),
-    );
 </script>

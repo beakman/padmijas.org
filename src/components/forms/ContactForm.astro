@@ -1,15 +1,19 @@
 ---
+import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import { RECAPTCHA_SITE_KEY } from "astro:env/server";
-import sentSuccessAnimation from "@/assets/images/sent-message.gif";
-import sentFailAnimation from "@/assets/images/crying-sad.gif";
-import { contactForm } from "@/consts";
+import dogLetter from "@/assets/images/drawings/dog-letter-filled.webp";
+import dogLooking from "@/assets/images/drawings/dog-looking.webp";
+import { newFormToken } from "@/api/contact.ts";
+import { contactForm, contactPage } from "@/consts";
 import {
   CONTACT_LIMITS,
+  CONTACT_TOPICS,
   HONEYPOT_FIELD,
+  STARTED_FIELD,
   type ContactField,
   type ContactResult,
 } from "@/helpers/contact.ts";
+import { getDogsPath } from "@/helpers/dog.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
@@ -20,174 +24,402 @@ interface Props {
 }
 
 const { action, result, sent } = Astro.props;
-const t = useTranslations(Astro.currentLocale as Lang);
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
 
 const values = result && "values" in result ? result.values : null;
+const started = values?.started || newFormToken();
 const hasError = (field: ContactField) =>
   result?.status === "invalid" && result.errors.includes(field);
+// Other pages can choose the topic: /es/contacto/?tema=acogida
+const chosen = values?.topic || Astro.url.searchParams.get("tema") || "";
+const topics = Object.keys(CONTACT_TOPICS) as (keyof typeof contactForm.topics)[];
+
+/** "Lee la {link}política{/link}" with the link in its place */
+const linked = (text: string, links: Record<string, string>) =>
+  Object.entries(links).reduce(
+    (html, [name, href]) =>
+      html
+        .replace(`{${name}}`, `<a href="${href}">`)
+        .replace(`{/${name}}`, "</a>"),
+    text,
+  );
 ---
 
-<div class="mx-auto rounded-lg border border-gray-200 p-6 md:p-10">
+<div class="card" aria-label={t(contactPage.formLabel)} role="region">
   {sent ? (
-    <div
-      role="status"
-      class="mx-auto flex max-w-md flex-col items-center justify-center gap-4 text-center text-lg font-bold"
-    >
-      <Image src={sentSuccessAnimation} alt="" width={150} height={150} />
-      {t(contactForm.successMessage)}
+    <div role="status" class="state sent">
+      <span class="picture" aria-hidden="true">
+        <Image src={dogLetter} alt="" width={210} />
+      </span>
+      <h2>{t(contactForm.successTitle)}</h2>
+      <p>{t(contactForm.successMessage)}</p>
+      <a class="pressable focus-ring dogs" href={getDogsPath(locale)}>
+        {t(contactForm.successDogs)}
+        <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+      </a>
     </div>
   ) : (
     <>
-      {(result?.status === "error" || result?.status === "captcha") && (
-        <div
-          role="alert"
-          class="mx-auto flex max-w-md flex-col items-center justify-center gap-4 text-center text-lg font-bold"
-        >
+      {(result?.status === "error" || result?.status === "timing") && (
+        <div role="alert" class="state">
           {result.status === "error" && (
-            <Image src={sentFailAnimation} alt="" width={150} height={150} />
+            <span class="picture small" aria-hidden="true">
+              <Image src={dogLooking} alt="" width={140} />
+            </span>
           )}
-          {t(
-            result.status === "captcha"
-              ? contactForm.errorInvalidCaptcha
-              : contactForm.errorMessage,
-          )}
+          <h2>{t(contactForm.errorTitle)}</h2>
+          <p>
+            {t(
+              result.status === "timing"
+                ? contactForm.errorTiming
+                : contactForm.errorMessage,
+            )}
+          </p>
         </div>
       )}
-      <form
-        method="POST"
-        action={action}
-        id="contact-form"
-        class="mt-4 flex flex-col gap-3"
-      >
-        <div>
-          <label for="contact-name" class="mb-1 text-gray-600">
-            {t(contactForm.nameLabel)}
-          </label>
-          <input
-            type="text"
-            class="form__input"
-            name="name"
-            id="contact-name"
-            value={values?.name}
-            maxlength={CONTACT_LIMITS.name}
-            autocomplete="name"
-            placeholder={t(contactForm.namePlaceholder)}
-            aria-invalid={hasError("name") ? "true" : undefined}
-            required
-          />
-          {hasError("name") && (
-            <p class="mt-1 text-sm text-red-600">
-              ⚠️ {t(contactForm.errorInvalidName)}
-            </p>
-          )}
+      <form method="POST" action={action} id="contact-form">
+        {/* The topic only helps to sort the messages, so it is optional and short:
+            the message comes right after it */}
+        <div class="field topic">
+          <label for="contact-topic">{t(contactForm.topicLabel)}</label>
+          <select name="topic" id="contact-topic">
+            <option value="">{t(contactForm.topicNone)}</option>
+            {topics.map((topic) => (
+              <option value={topic} selected={chosen === topic}>
+                {t(contactForm.topics[topic])}
+              </option>
+            ))}
+          </select>
         </div>
-        {/* honeypot field to catch bots */}
-        <div class="sr-only" aria-hidden="true">
-          <label for={HONEYPOT_FIELD}>Real users skip this field</label>
-          <input
-            id={HONEYPOT_FIELD}
-            type="text"
-            name={HONEYPOT_FIELD}
-            tabindex="-1"
-            autocomplete="off"
-          />
-        </div>
-        <div>
-          <label for="contact-email" class="mb-1 text-gray-600">
-            Email
-          </label>
-          <input
-            type="email"
-            class="form__input"
-            name="email"
-            id="contact-email"
-            inputmode="email"
-            value={values?.email}
-            maxlength={CONTACT_LIMITS.email}
-            autocomplete="email"
-            placeholder="your@email.com"
-            aria-invalid={hasError("email") ? "true" : undefined}
-            required
-          />
-          {hasError("email") && (
-            <p class="mt-1 text-sm text-red-600">
-              ⚠️ {t(contactForm.errorInvalidEmail)}
-            </p>
-          )}
-        </div>
-        <div>
-          <label for="contact-message" class="text-gray-600">
-            {t(contactForm.messageLabel)}
-          </label>
+
+        <div class="field">
+          <label for="contact-message">{t(contactForm.messageLabel)}</label>
           <textarea
             name="message"
-            class="form__input"
             id="contact-message"
-            rows="4"
+            rows="6"
             maxlength={CONTACT_LIMITS.message}
             placeholder={t(contactForm.messagePlaceholder)}
             aria-invalid={hasError("message") ? "true" : undefined}
+            aria-describedby={hasError("message") ? "error-message" : undefined}
             required
             set:text={values?.message ?? ""}
           />
-          {hasError("message") && (
-            <p class="mt-1 text-sm text-red-600">
-              ⚠️ {t(contactForm.errorInvalidMessage)}
-            </p>
-          )}
+          {hasError("message") && <p class="error" id="error-message">{t(contactForm.errorInvalidMessage)}</p>}
         </div>
-        <div class="my-3 flex items-start">
-          <div class="mt-0.5 flex">
+
+
+        <div class="two">
+          <div class="field">
+            <label for="contact-name">{t(contactForm.nameLabel)}</label>
             <input
-              id="disclaimer"
-              name="disclaimer"
-              type="checkbox"
+              type="text"
+              name="name"
+              id="contact-name"
+              value={values?.name}
+              maxlength={CONTACT_LIMITS.name}
+              autocomplete="name"
+              placeholder={t(contactForm.namePlaceholder)}
+              aria-invalid={hasError("name") ? "true" : undefined}
+              aria-describedby={hasError("name") ? "error-name" : undefined}
               required
-              class="text-md mt-1 block w-full cursor-pointer rounded-lg border border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-slate-900"
             />
+            {hasError("name") && <p class="error" id="error-name">{t(contactForm.errorInvalidName)}</p>}
           </div>
-          <div class="ml-3">
-            <label
-              for="disclaimer"
-              class="cursor-pointer select-none text-sm text-gray-600 dark:text-gray-400"
-            >
-              {t(contactForm.disclaimer)}
-            </label>
-            {hasError("disclaimer") && (
-              <p class="mt-1 text-sm text-red-600">
-                ⚠️ {t(contactForm.errorInvalidDisclaimer)}
-              </p>
-            )}
+          <div class="field">
+            <label for="contact-email">{t(contactForm.emailLabel)}</label>
+            <input
+              type="email"
+              name="email"
+              id="contact-email"
+              inputmode="email"
+              value={values?.email}
+              maxlength={CONTACT_LIMITS.email}
+              autocomplete="email"
+              placeholder={t(contactForm.emailPlaceholder)}
+              aria-invalid={hasError("email") ? "true" : undefined}
+              aria-describedby={hasError("email") ? "error-email" : undefined}
+              required
+            />
+            {hasError("email") && <p class="error" id="error-email">{t(contactForm.errorInvalidEmail)}</p>}
           </div>
         </div>
 
-        <button
-          data-sitekey={RECAPTCHA_SITE_KEY}
-          data-callback="recaptchaCallback"
-          data-action="submit"
-          type="submit"
-          class="g-recaptcha pressable focus-ring flex h-12 items-center justify-center rounded-md bg-primary px-8 font-medium hover:bg-primary/90"
-        >
-          {t(contactForm.submitButton)}
-        </button>
+        <input type="hidden" name={STARTED_FIELD} value={started} />
+        {/* Honeypot field to catch bots */}
+        <div class="sr-only" aria-hidden="true">
+          <label for={HONEYPOT_FIELD}>Real users skip this field</label>
+          <input id={HONEYPOT_FIELD} type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
+        </div>
+
+
+        <div class="accept">
+          <input id="disclaimer" name="disclaimer" type="checkbox" required />
+          <label
+            for="disclaimer"
+            set:html={linked(t(contactForm.disclaimer), { link: t(contactForm.privacyHref) })}
+          />
+          {hasError("disclaimer") && <p class="error">{t(contactForm.errorInvalidDisclaimer)}</p>}
+        </div>
+
+        <div class="send">
+          <button
+            type="submit"
+            class="pressable focus-ring inline-flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-full bg-purple-700 px-7 text-lg font-bold text-white hover:bg-purple-800"
+          >
+            {t(contactForm.submitButton)}
+            <Icon name="tabler:send" class="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
       </form>
-      <script is:inline>
-        // requestSubmit, unlike submit, runs the browser validation first
-        window.recaptchaCallback = function (_token) {
-          document.getElementById("contact-form").requestSubmit();
-        };
-      </script>
-      <script
-        is:inline
-        src={`https://www.google.com/recaptcha/enterprise.js?render=${RECAPTCHA_SITE_KEY}`}
-      />
     </>
   )}
 </div>
 
 <style>
-  .form__input {
-    @apply w-full rounded-md border border-transparent bg-gray-100 p-3 text-base transition-shadow duration-150;
-    @apply focus-visible:border-purple-600/70 focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-opacity-50;
+  .card {
+    padding: 40px;
+    border-radius: 32px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1.5px #e4dff0;
+    color: var(--ink);
+  }
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  /* The site's own drawings, on the lilac panel the text pages use */
+  /* The panel spans the card and the drawing sits in the middle */
+  .picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: stretch;
+    padding-block: 48px;
+    margin-bottom: 8px;
+    border-radius: 22px;
+    background: var(--lil);
+  }
+  .picture :global(img) {
+    width: auto;
+    height: 150px;
+  }
+  .picture.small {
+    padding-block: 32px;
+    border-radius: 18px;
+  }
+  .picture.small :global(img) {
+    height: 96px;
+  }
+  .state h2 {
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .state p {
+    font-weight: 400;
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--mute);
+  }
+  .sent {
+    gap: 10px;
+    margin-block: 0 8px;
+  }
+  .sent h2 {
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .sent p {
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--mute);
+  }
+  .dogs {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    margin-top: 14px;
+    padding: 0 24px;
+    border-radius: 99px;
+    background: var(--pu);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .dogs:hover {
+    background: var(--pu2);
+  }
+  .state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 28px;
+    text-align: center;
+  }
+  .state p {
+    max-width: 28rem;
+  }
+  /* Sending it is worth a small moment: the message rises into place and the
+     picture follows */
+  .sent {
+    animation: sent-in 400ms var(--ease-out) both;
+  }
+  .sent :global(img) {
+    animation: sent-picture 400ms var(--ease-out) 80ms both;
+  }
+  @keyframes sent-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      filter: blur(6px);
+    }
+  }
+  @keyframes sent-picture {
+    from {
+      transform: scale(0.8);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sent {
+      animation-name: sent-fade;
+      animation-duration: 200ms;
+    }
+    .sent :global(img) {
+      animation: none;
+    }
+    @keyframes sent-fade {
+      from {
+        opacity: 0;
+      }
+    }
+  }
+  .topic {
+    max-width: calc(50% - 8px);
+  }
+  .two {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field label {
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .field input,
+  .field select,
+  textarea {
+    width: 100%;
+    padding: 16px 18px;
+    border: 0;
+    border-radius: 16px;
+    background: var(--field);
+    font: inherit;
+    font-weight: 500;
+    font-size: 17px;
+    line-height: 1.4;
+    color: var(--ink);
+    resize: vertical;
+  }
+  .field input::placeholder,
+  textarea::placeholder {
+    color: #8a86a0;
+  }
+  .field input:focus,
+  .field select:focus,
+  textarea:focus {
+    outline: 3px solid var(--pu);
+    outline-offset: 2px;
+    background: #fff;
+  }
+  .field select {
+    appearance: none;
+    padding-right: 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237e22ce' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+  }
+  /* Until a topic is chosen it reads like a placeholder */
+  .field select:has(option[value=""]:checked) {
+    color: #8a86a0;
+  }
+  .field select option {
+    color: var(--ink);
+  }
+  [aria-invalid="true"] {
+    box-shadow: inset 0 0 0 2px #dc2626;
+  }
+  .error {
+    font-size: 14px;
+    font-weight: 600;
+    color: #b91c1c;
+  }
+  .accept {
+    display: grid;
+    grid-template-columns: 22px minmax(0, 1fr);
+    align-items: start;
+    gap: 6px 12px;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #3a3550;
+  }
+  .accept input {
+    width: 22px;
+    height: 22px;
+    margin-top: 1px;
+    accent-color: var(--pu);
+    cursor: pointer;
+  }
+  .accept label {
+    cursor: pointer;
+  }
+  .accept .error {
+    grid-column: 2;
+  }
+  .accept :global(a) {
+    color: var(--pu);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .send {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 4px;
+  }
+  @container (max-width: 760px) {
+    .card {
+      margin-inline: -8px;
+      padding: 24px 20px;
+      border-radius: 24px;
+    }
+    form {
+      gap: 18px;
+    }
+    .topic {
+      max-width: none;
+    }
+    .two {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .send {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 12px;
+    }
   }
 </style>

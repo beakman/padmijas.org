@@ -1,13 +1,15 @@
 ---
 import "@/assets/styles/globals.css";
-import "@fontsource/poppins/300.css";
-import "@fontsource/poppins/400.css";
-import "@fontsource/poppins/500.css";
-import "@fontsource/poppins/700.css";
-import "@fontsource-variable/caveat";
+import "@fontsource/figtree/400.css";
+import "@fontsource/figtree/600.css";
+import "@fontsource/figtree/700.css";
+import "@fontsource/figtree/800.css";
+// The two weights of the first screen: body text and headings
+import figtreeRegular from "@fontsource/figtree/files/figtree-latin-400-normal.woff2?url";
+import figtreeHeavy from "@fontsource/figtree/files/figtree-latin-800-normal.woff2?url";
 import { siteMeta, socialLinks } from "@/config";
 import { OG_LOCALES, SITE_DESCRIPTION } from "@/consts";
-import { getOpeningHours } from "@/api/globals";
+import { BANNER, OPENING_HOURS } from "@/content/settings";
 import JsonLd from "@/components/seo/JsonLd.astro";
 import { getPageGraph } from "@/helpers/structured-data.ts";
 import Footer from "@/components/layout/Footer.astro";
@@ -80,14 +82,20 @@ const structuredData = getPageGraph(
   },
   {
     socialLinks: socialLinks.map(({ href }) => href),
-    openingHours: await getOpeningHours(locale),
+    openingHours: OPENING_HOURS,
   },
 );
 ---
 
 <!doctype html>
-<html lang={LOCALES[locale].lang || locale} dir={LOCALES[locale].dir || null}>
+<html
+  lang={LOCALES[locale].lang || locale}
+  dir={LOCALES[locale].dir || null}
+  style={BANNER.message.es ? "--overscroll-top: var(--pu)" : undefined}
+>
   <head>
+    <link rel="preload" href={figtreeRegular} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={figtreeHeavy} as="font" type="font/woff2" crossorigin />
     <script
       is:inline
       defer
@@ -163,11 +171,80 @@ const structuredData = getPageGraph(
   </head>
   <body
     id="body"
-    class="bg-background text-foreground has-[.navbar-expanded]:overflow-y-hidden max-md:has-[adopt-bar]:pb-20"
+    class="bg-background text-foreground has-[.navbar-expanded]:overflow-y-hidden"
   >
     <WarningBanner />
     <Header alternates={alternates} />
     <slot />
     <Footer />
+    <script>
+      /*
+       * Blocks marked data-appear rise into place the first time they come
+       * into view, scrolling down or up. Groups marked data-appear-group do it
+       * child by child. Whatever is on screen when the page opens is left
+       * alone, and nothing is hidden without this script.
+       */
+      const WAVE = [0, 70, 120, 160, 190, 210, 225, 235];
+      const DONE_AFTER = 1000;
+      const isOnScreen = (element: Element) => {
+        const { top, bottom } = element.getBoundingClientRect();
+        return bottom > 0 && top < window.innerHeight;
+      };
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const { isIntersecting, target } of entries) {
+            if (!isIntersecting) continue;
+            const element = target as HTMLElement;
+            element.dataset.appearState = "shown";
+            observer.unobserve(element);
+            // Then it goes back to its own styles, hover effects included
+            setTimeout(() => delete element.dataset.appearState, DONE_AFTER);
+          }
+        },
+        { rootMargin: "0px 0px -8% 0px" },
+      );
+      document
+        .querySelectorAll<HTMLElement>("[data-appear], [data-appear-group]")
+        .forEach((element) => {
+          if (isOnScreen(element)) return;
+          if (element.hasAttribute("data-appear-group")) {
+            [...element.children].forEach((child, index) =>
+              (child as HTMLElement).style.setProperty(
+                "--appear-delay",
+                `${WAVE[Math.min(index, WAVE.length - 1)]}ms`,
+              ),
+            );
+          }
+          element.dataset.appearState = "waiting";
+          observer.observe(element);
+        });
+    </script>
+    {/* Safari on iOS 26 colours the strips above and below the page from what
+        is fixed at the screen edges. These two are invisible, and give it the
+        top bar's colour above and the footer's below. */}
+    <div class="safari-tint safari-tint-top" aria-hidden="true"></div>
+    <div class="safari-tint safari-tint-bottom" aria-hidden="true"></div>
+    <script is:inline>
+      // Past the first screen, a stretch can only happen at the bottom, so the
+      // colour behind the page becomes the footer's. So it is on a page shorter
+      // than the window, where that colour shows under the footer.
+      (() => {
+        const root = document.documentElement;
+        let queued = false;
+        const update = () => {
+          queued = false;
+          root.toggleAttribute(
+            "data-past-top",
+            scrollY > innerHeight / 2 || root.scrollHeight <= innerHeight,
+          );
+        };
+        addEventListener("scroll", () => {
+          if (!queued) (queued = true), requestAnimationFrame(update);
+        }, { passive: true });
+        addEventListener("resize", update, { passive: true });
+        addEventListener("load", update);
+        update();
+      })();
+    </script>
   </body>
 </html>
