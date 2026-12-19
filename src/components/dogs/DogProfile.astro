@@ -7,6 +7,7 @@ import AdoptBar from "@/components/dogs/AdoptBar.astro";
 import Birthday from "@/components/dogs/Birthday.astro";
 import DogGallery from "@/components/dogs/DogGallery.astro";
 import DogsBox from "@/components/dogs/DogsBox.astro";
+import ReservedNote from "@/components/dogs/ReservedNote.astro";
 import Button from "@/components/forms/Button.astro";
 import { ADOPTION_FEE, homeCopy } from "@/components/home/copy";
 import AdoptSteps from "@/components/ui/AdoptSteps.astro";
@@ -33,6 +34,8 @@ const isFemale = dog.gender !== "male";
 const byGender = (female: Record<string, string>, male: Record<string, string>) =>
   t(isFemale ? female : male);
 const canBeAdopted = dog.status !== "adopted";
+// Another family is adopting it: the adopt buttons explain that instead
+const isReserved = dog.status === "reserved";
 const status =
   dog.status === "reserved"
     ? byGender(dogCard.reservedFemale, dogCard.reservedMale)
@@ -145,10 +148,22 @@ const others = pickRandom(
         {canBeAdopted ? (
           <>
             <div class="actions">
-              <Button href={adoptHref} size="lg" data-adopt-button>
-                {fill(t(copy.adopt))}
-                <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
-              </Button>
+              {isReserved ? (
+                <Button
+                  size="lg"
+                  type="button"
+                  aria-disabled="true"
+                  popovertarget="reserved-note"
+                  data-adopt-button
+                >
+                  {fill(t(copy.adopt))}
+                </Button>
+              ) : (
+                <Button href={adoptHref} size="lg" data-adopt-button>
+                  {fill(t(copy.adopt))}
+                  <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+                </Button>
+              )}
               <Button href={contactHref} size="lg" variant="outline">
                 {byGender(copy.meetFemale, copy.meetMale)}
               </Button>
@@ -222,7 +237,8 @@ const others = pickRandom(
     </div>
   )}
 
-  {canBeAdopted && <AdoptBar dog={dog} href={adoptHref} />}
+  {canBeAdopted && <AdoptBar dog={dog} href={adoptHref} reserved={isReserved} />}
+  {isReserved && <ReservedNote dog={dog} />}
 </main>
 
 <style>

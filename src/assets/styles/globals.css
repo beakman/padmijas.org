@@ -367,3 +367,14 @@
     transform: none;
   }
 }
+
+/* A button that cannot do its job but still explains why when pressed */
+button[aria-disabled="true"] {
+  background: #ece8f3;
+  color: #8a8499;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+button[aria-disabled="true"]:hover {
+  background: #e4dfee;
+}

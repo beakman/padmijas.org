@@ -366,6 +366,18 @@ export const dogProfile = {
   moreTitle: { es: "También te esperan", en: "They're waiting too" },
   allDogs: { es: "Ver todos los perros", en: "See all the dogs" },
   adoptShort: { es: "Adoptar", en: "Adopt" },
+  reservedTitleFemale: { es: "{name} está reservada", en: "{name} is reserved" },
+  reservedTitleMale: { es: "{name} está reservado", en: "{name} is reserved" },
+  reservedTextFemale: {
+    es: "Una familia está en proceso de adoptarla. Si no sale adelante, volverá a estar disponible aquí.",
+    en: "A family is in the process of adopting her. If it falls through, she'll be available here again.",
+  },
+  reservedTextMale: {
+    es: "Una familia está en proceso de adoptarlo. Si no sale adelante, volverá a estar disponible aquí.",
+    en: "A family is in the process of adopting him. If it falls through, he'll be available here again.",
+  },
+  otherDogs: { es: "Ver otros perros", en: "See other dogs" },
+  close: { es: "Cerrar", en: "Close" },
 };
 
 /** The names are those of the options of PhotoSwipe */

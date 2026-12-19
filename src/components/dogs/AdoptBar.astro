@@ -15,9 +15,11 @@ import { useTranslations, type Lang } from "@/i18n";
 interface Props {
   dog: Dog;
   href: string;
+  /** The button opens the note that explains it instead */
+  reserved?: boolean;
 }
 
-const { dog, href } = Astro.props;
+const { dog, href, reserved = false } = Astro.props;
 const locale = Astro.currentLocale as Lang;
 const t = useTranslations(locale);
 ---
@@ -40,9 +42,20 @@ const t = useTranslations(locale);
       {dog.birth_date && ` · ${formatAge(dog.birth_date, locale)}`}
     </p>
   </div>
-  <Button href={href} class="h-12 shrink-0 px-[22px] text-base">
-    {t(dogProfile.adoptShort)}
-  </Button>
+  {reserved ? (
+    <Button
+      type="button"
+      aria-disabled="true"
+      popovertarget="reserved-note"
+      class="h-12 shrink-0 px-[22px] text-base"
+    >
+      {t(dogProfile.adoptShort)}
+    </Button>
+  ) : (
+    <Button href={href} class="h-12 shrink-0 px-[22px] text-base">
+      {t(dogProfile.adoptShort)}
+    </Button>
+  )}
 </adopt-bar>
 
 <script>

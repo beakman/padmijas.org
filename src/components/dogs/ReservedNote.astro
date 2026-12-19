@@ -1,0 +1,137 @@
+---
+import { Icon } from "astro-icon/components";
+import type { Dog } from "@/api/types/dog";
+import Button from "@/components/forms/Button.astro";
+import { dogProfile as copy } from "@/consts";
+import { getDogsPath } from "@/helpers/dog.ts";
+import { useTranslations, type Lang } from "@/i18n";
+
+/**
+ * Explains why a reserved dog cannot be adopted. The adopt buttons open it
+ * with `popovertarget="reserved-note"`, so it needs no script: the browser
+ * handles opening, Escape and a click outside.
+ */
+interface Props {
+  dog: Dog;
+}
+
+const { dog } = Astro.props;
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
+const isFemale = dog.gender !== "male";
+const fill = (text: string) => text.replace("{name}", dog.name);
+---
+
+<div
+  id="reserved-note"
+  popover
+  role="dialog"
+  aria-labelledby="reserved-note-title"
+  class="reserved-note"
+>
+  <span class="icon" aria-hidden="true">
+    <Icon name="tabler:clock-heart" class="h-6 w-6" />
+  </span>
+  <h2 id="reserved-note-title">
+    {fill(t(isFemale ? copy.reservedTitleFemale : copy.reservedTitleMale))}
+  </h2>
+  <p>{t(isFemale ? copy.reservedTextFemale : copy.reservedTextMale)}</p>
+  <div class="buttons">
+    <Button href={getDogsPath(locale)} size="lg">{t(copy.otherDogs)}</Button>
+    <Button
+      size="lg"
+      variant="outline"
+      type="button"
+      popovertarget="reserved-note"
+      popovertargetaction="hide"
+    >
+      {t(copy.close)}
+    </Button>
+  </div>
+</div>
+
+<style>
+  .reserved-note {
+    width: min(420px, calc(100% - 32px));
+    margin: auto;
+    padding: 28px;
+    border: 0;
+    border-radius: 28px;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 24px 60px rgba(27, 23, 54, 0.25);
+    /* Leaves the way it came, a little faster */
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+    transition:
+      opacity 150ms var(--ease-out),
+      transform 150ms var(--ease-out),
+      overlay 150ms allow-discrete,
+      display 150ms allow-discrete;
+  }
+  .reserved-note:popover-open {
+    opacity: 1;
+    transform: none;
+    transition-duration: 250ms;
+  }
+  @starting-style {
+    .reserved-note:popover-open {
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+    }
+  }
+  .reserved-note::backdrop {
+    background: rgba(27, 23, 54, 0);
+    transition:
+      background 200ms var(--ease-out),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+  }
+  .reserved-note:popover-open::backdrop {
+    background: rgba(27, 23, 54, 0.45);
+  }
+  @starting-style {
+    .reserved-note:popover-open::backdrop {
+      background: rgba(27, 23, 54, 0);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reserved-note,
+    .reserved-note:popover-open {
+      transform: none;
+    }
+    @starting-style {
+      .reserved-note:popover-open {
+        transform: none;
+      }
+    }
+  }
+  .icon {
+    display: inline-flex;
+    width: 48px;
+    height: 48px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--lil);
+    color: var(--pu);
+  }
+  h2 {
+    margin-top: 16px;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+  p {
+    margin-top: 8px;
+    color: var(--mute);
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .buttons {
+    display: grid;
+    gap: 10px;
+    margin-top: 24px;
+  }
+</style>
