@@ -147,9 +147,10 @@ export const contactForm = {
     es: "tu@correo.com",
   },
   topicLabel: {
-    en: "What is it about?",
-    es: "¿Sobre qué nos escribes?",
+    en: "Topic (optional)",
+    es: "Tema (opcional)",
   },
+  topicNone: { en: "Choose one", es: "Elige uno" },
   /** The same keys as CONTACT_TOPICS in helpers/contact.ts */
   topics: {
     adoptar: { en: "Adopting", es: "Adoptar" },

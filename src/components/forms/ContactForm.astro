@@ -65,15 +65,36 @@ const linked = (text: string, links: Record<string, string>) =>
         </div>
       )}
       <form method="POST" action={action} id="contact-form">
-        <fieldset class="topics">
-          <legend>{t(contactForm.topicLabel)}</legend>
-          {topics.map((topic) => (
-            <label>
-              <input type="radio" name="topic" value={topic} checked={chosen === topic} />
-              {t(contactForm.topics[topic])}
-            </label>
-          ))}
-        </fieldset>
+        {/* The topic only helps to sort the messages, so it is optional and short:
+            the message comes right after it */}
+        <div class="field topic">
+          <label for="contact-topic">{t(contactForm.topicLabel)}</label>
+          <select name="topic" id="contact-topic">
+            <option value="">{t(contactForm.topicNone)}</option>
+            {topics.map((topic) => (
+              <option value={topic} selected={chosen === topic}>
+                {t(contactForm.topics[topic])}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="contact-message">{t(contactForm.messageLabel)}</label>
+          <textarea
+            name="message"
+            id="contact-message"
+            rows="6"
+            maxlength={CONTACT_LIMITS.message}
+            placeholder={t(contactForm.messagePlaceholder)}
+            aria-invalid={hasError("message") ? "true" : undefined}
+            aria-describedby={hasError("message") ? "error-message" : undefined}
+            required
+            set:text={values?.message ?? ""}
+          />
+          {hasError("message") && <p class="error" id="error-message">{t(contactForm.errorInvalidMessage)}</p>}
+        </div>
+
 
         <div class="two">
           <div class="field">
@@ -118,21 +139,6 @@ const linked = (text: string, links: Record<string, string>) =>
           <input id={HONEYPOT_FIELD} type="text" name={HONEYPOT_FIELD} tabindex="-1" autocomplete="off" />
         </div>
 
-        <div class="field">
-          <label for="contact-message">{t(contactForm.messageLabel)}</label>
-          <textarea
-            name="message"
-            id="contact-message"
-            rows="6"
-            maxlength={CONTACT_LIMITS.message}
-            placeholder={t(contactForm.messagePlaceholder)}
-            aria-invalid={hasError("message") ? "true" : undefined}
-            aria-describedby={hasError("message") ? "error-message" : undefined}
-            required
-            set:text={values?.message ?? ""}
-          />
-          {hasError("message") && <p class="error" id="error-message">{t(contactForm.errorInvalidMessage)}</p>}
-        </div>
 
         <div class="accept">
           <input id="disclaimer" name="disclaimer" type="checkbox" required />
@@ -214,46 +220,8 @@ const linked = (text: string, links: Record<string, string>) =>
       }
     }
   }
-  .topics {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  legend {
-    margin-bottom: 12px;
-    padding: 0;
-    font-weight: 700;
-    font-size: 16px;
-  }
-  .topics label {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    height: 44px;
-    padding: 0 16px;
-    border-radius: 99px;
-    background: #fff;
-    box-shadow: inset 0 0 0 1.5px #e4dff0;
-    font-weight: 700;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .topics input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .topics label:has(:checked) {
-    background: var(--pu);
-    color: #fff;
-    box-shadow: none;
-  }
-  .topics label:has(:focus-visible) {
-    outline: 3px solid var(--pu);
-    outline-offset: 3px;
+  .topic {
+    max-width: calc(50% - 8px);
   }
   .two {
     display: grid;
@@ -270,6 +238,7 @@ const linked = (text: string, links: Record<string, string>) =>
     font-size: 15px;
   }
   .field input,
+  .field select,
   textarea {
     width: 100%;
     padding: 16px 18px;
@@ -288,10 +257,26 @@ const linked = (text: string, links: Record<string, string>) =>
     color: #8a86a0;
   }
   .field input:focus,
+  .field select:focus,
   textarea:focus {
     outline: 3px solid var(--pu);
     outline-offset: 2px;
     background: #fff;
+  }
+  .field select {
+    appearance: none;
+    padding-right: 48px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%237e22ce' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 16px center;
+    cursor: pointer;
+  }
+  /* Until a topic is chosen it reads like a placeholder */
+  .field select:has(option[value=""]:checked) {
+    color: #8a86a0;
+  }
+  .field select option {
+    color: var(--ink);
   }
   [aria-invalid="true"] {
     box-shadow: inset 0 0 0 2px #dc2626;
@@ -343,10 +328,8 @@ const linked = (text: string, links: Record<string, string>) =>
     form {
       gap: 18px;
     }
-    .topics label {
-      height: 40px;
-      padding: 0 13px;
-      font-size: 14px;
+    .topic {
+      max-width: none;
     }
     .two {
       grid-template-columns: minmax(0, 1fr);
