@@ -44,7 +44,7 @@ const linked = (text: string, links: Record<string, string>) =>
 
 <div class="card" aria-label={t(contactPage.formLabel)} role="region">
   {sent ? (
-    <div role="status" class="state">
+    <div role="status" class="state sent">
       <Image src={sentSuccessAnimation} alt="" width={150} height={150} />
       {t(contactForm.successMessage)}
     </div>
@@ -197,6 +197,39 @@ const linked = (text: string, links: Record<string, string>) =>
     text-align: center;
     font-weight: 700;
     font-size: 18px;
+  }
+  /* Sending it is worth a small moment: the message rises into place and the
+     picture follows */
+  .sent {
+    animation: sent-in 400ms var(--ease-out) both;
+  }
+  .sent :global(img) {
+    animation: sent-picture 400ms var(--ease-out) 80ms both;
+  }
+  @keyframes sent-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+  }
+  @keyframes sent-picture {
+    from {
+      transform: scale(0.8);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sent {
+      animation-name: sent-fade;
+      animation-duration: 200ms;
+    }
+    .sent :global(img) {
+      animation: none;
+    }
+    @keyframes sent-fade {
+      from {
+        opacity: 0;
+      }
+    }
   }
   .topics {
     display: flex;

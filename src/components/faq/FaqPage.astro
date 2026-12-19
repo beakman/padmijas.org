@@ -157,9 +157,34 @@ const hourRows = formatOpeningRows(locale, (await getOpeningHours(locale))[getSe
   .question[open] .toggle {
     transform: rotate(45deg);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .question::details-content {
+      transition: none;
+    }
+  }
+  /* The answer unfolds instead of appearing at once. Browsers that cannot
+     animate to a height of auto just open it, as before. */
+  .faq {
+    interpolate-size: allow-keywords;
+  }
+  .question::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 200ms var(--ease-out),
+      content-visibility 200ms allow-discrete;
+  }
+  .question[open]::details-content {
+    height: auto;
+  }
   .answer {
     max-width: 38em;
     padding: 0 28px 30px;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+  .question[open] .answer {
+    opacity: 1;
   }
   .answer p {
     font-size: 18px;

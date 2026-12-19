@@ -24,7 +24,7 @@ const titleId = `${id ?? "dogs"}-title`;
       <p class="eyebrow !text-primary">{eyebrow}</p>
       <h2 id={titleId}>{title}</h2>
     </div>
-    <ul class:list={["cards", { few: dogs.length <= 4 }]}>
+    <ul class:list={["cards", { few: dogs.length <= 4 }]} data-reveal>
       {dogs.map((dog) => (
         <li>
           <DogCard dog={dog} />
@@ -39,6 +39,34 @@ const titleId = `${id ?? "dogs"}-title`;
     </div>
   </div>
 </section>
+
+<script>
+  /*
+   * The cards arrive the first time the box comes into view, and only then.
+   * Without this script, or with the box already on screen, they are just
+   * there.
+   */
+  const VISIBLE_SHARE = 0.15;
+  const isOnScreen = (element: Element) => {
+    const { top, bottom } = element.getBoundingClientRect();
+    return bottom > 0 && top < window.innerHeight;
+  };
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        (entry.target as HTMLElement).dataset.reveal = "shown";
+        observer.unobserve(entry.target);
+      }
+    },
+    { threshold: VISIBLE_SHARE, rootMargin: "0px 0px -10% 0px" },
+  );
+  document.querySelectorAll<HTMLElement>(".cards[data-reveal]").forEach((cards) => {
+    if (isOnScreen(cards)) return;
+    cards.dataset.reveal = "waiting";
+    observer.observe(cards);
+  });
+</script>
 
 <style>
   .dogs {
@@ -71,6 +99,34 @@ const titleId = `${id ?? "dogs"}-title`;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
+  }
+  /* Each card waits a little less than the one before, so the group reads as
+     one wave and not as a metronome */
+  .cards[data-reveal] > li {
+    transition:
+      opacity 400ms var(--ease-out),
+      transform 500ms var(--ease-out);
+  }
+  .cards[data-reveal="waiting"] > li {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  .cards[data-reveal="shown"] > li:nth-child(2) { transition-delay: 60ms; }
+  .cards[data-reveal="shown"] > li:nth-child(3) { transition-delay: 105ms; }
+  .cards[data-reveal="shown"] > li:nth-child(4) { transition-delay: 140ms; }
+  .cards[data-reveal="shown"] > li:nth-child(5) { transition-delay: 165ms; }
+  .cards[data-reveal="shown"] > li:nth-child(6) { transition-delay: 185ms; }
+  .cards[data-reveal="shown"] > li:nth-child(7) { transition-delay: 200ms; }
+  .cards[data-reveal="shown"] > li:nth-child(n + 8) { transition-delay: 210ms; }
+  /* A short fade is enough without movement */
+  @media (prefers-reduced-motion: reduce) {
+    .cards[data-reveal] > li {
+      transition: opacity 200ms ease;
+      transition-delay: 0ms !important;
+    }
+    .cards[data-reveal="waiting"] > li {
+      transform: none;
+    }
   }
   .foot {
     display: flex;
