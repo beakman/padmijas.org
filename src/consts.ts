@@ -82,10 +82,12 @@ export const uiStrings = {
 };
 
 export const contactForm = {
+  successTitle: { en: "Message sent!", es: "¡Mensaje enviado!" },
   successMessage: {
-    en: "Message sent. We'll reply by email as soon as we can.",
-    es: "Mensaje enviado. Te contestaremos por correo lo antes posible.",
+    en: "We'll reply by email as soon as we can.",
+    es: "Te contestaremos por correo lo antes posible.",
   },
+  successDogs: { en: "Meanwhile, see the dogs", es: "Mientras, mira los perros" },
   errorMessage: {
     en: "We couldn't send your message. Try again in a few minutes, or email us at padmijas@gmail.com.",
     es: "No hemos podido enviar tu mensaje. Inténtalo de nuevo en unos minutos o escríbenos a padmijas@gmail.com.",

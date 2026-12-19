@@ -1,8 +1,8 @@
 ---
 import { Icon } from "astro-icon/components";
 import { Image } from "astro:assets";
-import sentSuccessAnimation from "@/assets/images/sent-message.gif";
-import sentFailAnimation from "@/assets/images/crying-sad.gif";
+import dogLetter from "@/assets/images/drawings/dog-letter.webp";
+import dogLooking from "@/assets/images/drawings/dog-looking.webp";
 import { newFormToken } from "@/api/contact.ts";
 import { contactForm, contactPage } from "@/consts";
 import {
@@ -13,6 +13,7 @@ import {
   type ContactField,
   type ContactResult,
 } from "@/helpers/contact.ts";
+import { getDogsPath } from "@/helpers/dog.ts";
 import { useTranslations, type Lang } from "@/i18n";
 
 interface Props {
@@ -23,7 +24,8 @@ interface Props {
 }
 
 const { action, result, sent } = Astro.props;
-const t = useTranslations(Astro.currentLocale as Lang);
+const locale = Astro.currentLocale as Lang;
+const t = useTranslations(locale);
 
 const values = result && "values" in result ? result.values : null;
 const started = values?.started || newFormToken();
@@ -47,15 +49,24 @@ const linked = (text: string, links: Record<string, string>) =>
 <div class="card" aria-label={t(contactPage.formLabel)} role="region">
   {sent ? (
     <div role="status" class="state sent">
-      <Image src={sentSuccessAnimation} alt="" width={150} height={150} />
-      {t(contactForm.successMessage)}
+      <span class="picture" aria-hidden="true">
+        <Image src={dogLetter} alt="" width={140} />
+      </span>
+      <h2>{t(contactForm.successTitle)}</h2>
+      <p>{t(contactForm.successMessage)}</p>
+      <a class="pressable focus-ring dogs" href={getDogsPath(locale)}>
+        {t(contactForm.successDogs)}
+        <Icon name="tabler:arrow-right" class="h-5 w-5" aria-hidden="true" />
+      </a>
     </div>
   ) : (
     <>
       {(result?.status === "error" || result?.status === "timing") && (
         <div role="alert" class="state">
           {result.status === "error" && (
-            <Image src={sentFailAnimation} alt="" width={150} height={150} />
+            <span class="picture small" aria-hidden="true">
+              <Image src={dogLooking} alt="" width={100} />
+            </span>
           )}
           {t(
             result.status === "timing"
@@ -175,6 +186,58 @@ const linked = (text: string, links: Record<string, string>) =>
     display: flex;
     flex-direction: column;
     gap: 22px;
+  }
+  /* The site's own drawings, on the lilac panel the text pages use */
+  .picture {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 148px;
+    height: 124px;
+    margin-bottom: 4px;
+    border-radius: 22px;
+    background: var(--lil);
+  }
+  .picture :global(img) {
+    width: 60%;
+    height: auto;
+  }
+  .picture.small {
+    width: 112px;
+    height: 92px;
+    border-radius: 18px;
+  }
+  .sent {
+    gap: 10px;
+    margin-block: 8px;
+  }
+  .sent h2 {
+    font-weight: 800;
+    font-size: 28px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+  .sent p {
+    font-weight: 400;
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--mute);
+  }
+  .dogs {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    margin-top: 14px;
+    padding: 0 24px;
+    border-radius: 99px;
+    background: var(--pu);
+    color: #fff;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .dogs:hover {
+    background: var(--pu2);
   }
   .state {
     display: flex;
